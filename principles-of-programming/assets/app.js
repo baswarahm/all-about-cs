@@ -43,6 +43,7 @@
   var PAST = 'Past Test 1 style';   // data/problems-past.js
   var HARD = 'Hard';   // data/problems-hard.js
   var EXTREME = 'Extreme';   // data/problems-extreme.js
+  var WEEK10 = 'Week 10 functions';   // data/problems-week10.js: reference parameters, static, defaults, overloading (set 'week10')
   var WEEK9 = 'Week 9 functions';   // data/problems-week9.js: write-a-function questions (set 'week9'), Test 2 / ProgrAss 2 material
   var WEEK7 = 'Week 7 lab';   // data/problems-week7.js: advanced file processing (set 'week7')
   var WEEK6 = 'Week 6 lab';   // data/problems-week6.js: loops part 2 (set 'week6') and file processing (set 'files')
@@ -161,6 +162,16 @@
     (views[page] || viewHome)(parts.slice(1));
   }
   window.addEventListener('hashchange', route);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-copy]');
+    if (!b) return;
+    var box = b.closest('.explain, #results') || b.parentNode, pre = box.querySelector('pre');
+    if (!pre) return;
+    var text = pre.textContent, done = function () { var t = b.textContent; b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = t; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (x) {} ta.remove(); }
+  });
 
   // ───────────────────────── home ─────────────────────────
   var EXAMS = [
@@ -178,11 +189,11 @@
     var bestQuiz = hist.reduce(function (m, h) { return Math.max(m, h.pct); }, 0);
     var genHist = store.get('gen-history', []);
     var toc = [
-      ['#/material', 'Notes', 'Lecture material, weeks 1–9, with code you can run', MATERIAL.filter(function (m) { return !m.placeholder; }).length + ' topics'],
+      ['#/material', 'Notes', 'Lecture material, weeks 1–10, with code you can run', MATERIAL.filter(function (m) { return !m.placeholder; }).length + ' topics'],
       ['#/quiz', 'Test 1 mock', 'Moodle-style quiz, timed or by topic' + (hist.length ? ', best so far ' + bestQuiz + '%' : ''), QUIZ.length + ' questions'],
       ['#/generator', 'Question generator', 'A fresh, never-seen-before coding question every time', genHist.length ? genHist.length + ' generated' : '∞'],
       ['#/playground', 'Scratchpad', 'Run any C++ program with keyboard input', 'g++ 13'],
-      ['#/progass/f:Week%209%20functions', 'Week 9 functions practice', 'Write-a-function questions checked by g++, CodeRunner style', PROBLEMS.filter(function (p) { return p.set === 'week9'; }).length + ' questions'],
+      ['#/progass/f:Functions', 'Functions practice (Weeks 9–10)', 'Write-a-function questions checked by g++, CodeRunner style', PROBLEMS.filter(function (p) { return p.set === 'week9' || p.set === 'week10'; }).length + ' questions'],
       ['#/archive', 'ProgrAss 1 archive', 'Done: the CodeRunner practice bank and the mock ProgrAss', solved + '/' + PROBLEMS.length + ' solved'],
     ];
     app.innerHTML =
@@ -190,8 +201,8 @@
         '<div class="cover-main">' +
           '<div class="kicker">CCA101 · Session 2026/2027</div>' +
           '<h1 class="cover-title">Principles of<br>Programming</h1>' +
-          '<p class="cover-sub">CCA101 / CPT111. Now: Week 9, Functions I. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. Test 1 and ProgrAss 1 are done and kept for revision.</p>' +
-          '<div class="row"><a class="btn primary" href="#/material/week9">Read Functions I</a><a class="btn" href="#/progass/f:Week%209%20functions">Practise functions</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
+          '<p class="cover-sub">CCA101 / CPT111. Now: Week 10, Functions II. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. Test 1 and ProgrAss 1 are done and kept for revision.</p>' +
+          '<div class="row"><a class="btn primary" href="#/material/week10">Read Functions II</a><a class="btn" href="#/progass/f:Functions">Practise functions</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
         '</div>' +
         '<aside class="timetable"><div class="kicker">Timetable</div>' +
           EXAMS.map(function (e, i) {
@@ -286,14 +297,15 @@
     'The real Test 1 will ask different questions and may test the same ideas in other ways, so treat this as practice, not a prediction, and revise the notes as well.</div>';
   // the real Test 1 is 1 hour (17:30–18:30), whatever the number of programming questions
   var TEST1_MINUTES = 60;
-  function mockMinutes() { return TEST1_MINUTES; }
+  function devNum(k, def) { var d = window.CCA_DEV || {}, v = parseInt(d[k], 10); return d.on && v > 0 ? v : def; }   // dev mode (issue #6)
+  function mockMinutes() { return devNum('testMin', TEST1_MINUTES); }
   function quizPenalty(checkNo) { return Math.min(100, Math.max(0, (checkNo - 1) * 10)); }
   // about half from the past-Test-1-style set, the rest from the step-by-step set / easier bank problems
   function pickTestCoding(count, avoid) {
     avoid = avoid || [];
     var ok = function (p) { return avoid.indexOf(p.id) < 0; };
     var past = PROBLEMS.filter(function (p) { return p.set === 'past' && ok(p); });
-    var rest = PROBLEMS.filter(function (p) { return p.set !== 'past' && p.set !== 'week9' && (p.set === 'steps' || p.level <= 2) && ok(p); });
+    var rest = PROBLEMS.filter(function (p) { return p.set !== 'past' && p.set !== 'week9' && p.set !== 'week10' && (p.set === 'steps' || p.level <= 2) && ok(p); });
     var fromPast = shuffle(past).slice(0, Math.ceil(count / 2));
     return fromPast.concat(shuffle(rest).slice(0, count - fromPast.length)).map(function (p) { return p.id; });
   }
@@ -301,7 +313,7 @@
   function isPattern(p) { return /pattern|pyramid|triangle|diamond|floyd/i.test(p.title); }
   function pickSectionC() {
     var shortOnes = PROBLEMS.filter(function (p) {
-      return !isPattern(p) && p.set !== 'week9' && p.set !== 'extreme' && p.set !== 'hard' && (p.set === 'past' || p.set === 'steps' || p.set === 'week6' || p.set === 'files' || p.level <= 2);
+      return !isPattern(p) && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'extreme' && p.set !== 'hard' && (p.set === 'past' || p.set === 'steps' || p.set === 'week6' || p.set === 'files' || p.level <= 2);
     });
     var patterns = PROBLEMS.filter(function (p) { return isPattern(p) && p.set !== 'extreme'; });
     return shuffle(shortOnes).slice(0, 2).concat(shuffle(patterns).slice(0, 1)).map(function (p) { return p.id; });
@@ -515,7 +527,7 @@
           '</table></div></div>' +
         (done
           ? '<p><b>Your answer:</b></p><pre class="plain">' + esc(st.codes[n] || '(no answer)') + '</pre>' + (st.results[n] || '') +
-            '<div class="explain ok"><b>Model answer (one possible solution):</b><pre class="plain">' + esc(p.solution) + '</pre></div>'
+            '<div class="explain ok"><b>Model answer (one possible solution):</b><pre class="plain">' + esc(p.solution) + '</pre><button class="btn small" data-copy>Copy model answer</button></div>'
           : '<div class="row"><b>Answer:</b> <span class="penalty">(penalty regime: 10, 20, … %)</span><span class="spacer"></span>' +
               '<span class="small muted">Checks used: <b>' + checks + '</b> · next check penalty <b>' + quizPenalty(checks + 1) + '%</b></span></div>' +
             '<div class="editor-wrap" id="editor"></div>' +
@@ -612,7 +624,7 @@
         if ($('#clear')) $('#clear').addEventListener('click', function () { st.answers[n] = []; save(); render(); });
         var ask = function () {
           var unanswered = items.filter(function (x, i) { return !answered(x, i); }).length;
-          if (window.Lockdown.confirm('Submit all and finish?' + (unanswered ? '\n' + unanswered + ' question(s) not answered.' : ''))) finish();
+          window.Lockdown.ask('Submit all and finish?' + (unanswered ? '\n' + unanswered + ' question(s) not answered.' : ''), finish, 'Submit and finish');
         };
         if ($('#finish')) $('#finish').addEventListener('click', ask);
         $('#finish2').addEventListener('click', ask);
@@ -688,7 +700,7 @@
     var taken = {};
     function fromBank(level) {
       // file processing is Test 1 material (Week 7), not ProgrAss 1
-      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && p.set !== 'files' && p.set !== 'week9'; });
+      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && p.set !== 'files' && p.set !== 'week9' && p.set !== 'week10'; });
       if (level === 3) {   // prefer the extreme story programs, then the long assessment-style hard questions
         var hard = pool.filter(function (p) { return p.set === 'hard'; });
         var extreme = pool.filter(function (p) { return p.set === 'extreme'; });
@@ -733,11 +745,11 @@
           : countPicker + '<button class="btn primary" id="mockStart">Start mock</button>' +
             (mock && mock.finished ? '<a class="btn" href="#/progass/mock">Last result</a>' : '')) +
       '</div></div>' +
-      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All'].concat(GROUPS, [STEPS, PAST, HARD, EXTREME, WEEK6, WEEK7, WEEK9]).map(function (g) {
+      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All'].concat(GROUPS, [STEPS, PAST, HARD, EXTREME, WEEK6, WEEK7, WEEK9, WEEK10]).map(function (g) {
         return '<button class="chip' + (g === filter ? ' on' : '') + '" data-f="' + g + '">' + g + '</button>';
       }).join('') + '</div><span class="spacer"></span><span class="muted small">' + solved + ' / ' + PROBLEMS.length + ' solved</span>' +
         '<div class="bar" style="width:140px"><span style="width:' + Math.round(100 * solved / PROBLEMS.length) + '%"></span></div></div>' +
-      '<div class="plist">' + PROBLEMS.filter(function (p) { return filter === 'All' || groupOf(p) === filter || (filter === STEPS && p.set === 'steps') || (filter === PAST && p.set === 'past') || (filter === HARD && p.set === 'hard') || (filter === EXTREME && p.set === 'extreme') || (filter === WEEK6 && (p.set === 'week6' || p.set === 'files')) || (filter === WEEK7 && p.set === 'week7') || (filter === WEEK9 && p.set === 'week9'); }).map(function (p) {
+      '<div class="plist">' + PROBLEMS.filter(function (p) { return filter === 'All' || groupOf(p) === filter || (filter === STEPS && p.set === 'steps') || (filter === PAST && p.set === 'past') || (filter === HARD && p.set === 'hard') || (filter === EXTREME && p.set === 'extreme') || (filter === WEEK6 && (p.set === 'week6' || p.set === 'files')) || (filter === WEEK7 && p.set === 'week7') || (filter === WEEK9 && p.set === 'week9') || (filter === WEEK10 && p.set === 'week10'); }).map(function (p) {
         var s = progState(p.id);
         var status = s.best > 0 ? '<span class="pill ok">✓ ' + s.best + '%</span>' : s.checks ? '<span class="pill warn">attempted</span>' : '';
         return '<a class="pitem" href="#/progass/' + p.id + '"><span class="pnum">' + (PROBLEMS.indexOf(p) + 1) + '</span><div><div class="ptitle">' + esc(p.title) + '</div>' +
@@ -752,7 +764,7 @@
       var src = $('#mockSrc').value;
       store.set('mock-src', src);
       var ids = pickPaMock(src);
-      store.set('pa-mock', { ids: ids, start: Date.now(), end: Date.now() + PA_MINUTES * 60000, finished: false, codes: {}, checks: {}, best: {} });
+      store.set('pa-mock', { ids: ids, start: Date.now(), end: Date.now() + devNum('paMin', PA_MINUTES) * 60000, finished: false, codes: {}, checks: {}, best: {} });
       store.set('pa-warnings', []);
       window.Lockdown.enterFullscreen();
       location.hash = '#/progass/' + ids[0];
@@ -844,13 +856,13 @@
     updateFull();
 
     $('#reset').addEventListener('click', function () {
-      if (editor.getValue().trim() && !window.Lockdown.confirm('Clear your answer?')) return;
-      editor.setValue('');
+      if (!editor.getValue().trim()) return;
+      window.Lockdown.ask('Clear your answer?', function () { editor.setValue(''); }, 'Clear');
     });
     if ($('#model')) $('#model').addEventListener('click', function () {
       if (!st.best && !confirm('Show the model answer? Try it yourself first: you learn more by struggling a bit!')) return;
       $('#results').innerHTML = '<div class="result-banner info" style="margin-top:12px">Model answer (one possible solution):</div>' +
-        '<pre class="plain">' + esc(p.solution) + '</pre><button class="btn small" id="useModel">Copy into answer box</button>';
+        '<pre class="plain">' + esc(p.solution) + '</pre><div class="row"><button class="btn small" data-copy>Copy model answer</button><button class="btn small" id="useModel">Put it in the answer box</button></div>';
       $('#useModel').addEventListener('click', function () { editor.setValue(p.solution); });
     });
 
@@ -909,7 +921,7 @@
         if (left <= 0) { clearTimers(); finishPaMock(); return; }
         var el = $('#mockTimer'); if (el) { el.textContent = fmtClock(left); el.classList.toggle('low', left < 10 * 60000); }
       });
-      $('#mockFinish').addEventListener('click', function () { if (window.Lockdown.confirm('Finish the mock attempt? Questions you never passed get 0.')) finishPaMock(); });
+      $('#mockFinish').addEventListener('click', function () { window.Lockdown.ask('Finish the mock attempt? Questions you never passed get 0.', finishPaMock, 'Finish attempt'); });
     }
   }
 
@@ -943,7 +955,22 @@
         var p = problemById(id);
         return '<tr><td>' + (i + 1) + '. <a href="#/progass/' + id + '">' + esc(p ? p.title : id) + '</a></td><td>' + (m.checks[id] || 0) + '</td><td><b>' + (m.best[id] || 0) + '%</b></td></tr>';
       }).join('') + '</table>' +
+      // your code from the mock stays visible after it ends (issue #5), with a button to keep practising from it
+      '<h3 style="margin-top:22px">Your code in this mock</h3>' + m.ids.map(function (id, i) {
+        var p = problemById(id), code = m.codes[id] || '';
+        return '<details class="mock-code"' + (i === 0 ? ' open' : '') + '><summary>' + (i + 1) + '. ' + esc(p ? p.title : id) + ' · ' + (m.best[id] || 0) + '%</summary>' +
+          (code.trim() ? '<pre class="plain small">' + esc(code) + '</pre><button class="btn small" data-carry="' + esc(id) + '">Practise this question with my mock code</button>'
+            : '<p class="muted small">You did not write anything for this question.</p>') + '</details>';
+      }).join('') +
       '<p class="muted small">Open a question to see its model answer and keep practising. Your mock answers were kept separately from normal practice.</p></div>';
+    app.querySelectorAll('[data-carry]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-carry'), s = progState(id);
+        if (s.code && s.code.trim() && s.code !== m.codes[id] && !confirm('Replace your saved practice code for this question with your mock code?')) return;
+        s.code = m.codes[id]; saveProg(id, s);
+        location.hash = '#/progass/' + id;
+      });
+    });
   }
 
   // Run the given test indexes. Compile errors are the same for every test (only variable values change),
@@ -1005,9 +1032,11 @@
   function viewGenerator() {
     var fams = Generator.families;
     var pref = store.get('gen-pref', { group: 'Any', fam: 'any' });
+    if (pref.level === undefined) pref.level = 0;   // 0 = any difficulty, 1–3 = stars (issue #14)
+    function fits(f) { return (pref.group === 'Any' || f.group === pref.group) && (!pref.level || f.level === pref.level); }
     var hist = store.get('gen-history', []);
     function famOptions(group) {
-      return '<option value="any">Any type</option>' + fams.filter(function (f) { return group === 'Any' || f.group === group; })
+      return '<option value="any">Any type</option>' + fams.filter(fits)
         .map(function (f) { return '<option value="' + f.key + '"' + (pref.fam === f.key ? ' selected' : '') + '>' + esc(f.name) + '</option>'; }).join('');
     }
     app.innerHTML =
@@ -1017,6 +1046,9 @@
       '<div class="gen-panel">' +
         '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS).map(function (g) {
           return '<option' + (pref.group === g ? ' selected' : '') + '>' + g + '</option>';
+        }).join('') + '</select></div>' +
+        '<div class="gen-field"><label for="gLevel">Difficulty</label><select id="gLevel" class="select">' + [[0, 'Any difficulty'], [1, '★ Easy'], [2, '★★ Medium'], [3, '★★★ Hard']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (pref.level === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') + '</select></div>' +
         '<div class="gen-field"><label for="gFam">Type</label><select id="gFam" class="select">' + famOptions(pref.group) + '</select></div>' +
         '<button class="btn primary big" id="gGo">Generate question</button>' +
@@ -1039,9 +1071,15 @@
       pref.group = this.value; pref.fam = 'any'; store.set('gen-pref', pref);
       $('#gFam').innerHTML = famOptions(pref.group);
     });
+    $('#gLevel').addEventListener('change', function () {
+      pref.level = +this.value; pref.fam = 'any'; store.set('gen-pref', pref);
+      $('#gFam').innerHTML = famOptions(pref.group);
+    });
     $('#gFam').addEventListener('change', function () { pref.fam = this.value; store.set('gen-pref', pref); });
     $('#gGo').addEventListener('click', function () {
-      openGenerated(pref.fam !== 'any' ? pref.fam : Generator.randomKey(pref.group));
+      var pool = fams.filter(fits);
+      if (!pool.length) { alert('No question type has this topic and difficulty. Choose another combination.'); return; }
+      openGenerated(pref.fam !== 'any' ? pref.fam : pool[Math.floor(Math.random() * pool.length)].key);
     });
     $all('[data-try]', app).forEach(function (b) { b.addEventListener('click', function () { openGenerated(b.getAttribute('data-try')); }); });
     function openCode() {

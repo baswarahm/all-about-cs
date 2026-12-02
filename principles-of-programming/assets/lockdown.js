@@ -31,7 +31,10 @@
       '.ld-box{max-width:460px;width:100%;background:var(--sheet,#fff);color:var(--ink,#111);border:2px solid var(--pen,#b3261e);padding:20px 22px;font-family:var(--sans,system-ui)}' +
       '.ld-box h3{margin:0 0 10px;font-family:var(--serif,Georgia);color:var(--pen,#b3261e)}' +
       '.ld-box p{margin:0 0 12px;line-height:1.5}.ld-box .ld-count{font-size:13px;opacity:.75}' +
-      '.ld-box button{font:inherit;font-weight:600;padding:8px 16px;border:1.5px solid var(--ink,#111);background:var(--ink,#111);color:var(--sheet,#fff);cursor:pointer}';
+      '.ld-box button{font:inherit;font-weight:600;padding:8px 16px;border:1.5px solid var(--ink,#111);background:var(--ink,#111);color:var(--sheet,#fff);cursor:pointer}' +
+      '.ld-box .ld-row{display:flex;flex-wrap:wrap;gap:10px}.ld-box button.ld-no{background:transparent;color:var(--ink,#111)}' +
+      '.ld-fsbar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:10000;font:600 14px var(--sans,system-ui);padding:9px 16px;border:2px solid var(--pen,#b3261e);background:var(--pen,#b3261e);color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}' +
+      '.ld-fsbar[hidden]{display:none}';
     document.head.appendChild(s);
   }
   function close() { if (overlay) { overlay.remove(); overlay = null; } }
@@ -57,15 +60,30 @@
     try { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
 
+  var fsbar = null;
+  function bar() {
+    css();
+    if (!fsbar) {
+      fsbar = document.createElement('button');
+      fsbar.type = 'button'; fsbar.className = 'ld-fsbar'; fsbar.textContent = '⛶ Return to full screen';
+      fsbar.addEventListener('click', function () { close(); enterFullscreen(); });
+      document.body.appendChild(fsbar);
+    }
+    fsbar.hidden = !(active && fullscreenOK() && !document.fullscreenElement);
+  }
+
   function violate(type) {
     if (!active) return;
     count++;
     if (onViolation) onViolation(type, MESSAGES[type]);
     var footer = 'This has been recorded (warning ' + count + ').';
-    if (type === 'fullscreen' && fullscreenOK()) show('Warning', MESSAGES[type], 'Return to full screen', enterFullscreen, footer);
-    else show('Warning', MESSAGES[type], 'OK', null, footer);
+    // leaving the tab also leaves full screen; whichever warning comes last, its button must bring full screen back
+    var outside = function () { return fullscreenOK() && !document.fullscreenElement; };
+    show('Warning', MESSAGES[type], outside() ? 'Return to full screen' : 'OK', function () { if (outside()) enterFullscreen(); }, footer);
+    bar();
   }
-  function block(e, type) { e.preventDefault(); e.stopPropagation(); violate(type); }
+  function devClipboard() { var d = window.CCA_DEV; return !!(d && d.on && d.clipboard); }   // dev mode (issue #6)
+  function block(e, type) { if (devClipboard() && /copy|cut|paste|contextmenu|drop/.test(type)) return; e.preventDefault(); e.stopPropagation(); violate(type); }
 
   document.addEventListener('keydown', function (e) {
     if (!active) return;
@@ -81,7 +99,7 @@
   ['copy', 'cut', 'paste'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (active) block(e, ev); }, true); });
   document.addEventListener('contextmenu', function (e) { if (active) block(e, 'contextmenu'); }, true);
   document.addEventListener('drop', function (e) { if (active) block(e, 'drop'); }, true);
-  document.addEventListener('dragstart', function (e) { if (active) e.preventDefault(); }, true);
+  document.addEventListener('dragstart', function (e) { if (active && !devClipboard()) e.preventDefault(); }, true);
 
   function left() {
     if (!active || Date.now() < quietUntil || Date.now() - lastLeave < 1500) return;
@@ -92,6 +110,7 @@
   window.addEventListener('blur', left);
   document.addEventListener('fullscreenchange', function () {
     if (active && !document.fullscreenElement) { quietUntil = Date.now() + 1000; violate('fullscreen'); }
+    bar();
   });
   window.addEventListener('beforeunload', function (e) { if (active) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -104,16 +123,36 @@
       active = true;
       count = (opts && opts.count) || 0;
       if (fullscreenOK() && !document.fullscreenElement) show('Assessment mode', START_TEXT, 'Begin in full screen', enterFullscreen);
+      bar();
     },
     stop: function () {
       if (!active) return;
-      active = false; close();
+      active = false; close(); bar();
       if (document.fullscreenElement && document.exitFullscreen) { try { var p = document.exitFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
     },
     isActive: function () { return active; },
     enterFullscreen: enterFullscreen,
     warn: violate,
-    // use instead of window.confirm during an assessment, so the dialog is not counted as leaving the window
+    // ask(text, onYes): a yes/no box drawn inside the page. window.confirm is hidden by the browser in full screen
+    // (it only appears after Esc, which also leaves full screen), so assessments use this instead.
+    ask: function (text, onYes, yesText) {
+      if (!active) { if (window.confirm(text)) onYes(); return; }
+      css(); close();
+      overlay = document.createElement('div');
+      overlay.className = 'ld-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = '<div class="ld-box"><h3>Are you sure?</h3><p class="ld-text"></p><div class="ld-row"><button type="button" class="ld-yes"></button><button type="button" class="ld-no">Cancel</button></div></div>';
+      overlay.querySelector('.ld-text').textContent = text;
+      overlay.querySelector('.ld-text').style.whiteSpace = 'pre-line';
+      overlay.querySelector('.ld-yes').textContent = yesText || 'Yes';
+      overlay.querySelector('.ld-yes').addEventListener('click', function () { close(); onYes(); });
+      overlay.querySelector('.ld-no').addEventListener('click', close);
+      overlay.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); close(); } });
+      document.body.appendChild(overlay);
+      overlay.querySelector('.ld-no').focus();
+    },
+    // kept for old callers; prefer ask()
     confirm: function (text) { quietUntil = Date.now() + 600000; var r = window.confirm(text); quietUntil = Date.now() + 800; return r; },
   };
 })();

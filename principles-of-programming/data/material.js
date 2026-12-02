@@ -1280,4 +1280,161 @@ void displayData(double length, double width, double area)
 <div class="callout"><b>Practise:</b> 15 function-writing questions (10 practice and 5 from the lab) are in the <a href="#/progass/f:Week 9 functions">problem bank</a> (filter <b>Week 9 functions</b>). You write the function above <code>main</code>; the checker calls it with many values.</div>` },
   ],
 },
+{
+  id: 'week10',
+  week: 'Week 10',
+  title: 'Functions II',
+  test: ['Test 2', 'ProgrAss 2'],
+  sections: [
+    { h: 'Local and global variables', html: `
+<p>A <b>local variable</b> is defined inside a function. It is <b>hidden</b> from the other functions, so two functions can each have their own variable with the same name.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+void anotherFunction()
+{
+    int num = 20;              // a different num, local to anotherFunction
+    cout &lt;&lt; "In anotherFunction, num is " &lt;&lt; num &lt;&lt; endl;
+}
+
+int main()
+{
+    int num = 1;               // local to main
+    cout &lt;&lt; "In main, num is " &lt;&lt; num &lt;&lt; endl;
+    anotherFunction();
+    cout &lt;&lt; "Back in main, num is still " &lt;&lt; num &lt;&lt; endl;
+    return 0;
+}</pre>
+<p><b>Lifetime:</b> local variables and parameters are <b>created when the function starts</b> and <b>destroyed when it ends</b>, so their values are lost between calls.</p>
+<p>A <b>global variable</b> is defined outside all functions. Its scope runs from its definition to the end of the file, so every function after it can use it. <b>Avoid global variables</b>: any function can change them, which makes bugs hard to find. Use <b>global constants</b> instead for values that never change.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+const double PI = 3.14159;           // global constant: safe to share
+const int MAX_STUDENTS = 40;
+
+double circleArea(double r) { return PI * r * r; }
+
+int main()
+{
+    cout &lt;&lt; circleArea(2) &lt;&lt; " " &lt;&lt; MAX_STUDENTS &lt;&lt; endl;
+    return 0;
+}</pre>
+<p><b>Initial values:</b> local variables are <b>not</b> set automatically (they hold garbage until you assign them). Global (non-constant) variables are set to 0 automatically (a <code>char</code> becomes the null character <code>'\\0'</code>).</p>` },
+    { h: 'Static local variables', html: `
+<p>A <code>static</code> local variable <b>keeps its value between calls</b>. It is created and initialised only the <b>first</b> time the function runs (0 by default).</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+void showLocal()
+{
+    int localNum = 5;              // re-created as 5 on every call
+    cout &lt;&lt; "localNum is " &lt;&lt; localNum &lt;&lt; endl;
+    localNum = 99;                 // lost when the function ends
+}
+
+void showStatic()
+{
+    static int statNum;            // 0 the first time, then kept
+    cout &lt;&lt; "statNum is " &lt;&lt; statNum &lt;&lt; endl;
+    statNum++;
+}
+
+int main()
+{
+    for (int i = 0; i &lt; 3; i++) {
+        showLocal();
+        showStatic();
+    }
+    return 0;
+}</pre>
+<p>Output: localNum is 5 every time, while statNum goes 0, 1, 2. If you write <code>static int statNum = 5;</code>, the <code>= 5</code> happens only once.</p>` },
+    { h: 'Default arguments', html: `
+<p>A <b>default argument</b> is passed automatically when the call leaves that argument out. It must be a constant, and it goes in the <b>prototype</b> (or in the header if there is no prototype).</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int getSum(int, int = 0, int = 0);     // defaults in the prototype
+
+int main()
+{
+    cout &lt;&lt; getSum(5) &lt;&lt; endl;          // 5 + 0 + 0 = 5
+    cout &lt;&lt; getSum(5, 2) &lt;&lt; endl;       // 5 + 2 + 0 = 7
+    cout &lt;&lt; getSum(5, 2, 1) &lt;&lt; endl;    // 8
+    return 0;
+}
+
+int getSum(int a, int b, int c)       // no defaults repeated here
+{
+    return a + b + c;
+}</pre>
+<table class="tbl"><tr><th>Rule</th><th>OK</th><th>Not allowed</th></tr>
+<tr><td>Parameters without defaults come first</td><td><code>int getSum(int, int=0, int=0);</code></td><td><code>int getSum(int, int=0, int);</code></td></tr>
+<tr><td>If you leave out an argument, leave out all after it</td><td><code>getSum(num1, num2);</code></td><td><code>getSum(num1, , num3);</code></td></tr></table>` },
+    { h: 'Reference parameters (pass by reference)', html: `
+<p>A <b>reference variable</b> is another name (an <b>alias</b>) for an existing variable, written with <code>&amp;</code>. A reference parameter lets the function work on the <b>caller's original variable</b>, not a copy, so it can change it, and can "return" more than one value.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+void doubleNum(int &amp;);                // &amp; in the prototype
+
+int main()
+{
+    int value = 4;
+    doubleNum(value);
+    cout &lt;&lt; value &lt;&lt; endl;            // 8: the function changed it
+    return 0;
+}
+
+void doubleNum(int &amp;refVar)           // &amp; in the header too
+{
+    refVar *= 2;
+}</pre>
+<ul><li>Every reference parameter needs its own <code>&amp;</code>, in <b>both</b> the prototype and the header. The space before or after <code>&amp;</code> does not matter.</li>
+<li>The argument must be a <b>variable</b>, not a constant or an expression: <code>doubleNum(5)</code> and <code>doubleNum(x + 1)</code> do not compile.</li>
+<li>Use it only when the function must change the argument or send back more than one value. Otherwise pass by value, or return one value.</li></ul>
+<pre class="code">void getDimensions(int &amp;length, int &amp;width)   // sends back two values
+{
+    cout &lt;&lt; "Enter the length and width: ";
+    cin &gt;&gt; length &gt;&gt; width;
+}</pre>` },
+    { h: 'Overloading functions', html: `
+<p><b>Overloaded functions</b> have the <b>same name</b> but <b>different parameter lists</b> (a different number of parameters or different types). The compiler picks the version that matches the arguments.</p>
+<pre class="code">void getDimensions(int);              // 1
+void getDimensions(int, int);         // 2
+void getDimensions(int, double);      // 3
+void getDimensions(double, double);   // 4
+
+int length, width;
+double base, height;
+getDimensions(length);                // calls 1
+getDimensions(length, width);         // calls 2
+getDimensions(length, height);        // calls 3
+getDimensions(height, base);          // calls 4</pre>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int square(int n) { return n * n; }
+double square(double n) { return n * n; }
+
+int main()
+{
+    cout &lt;&lt; square(4) &lt;&lt; " " &lt;&lt; square(1.5) &lt;&lt; endl;   // 16 2.25
+    return 0;
+}</pre>
+<p>A different <b>return type alone</b> is not enough: <code>int f(int)</code> and <code>double f(int)</code> cannot both exist.</p>` },
+    { h: 'Common mistakes', html: `
+<ul>
+<li>Expecting a local variable to keep its value between calls. Make it <code>static</code>.</li>
+<li>Using global variables to share data. Pass parameters instead; keep globals for constants.</li>
+<li>Using a local variable before giving it a value (it holds garbage).</li>
+<li>Putting the default values in both the prototype and the header (compiler error); put them in the prototype.</li>
+<li>A parameter without a default after one with a default.</li>
+<li>Forgetting <code>&amp;</code> in the prototype or the header, so the function changes only a copy.</li>
+<li>Passing a constant or an expression to a reference parameter.</li>
+<li>Overloading by return type only.</li>
+</ul>
+<div class="callout"><b>Practise:</b> 10 Week 10 questions (swap, default arguments, static counters, returning two values, overloading, global constants) are in the <a href="#/progass/f:Week 10 functions">problem bank</a> (filter <b>Week 10 functions</b>).</div>` },
+  ],
+},
 ];
