@@ -19,7 +19,10 @@
     { c: 'co', kind: 'Due', t: 'CO Assignment 2 due (mini poster)', d: 'Wed 30 Dec 2026, 5 pm · A3 poster on CPU and memory, groups of 4–5 · hardcopy + e-learning · 15%', start: at('2026-12-30T17:00:00'), end: at('2026-12-30T17:00:00'), exact: true },
     { c: 'pop', kind: 'Test', t: 'Timed Programming Assessment 2', d: 'Wed 6 Jan 2027 · functions and arrays · Lockdown Browser', start: at('2027-01-06T00:00:00'), end: at('2027-01-06T23:59:00'), exact: true },
     { c: 'co', kind: 'Test', t: 'CO Test 2', d: 'Week 15 · CPU, control unit, I/O, memory, cache, virtual memory · 10%', start: W(15).start, end: W(15).end },
-    { c: 'all', kind: 'Exam', t: 'Revision week, then final exams', d: 'Revision Week 16 · finals Weeks 17–19 (dates TBA)', start: W(16).start, end: W(19).end }
+    { c: 'all', kind: 'Break', t: 'Revision week', d: 'Week 16 · no classes · final exams start Mon 18 Jan', start: W(16).start, end: W(16).end },
+    { c: 'pop', kind: 'Exam', t: 'Programming final exam (CCA101)', d: 'Mon 18 Jan 2027, 2.15 pm · 2 hours · L17: DP B, seats 69–302', start: at('2027-01-18T14:15:00'), end: at('2027-01-18T16:15:00'), exact: true },
+    { c: 'ds', kind: 'Exam', t: 'Discrete final exam (CKC111)', d: 'Wed 20 Jan 2027, 9.00 am · 3 hours · L17: DP C, seats 1–234', start: at('2027-01-20T09:00:00'), end: at('2027-01-20T12:00:00'), exact: true },
+    { c: 'co', kind: 'Exam', t: 'CO final exam (CCA102)', d: 'Sat 23 Jan 2027, 9.00 am · 2 hours · L17: DP C, seats 1–236', start: at('2027-01-23T09:00:00'), end: at('2027-01-23T11:00:00'), exact: true }
   ];
   window.CS_DEADLINES = L;
 

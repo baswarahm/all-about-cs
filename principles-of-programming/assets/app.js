@@ -183,7 +183,8 @@
       topics: 'Done. The mock test and past paper stay available for revision.', link: '#/quiz', cta: 'Open the mock test' },
     { name: 'Report-based Programming Assessment', at: '2026-12-13T23:59:00+08:00', time: 'Due Sun 13 Dec 2026 · 8%', topics: 'Submit on time: late work is not accepted without approval.', link: '#/material', cta: 'Notes' },
     { name: 'Test 2', at: '2026-12-30T00:00:00+08:00', time: 'Wed 30 Dec 2026 · time TBA', topics: 'Expected: functions, arrays and pointers (Weeks 9–14).', link: '#/material/week9', cta: 'Start with Functions I' },
-    { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/progass/f:Week%209%20functions', cta: 'Practise functions' },
+    { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/generator', cta: 'Array + function generator' },
+    { name: 'Final exam (CCA101)', at: '2027-01-18T14:15:00+08:00', time: 'Mon 18 Jan 2027 · 2.15 pm (2 hours) · L17: DP B, seats 69–302', topics: 'The whole course, Weeks 1–14.', link: '#/material', cta: 'All notes' },
   ];
   function viewHome() {
     var solved = PROBLEMS.filter(function (p) { return (store.get('prog-' + p.id, {}).best || 0) > 0; }).length;
