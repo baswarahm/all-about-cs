@@ -1627,4 +1627,141 @@ for (int c = 0; c &lt; NUM_SCORES; c++)
 <div class="callout"><b>Practise:</b> 6 Week 12 questions on 2D arrays (sum, row averages, column totals, largest element, diagonals, printing a table) are in <a href="#/progass/f:Week 12 2D arrays">ProgrAss practice → Week 12 2D arrays</a>.</div>` },
   ],
 },
+{
+  id: 'arrays-fn',
+  week: 'ProgrAss 2',
+  title: 'Arrays + functions and array[][]',
+  test: ['Test 2', 'ProgrAss 2'],
+  sections: [
+    { h: 'The ProgrAss 2 question style', html: `
+<p>In ProgrAss 2, arrays and functions come <b>together</b>. The lecturer gives you the <b>prototypes</b>, a <b>size constant</b> and the whole of <code>main</code>. You write only the <b>function definitions</b>. Each test changes the values in the array.</p>
+<pre class="code">#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+using namespace std;
+
+double calcAve(double []);
+double calcStdev(double, double []);
+
+const int NUMSTUDENTS = 10;
+
+int main() {
+    double height[NUMSTUDENTS] = {100.5, 121.6, 130.7, 99.8, 76.3,
+                                  103.7, 98.8, 78.7, 64.5, 100.9};
+    double average = calcAve(height);
+    double stdev = calcStdev(average, height);
+    cout &lt;&lt; "The average height is " &lt;&lt; average &lt;&lt; "cm while the standard deviation is "
+         &lt;&lt; stdev &lt;&lt; "cm." &lt;&lt; endl;
+    return 0;
+}
+
+// ↓ YOUR ANSWER: only these two definitions (explained in the next section)
+double calcAve(double height[])
+{
+    double total = 0.0;
+    for (int i = 0; i &lt; NUMSTUDENTS; i++)
+        total += height[i];
+    return total / NUMSTUDENTS;
+}
+
+double calcStdev(double average, double height[])
+{
+    double total = 0.0;
+    for (int i = 0; i &lt; NUMSTUDENTS; i++)
+        total += (height[i] - average) * (height[i] - average);
+    return sqrt(total / NUMSTUDENTS);
+}</pre>
+<p>Steps: (1) read each prototype: the return type, the parameter types and their order; (2) see how <code>main</code> calls it; (3) write a definition with the <b>same</b> types and order and give the parameters names.</p>` },
+    { h: 'Worked example: average and standard deviation', html: `
+<pre class="formula">SD = sqrt( Σ (x − μ)² / N )      μ = average, N = number of values</pre>
+<pre class="code">double calcAve(double height[])
+{
+    double total = 0.0;
+    for (int i = 0; i &lt; NUMSTUDENTS; i++)
+        total += height[i];
+    return total / NUMSTUDENTS;
+}
+
+double calcStdev(double average, double height[])
+{
+    double total = 0.0;
+    for (int i = 0; i &lt; NUMSTUDENTS; i++)
+        total += (height[i] - average) * (height[i] - average);   // (x − μ)²
+    return sqrt(total / NUMSTUDENTS);                              // needs &lt;cmath&gt;
+}</pre>
+<ul>
+<li>The prototype has no size parameter, so the loop uses the global constant <code>NUMSTUDENTS</code>.</li>
+<li>The order of parameters follows the prototype: <code>(double, double [])</code> means the average first, then the array.</li>
+<li><code>total</code> is a <code>double</code> and starts at <code>0.0</code>. Reset it in every function.</li>
+<li>Do not change the formula: divide by N (not N − 1) because that is what the question gives.</li>
+</ul>` },
+    { h: 'Passing a 1D array to a function', html: `
+<table class="mini"><tr><th>Where</th><th>How to write it</th></tr>
+<tr><td>Prototype</td><td><code>int countAbove(const int [], int, int);</code></td></tr>
+<tr><td>Definition</td><td><code>int countAbove(const int arr[], int size, int limit) { … }</code></td></tr>
+<tr><td>Call</td><td><code>countAbove(marks, SIZE, 50)</code> (only the name, no <code>[]</code>)</td></tr>
+</table>
+<ul>
+<li>The array is <b>not copied</b>. The function works on the same array, so if it changes <code>arr[i]</code>, <code>main</code> sees the change.</li>
+<li>Write <code>const</code> when the function only reads the array (print, sum, search). Leave it out when the function must change it (sort, reverse, fill).</li>
+<li>The function does not know the array size. Pass it as a parameter, or use the global constant.</li>
+</ul>` },
+    { h: 'Three ways to give results back', html: `
+<pre class="code">// 1. return ONE value
+double average(const int a[], int n);
+
+// 2. reference parameters for TWO or more values
+void findMinMax(const int a[], int n, int &amp;lo, int &amp;hi);
+
+// 3. fill another array (arrays are never copied, so no &amp; is needed)
+void rowTotals(const int a[][COLS], int rows, int total[]);</pre>
+<p>A function cannot return an array. Use way 3 instead.</p>` },
+    { h: 'array[][] as a parameter', html: `
+<p>For a 2D array, the parameter must give the <b>number of columns</b>. The rows can be left empty, and the number of rows is passed as another argument.</p>
+<pre class="code">const int ROWS = 3, COLS = 4;          // must come BEFORE the prototype
+
+int total(const int [][COLS], int);   // prototype
+
+int total(const int a[][COLS], int rows)
+{
+    int sum = 0;
+    for (int r = 0; r &lt; rows; r++)
+        for (int c = 0; c &lt; COLS; c++)
+            sum += a[r][c];
+    return sum;
+}
+
+// call:  total(sales, ROWS)</pre>
+<p>Why the columns? The array is stored row after row in memory, so to find <code>a[r][c]</code> the computer needs to know how long one row is: position = r × COLS + c.</p>` },
+    { h: 'Five 2D patterns to know', html: `
+<pre class="code">// one row r (row fixed, column changes)
+for (int c = 0; c &lt; COLS; c++) sum += a[r][c];
+
+// one column c (column fixed, row changes)
+for (int r = 0; r &lt; rows; r++) sum += a[r][c];
+
+// main diagonal of a square array: a[0][0], a[1][1], ...
+for (int i = 0; i &lt; n; i++) sum += a[i][i];
+
+// other diagonal: top-right to bottom-left
+for (int i = 0; i &lt; n; i++) sum += a[i][n - 1 - i];
+
+// position of the largest element
+int br = 0, bc = 0;
+for (int r = 0; r &lt; rows; r++)
+    for (int c = 0; c &lt; COLS; c++)
+        if (a[r][c] &gt; a[br][bc]) { br = r; bc = c; }</pre>
+<p>To report <b>every</b> row (or every column), put the one-row loop inside an outer loop and <b>reset the sum</b> at the start of the outer loop.</p>` },
+    { h: 'Checklist before you submit', html: `
+<ul>
+<li>The definition header matches the prototype: same return type, same parameter types in the same order.</li>
+<li>Calls use the array name only: <code>calcAve(height)</code>, not <code>calcAve(height[])</code> or <code>calcAve(height[10])</code>.</li>
+<li>Loops run from <code>0</code> to <code>size - 1</code>: use <code>i &lt; size</code>, never <code>i &lt;= size</code>.</li>
+<li>Max/min start from the first element, not from 0.</li>
+<li>Averages: make sure one side is a <code>double</code>, or you get integer division.</li>
+<li>2D parameter: <code>[][COLS]</code>, never <code>[][]</code>.</li>
+<li>Do not print anything that <code>main</code> already prints. Match spaces and full stops exactly.</li>
+</ul>
+<div class="callout"><b>Practise:</b> the <a href="#/generator">question generator</a> now has an <b>Arrays</b> topic with 6 types in this style (statistics, search, change an array, parallel arrays, sorting + median and 2D array functions). Every question is new and checked by g++. There are also 16 fixed questions in <a href="#/progass/f:Arrays">ProgrAss practice → Arrays</a>.</div>` },
+  ],
+},
 ];

@@ -6,7 +6,7 @@
   var UPDATES = {
     'computer-organisation': { at: '2026-12-11T18:00+08:00', text: 'New Topic 9: Interfacing and Communication notes (I/O modules, programmed and interrupt-driven I/O, DMA, USB, RAID), a RAID layout tool, a Topic 9 question bank and worked answers for Tutorials 7, 8 and 9.' },
     'discrete-structures': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Induction and Recursion, with an induction checker that writes your proof outline, a recursion tracer (factorial, gcd, merge sort and more) and Tutorial W11 and W12 worked answers.' },
-    'principles-of-programming': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Arrays I and II (2D arrays) notes and 16 array practice questions checked by g++.' },
+    'principles-of-programming': { at: '2026-12-12T12:00+08:00', text: 'New for ProgrAss 2: an Arrays topic in the question generator (6 array + function types, including array[][]) and an "Arrays + functions" notes page.' },
   };
 
   var me = document.currentScript;
