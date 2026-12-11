@@ -1437,4 +1437,194 @@ int main()
 <div class="callout"><b>Practise:</b> 10 Week 10 questions (swap, default arguments, static counters, returning two values, overloading, global constants) are in the <a href="#/progass/f:Week 10 functions">problem bank</a> (filter <b>Week 10 functions</b>).</div>` },
   ],
 },
+{
+  id: 'week11',
+  week: 'Week 11',
+  title: 'Arrays I',
+  test: ['Test 2', 'ProgrAss 2'],
+  sections: [
+    { h: 'An array holds many values', html: `
+<p>An <b>array</b> is one variable that stores <b>many values of the same type</b> in adjacent memory.</p>
+<pre class="code">const int SIZE = 5;    // named constant as the size declarator
+int tests[SIZE];       // 5 ints: tests[0] … tests[4]</pre>
+<ul>
+<li><code>int</code> is the element type, <code>tests</code> the name, <code>5</code> the <b>size declarator</b> (number of elements). It must be a constant integer above 0, so <code>int a[-1];</code>, <code>float m[4.5];</code> and <code>int size; string names[size];</code> are all errors.</li>
+<li>Memory used = number of elements × bytes per element: <code>int tests[5]</code> with 4-byte ints uses 20 bytes.</li>
+<li>Using a named constant (<code>SIZE</code>) makes the program easy to change later.</li>
+</ul>` },
+    { h: 'Accessing the elements', html: `
+<p>Each element has a <b>subscript</b> starting at <b>0</b>. The last subscript is <b>size − 1</b>. An element works like a normal variable.</p>
+<pre class="code">tests[0] = 79;
+cin &gt;&gt; tests[1];
+tests[4] = tests[0] + tests[1];
+
+for (int i = 0; i &lt; SIZE; i++)   // a loop steps through every element
+    cout &lt;&lt; tests[i] &lt;&lt; endl;</pre>
+<p>The subscript can be any integer expression: <code>tests[i + 1]</code>. Watch prefix and postfix: <code>++values[0]</code> adds 1 to the element and shows the new value; <code>values[1]++</code> shows the old value, then adds 1; <code>values[++x]</code> changes <code>x</code> first and then uses it as the subscript.</p>` },
+    { h: 'Initialising arrays', html: `
+<pre class="code">int ages[10] = {5, 7, 9, 14, 15, 17, 18, 19, 21, 23};
+char alpha[8] = {'J', 'B', 'L', 'A', '*', '$', 'H', 'M'};
+int nums[5] = {1, 2, 3};          // partial: nums[3] and nums[4] are 0
+int quizzes[] = {12, 17, 15, 11}; // implicit size: 4 elements</pre>
+<ul>
+<li>A <b>global</b> array starts with all 0s; a <b>local</b> array starts with garbage unless you initialise it.</li>
+<li>Too many values (<code>int m[5] = {1, 2, 3, 4, 5, 6, 7};</code>) is an error.</li>
+<li>You cannot skip values: <code>{2, , , 27}</code> is an error.</li>
+<li><code>int blanks[];</code> is an error: give a size or an initialisation list.</li>
+</ul>` },
+    { h: 'No bounds checking', html: `
+<p>C++ does <b>not</b> check that a subscript is valid. Writing <code>a[5]</code> in a 3-element array overwrites other memory: wrong values, a crash, or nothing visible (yet).</p>
+<pre class="code">int a[3];
+for (int i = 1; i &lt;= 3; i++)   // off-by-one: uses a[3], skips a[0]
+    a[i] = 0;</pre>
+<p>Use <code>i = 0</code> and <code>i &lt; SIZE</code> to stay inside the array.</p>` },
+    { h: 'The range-based for loop', html: `
+<pre class="code">int numbers[] = {3, 6, 9};
+for (int val : numbers)        // val is a COPY of each element
+    cout &lt;&lt; val &lt;&lt; endl;
+
+for (int &amp;val : numbers)       // reference: changes the array
+    cin &gt;&gt; val;</pre>
+<p>It visits every element, so you do not need the size. Use a normal <code>for</code> loop when you need the <b>subscript</b> (e.g. "month 3"), only part of the array, or two arrays at once. <code>auto</code> also works: <code>for (auto &amp;val : numbers)</code>.</p>` },
+    { h: 'Processing array contents', html: `
+<pre class="code">// copy: newTests = tests; does NOT work; copy element by element
+for (int i = 0; i &lt; SIZE; i++)
+    newTests[i] = tests[i];
+
+// sum and average
+double total = 0;
+for (int i = 0; i &lt; SIZE; i++)
+    total += tests[i];
+double average = total / SIZE;
+
+// highest (lowest is the same with &lt;)
+int highest = tests[0];        // start from the first element, not 0
+for (int i = 1; i &lt; SIZE; i++)
+    if (tests[i] &gt; highest)
+        highest = tests[i];</pre>
+<ul>
+<li><b>Printing:</b> <code>cout &lt;&lt; tests;</code> prints an address; print element by element. (A <code>char</code> array holding a string can be printed by name.)</li>
+<li><b>Comparing:</b> <code>a == b</code> compares addresses; compare element by element.</li>
+<li><b>Partially filled array:</b> make it big enough for the most data and keep a <code>count</code> of how many elements are used.</li>
+</ul>` },
+    { h: 'Parallel arrays', html: `
+<p><b>Parallel arrays</b> are two or more arrays whose elements with the <b>same subscript</b> belong together.</p>
+<pre class="code">string name[5] = {"mild", "medium", "sweet", "hot", "zesty"};
+int sold[5];
+for (int i = 0; i &lt; 5; i++)
+{
+    cout &lt;&lt; "Jars of " &lt;&lt; name[i] &lt;&lt; " sold: ";
+    cin &gt;&gt; sold[i];
+    while (sold[i] &lt; 0)       // input validation
+    {
+        cout &lt;&lt; "Cannot be negative. Again: ";
+        cin &gt;&gt; sold[i];
+    }
+}</pre>
+<p>The highest seller is <code>name[best]</code>, where <code>best</code> is the subscript of the largest value in <code>sold</code>.</p>` },
+    { h: 'Arrays as function arguments', html: `
+<pre class="code">double avgArray(const int arr[], int size);   // prototype
+
+double avgArray(const int arr[], int size)    // header: empty []
+{
+    double total = 0;
+    for (int i = 0; i &lt; size; i++)
+        total += arr[i];
+    return total / size;
+}
+
+cout &lt;&lt; avgArray(userNums, SIZE);           // call: just the name</pre>
+<ul>
+<li>The function receives the <b>address</b> of the first element, not a copy. So arrays are <b>not</b> passed by value: changes inside the function change the caller's array (like a reference).</li>
+<li>Pass the size as a separate argument; the function cannot find it.</li>
+<li>Use <code>const</code> when the function must not change the array.</li>
+</ul>` },
+    { h: 'Common mistakes', html: `
+<ul>
+<li>Using subscript <code>size</code> (one past the end), or starting at 1.</li>
+<li>Assigning or comparing whole arrays with <code>=</code> or <code>==</code>.</li>
+<li>Starting the highest/lowest at 0 instead of the first element (fails for all-negative data).</li>
+<li>Using a variable as the size declarator.</li>
+<li>Forgetting the size parameter when passing an array.</li>
+<li>Forgetting <code>&amp;</code> in a range-based loop that should change the array.</li>
+</ul>
+<div class="callout"><b>Practise:</b> 10 Week 11 write-a-function questions (average, min/max, search, reverse, parallel arrays, second largest even) are in <a href="#/progass/f:Week 11 arrays">ProgrAss practice → Week 11 arrays</a>, checked by g++.</div>` },
+  ],
+},
+{
+  id: 'week12',
+  week: 'Week 12',
+  title: 'Arrays II (2D arrays)',
+  test: ['Test 2', 'ProgrAss 2'],
+  sections: [
+    { h: 'Two-dimensional arrays', html: `
+<p>A <b>2D array</b> is like a table: <b>rows</b> and <b>columns</b>. It needs two size declarators and two subscripts.</p>
+<pre class="code">const int ROWS = 4, COLS = 3;
+int exams[ROWS][COLS];      // 4 rows × 3 columns = 12 ints
+
+exams[2][1] = 86;           // row 2, column 1
+cout &lt;&lt; exams[0][2];</pre>
+<p>Use <b>nested loops</b>: the outer loop goes through the rows, the inner loop through the columns of that row.</p>
+<pre class="code">for (int r = 0; r &lt; ROWS; r++)
+{
+    for (int c = 0; c &lt; COLS; c++)
+        cout &lt;&lt; setw(5) &lt;&lt; exams[r][c];
+    cout &lt;&lt; endl;
+}</pre>` },
+    { h: 'Initialising a 2D array', html: `
+<p>Initialise <b>row by row</b>; inner braces make it clear and are needed when a row is only partly filled.</p>
+<pre class="code">int exams[2][2] = { {84, 78},
+                    {92, 97} };
+int table[3][2] = { {1}, {3, 4}, {5} };   // missing values are 0</pre>` },
+    { h: '2D arrays as function arguments', html: `
+<p>The number of <b>columns must be given</b> in the parameter; the rows can be empty. Pass the number of rows as another argument.</p>
+<pre class="code">const int COLS = 4;
+void showArray(const int arr[][COLS], int rows);   // prototype
+
+void showArray(const int arr[][COLS], int rows)
+{
+    for (int r = 0; r &lt; rows; r++)
+    {
+        for (int c = 0; c &lt; COLS; c++)
+            cout &lt;&lt; setw(4) &lt;&lt; arr[r][c] &lt;&lt; " ";
+        cout &lt;&lt; endl;
+    }
+}
+
+showArray(table, 3);    // call with the array name</pre>` },
+    { h: 'Summing all elements, rows and columns', html: `
+<pre class="code">// all elements
+int total = 0;
+for (int r = 0; r &lt; NUM_ROWS; r++)
+    for (int c = 0; c &lt; NUM_COLS; c++)
+        total += numbers[r][c];
+
+// each row (one student's average)
+for (int r = 0; r &lt; NUM_STUDENTS; r++)
+{
+    double sum = 0;                         // reset for every row
+    for (int c = 0; c &lt; NUM_SCORES; c++)
+        sum += scores[r][c];
+    cout &lt;&lt; "Student " &lt;&lt; r + 1 &lt;&lt; ": " &lt;&lt; sum / NUM_SCORES &lt;&lt; endl;
+}
+
+// each column (the class average of one test): swap the loops
+for (int c = 0; c &lt; NUM_SCORES; c++)
+{
+    double sum = 0;
+    for (int r = 0; r &lt; NUM_STUDENTS; r++)
+        sum += scores[r][c];
+    cout &lt;&lt; "Test " &lt;&lt; c + 1 &lt;&lt; ": " &lt;&lt; sum / NUM_STUDENTS &lt;&lt; endl;
+}</pre>
+<p>The rule: the loop on the <b>outside</b> is the thing you report once per line (a row total → rows outside; a column total → columns outside). Reset the sum inside the outer loop.</p>` },
+    { h: 'Common mistakes', html: `
+<ul>
+<li>Writing <code>a[r, c]</code> instead of <code>a[r][c]</code>.</li>
+<li>Leaving out the column size in a function parameter: <code>int a[][]</code> is an error.</li>
+<li>Mixing up rows and columns in the loop limits.</li>
+<li>Forgetting to reset the row/column sum inside the outer loop.</li>
+</ul>
+<div class="callout"><b>Practise:</b> 6 Week 12 questions on 2D arrays (sum, row averages, column totals, largest element, diagonals, printing a table) are in <a href="#/progass/f:Week 12 2D arrays">ProgrAss practice → Week 12 2D arrays</a>.</div>` },
+  ],
+},
 ];

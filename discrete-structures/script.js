@@ -3074,10 +3074,10 @@ function setParse(src){
   if(!t.length)throw new Error("Type an expression, like A ∪ B.");
   var e=union();if(p<t.length)throw new Error('Unexpected "'+t[p]+'".');return e;
 }
-function setStr(e,top){
+function setExprStr(e,top){
   if(e.v)return e.v;
-  if(e.op==="c"){var x=setStr(e.a);return (e.a.v?x:"("+x+")")+"'";}
-  var s=setStr(e.a)+" "+e.op+" "+setStr(e.b);return top?s:"("+s+")";
+  if(e.op==="c"){var x=setExprStr(e.a);return (e.a.v?x:"("+x+")")+"'";}
+  var s=setExprStr(e.a)+" "+e.op+" "+setExprStr(e.b);return top?s:"("+s+")";
 }
 function setVars(e,o){if(e.v){if(/[ABC]/.test(e.v))o[e.v]=1;}else{setVars(e.a,o);if(e.b)setVars(e.b,o);}return o;}
 function setEval(e,env,ops){
@@ -3086,12 +3086,12 @@ function setEval(e,env,ops){
   var a=setEval(e.a,env,ops),b=setEval(e.b,env,ops);
   return e.op==="∪"?ops.u(a,b):e.op==="∩"?ops.i(a,b):ops.d(a,b);
 }
-function setSubs(e,list,seen){if(e.v)return;setSubs(e.a,list,seen);if(e.b)setSubs(e.b,list,seen);var k=setStr(e,true);if(!seen[k]){seen[k]=1;list.push(e);}}
+function setSubs(e,list,seen){if(e.v)return;setSubs(e.a,list,seen);if(e.b)setSubs(e.b,list,seen);var k=setExprStr(e,true);if(!seen[k]){seen[k]=1;list.push(e);}}
 var BOOLOPS={u:function(a,b){return a||b;},i:function(a,b){return a&&b;},d:function(a,b){return a&&!b;},c:function(a){return !a;}};
 
 function vennSvg(e,names){
   var three=names.length===3,W=300,H=three?220:180,pos=three?[[120,90,58],[180,90,58],[150,142,58]]:[[118,90,62],[182,90,62]];
-  var h='<svg viewBox="0 0 '+W+" "+H+'" class="venn" role="img" aria-label="Venn diagram of '+esc(setStr(e,true))+'"><defs>';
+  var h='<svg viewBox="0 0 '+W+" "+H+'" class="venn" role="img" aria-label="Venn diagram of '+esc(setExprStr(e,true))+'"><defs>';
   pos.forEach(function(c,i){h+='<clipPath id="vc'+i+'"><circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'"/></clipPath>';});
   var regions=[],n=names.length,r,k;
   for(r=0;r<(1<<n);r++){
@@ -3134,7 +3134,7 @@ function initWeek9S(){
       var res=setEval(e,d.env,SETOPS),h="",warn=[];
       d.names.forEach(function(nm){var bad=d.env[nm].filter(function(x){return !inS(U,x);});if(bad.length)warn.push(nm+" has "+fmtSet(bad)+" which "+(bad.length>1?"are":"is")+" not in U.");});
       if(warn.length)h+='<div class="err">'+esc(warn.join(" "))+" Complements use U, so add them to U.</div>";
-      h+='<div class="verdict-box" style="background:var(--soft)">'+esc(setStr(e,true))+" = "+esc(fmtSet(res))+" &nbsp; |"+esc(setStr(e,true))+"| = "+res.length+"</div>";
+      h+='<div class="verdict-box" style="background:var(--soft)">'+esc(setExprStr(e,true))+" = "+esc(fmtSet(res))+" &nbsp; |"+esc(setExprStr(e,true))+"| = "+res.length+"</div>";
       h+='<div class="venn-wrap">'+vennSvg(e,d.names)+"</div>";
       var A=d.env.A,B=d.env.B,AB=SETOPS.i(A,B),AuB=SETOPS.u(A,B);
       h+="<p>|A| = "+A.length+", |B| = "+B.length+", |A ∩ B| = "+AB.length+". Inclusion–exclusion: |A ∪ B| = "+A.length+" + "+B.length+" − "+AB.length+" = <b>"+AuB.length+"</b>.</p>";
@@ -3160,11 +3160,11 @@ function initWeek9S(){
       var L=setParse($("w10-ml").value),R=setParse($("w10-mr").value),vs=Object.keys(setVars(R,setVars(L,{}))).sort();
       if(!vs.length)throw new Error("Use at least one of A, B and C.");
       var cols=[],seen={};setSubs(L,cols,seen);setSubs(R,cols,seen);
-      cols=cols.filter(function(c){return c!==L&&c!==R&&setStr(c,true)!==setStr(L,true)&&setStr(c,true)!==setStr(R,true);});
+      cols=cols.filter(function(c){return c!==L&&c!==R&&setExprStr(c,true)!==setExprStr(L,true)&&setExprStr(c,true)!==setExprStr(R,true);});
       cols.push(L);cols.push(R);
       var h='<div class="scroll"><table><tr>';
       vs.forEach(function(v){h+="<th>"+v+"</th>";});
-      cols.forEach(function(c,i){h+='<th class="'+(i>=cols.length-2?"final":"")+'">'+esc(setStr(c,true))+"</th>";});
+      cols.forEach(function(c,i){h+='<th class="'+(i>=cols.length-2?"final":"")+'">'+esc(setExprStr(c,true))+"</th>";});
       h+="</tr>";
       var same=true;
       for(var r=(1<<vs.length)-1;r>=0;r--){
@@ -3415,6 +3415,137 @@ var W10={
    s:'(A ∪ (B ∩ C))‾ = Ā ∩ (B ∩ C)‾ (first De Morgan law) = Ā ∩ (B̄ ∪ C̄) (second De Morgan law) = (B̄ ∪ C̄) ∩ Ā (commutative law for intersections) = (C̄ ∪ B̄) ∩ Ā (commutative law for unions).'}
  ]
 };
+/* ===================== WEEKS 11–12 (INDUCTION AND RECURSION): internal number 12, ids start with w12- ===================== */
+function initWeek12I(){
+  if(!$("w12-out"))return;
+  function fact(n){var r=1;for(var i=2;i<=n;i++)r*=i;return r;}
+  function compile(src,v){
+    var t=String(src).replace(/\s+/g,"").replace(/([0-9a-z]+)!/g,"F($1)").replace(/\^/g,"**")
+      .replace(/(\d)([a-zA-Z(])/g,"$1*$2").replace(/\)([\da-zA-Z(])/g,")*$1").replace(/([a-z])\(/g,function(m,c){return c==="F"?m:c+"*(";});
+    t=t.replace(/F\*\(/g,"F(");
+    var bare=t.replace(/F\(/g,"(").replace(/\*\*/g,"").split(v).join("");
+    if(!t.length||!/^[0-9+\-*/%.()]*$/.test(bare))throw new Error("Use only numbers, "+v+", + − * / ^ ! and brackets.");
+    var f=new Function("F",v,"return ("+t+");");
+    return function(x){return f(fact,x);};
+  }
+  function sub(s,v,w){return esc(s).replace(new RegExp("\\b"+v+"\\b","g"),w);}
+  function lab(){
+    var m=$("w12-m").value;
+    $("w12-al").textContent=m==="sum"?"Term (use i)":m==="lt"?"Left side (use n)":"Divisor d";
+    $("w12-bl").textContent=m==="sum"?"Formula (use n)":m==="lt"?"Right side (use n)":"Expression (use n)";
+  }
+  function render(){
+    lab();
+    var out=$("w12-out"),m=$("w12-m").value,A=$("w12-a").value,B=$("w12-b").value,s=parseInt($("w12-s").value,10);
+    try{
+      if(isNaN(s)||s<0||s>20)throw new Error("Start value: a whole number from 0 to 20.");
+      var fa=compile(A,m==="sum"?"i":"n"),fb=compile(B,"n"),rows=[],ok=true,acc=0;
+      for(var n=s;n<s+10;n++){
+        var L,R,pass,cells;
+        if(m==="sum"){acc+=fa(n);L=acc;R=fb(n);pass=Math.abs(L-R)<1e-9*Math.max(1,Math.abs(R));}
+        else if(m==="lt"){L=fa(n);R=fb(n);pass=L<R;}
+        else{L=fa(n);R=fb(n);pass=L!==0&&Math.abs(R%L)<1e-9;}
+        if(!isFinite(L)||!isFinite(R))throw new Error("A value is too large or undefined at n = "+n+".");
+        ok=ok&&pass;
+        cells=m==="div"?[n,fmtNum(R),fmtNum(R/L)]:[n,fmtNum(L),fmtNum(R)];
+        rows.push("<tr><td>"+cells.join("</td><td>")+"</td><td>"+(pass?"✓":"<b>✗</b>")+"</td></tr>");
+      }
+      var head=m==="sum"?"<th>n</th><th>Σ term</th><th>formula</th>":m==="lt"?"<th>n</th><th>left</th><th>right</th>":"<th>n</th><th>expression</th><th>÷ d</th>";
+      var Pn=m==="sum"?"Σ<sub>i="+s+"</sub><sup>n</sup> "+esc(A)+" = "+esc(B):m==="lt"?esc(A)+" &lt; "+esc(B):esc(A)+" | "+esc(B);
+      var Pk=m==="sum"?"Σ<sub>i="+s+"</sub><sup>k</sup> "+esc(A)+" = "+sub(B,"n","k"):m==="lt"?sub(A,"n","k")+" &lt; "+sub(B,"n","k"):esc(A)+" | "+sub(B,"n","k");
+      var Pk1=m==="sum"?"Σ<sub>i="+s+"</sub><sup>k+1</sup> "+esc(A)+" = "+sub(B,"n","(k+1)"):m==="lt"?sub(A,"n","(k+1)")+" &lt; "+sub(B,"n","(k+1)"):esc(A)+" | "+sub(B,"n","(k+1)");
+      var h='<div class="tbl-wrap"><table class="tbl"><thead><tr>'+head+'<th>true?</th></tr></thead><tbody>'+rows.join("")+"</tbody></table></div>";
+      h+=ok?'<p><b>True for n = '+s+' to '+(s+9)+'.</b> Worth proving. Your proof outline:</p>':'<p class="err"><b>False for at least one value</b>, so it cannot be proved. Check the formula or the start value.</p>';
+      if(ok){
+        h+='<ol><li><b>P(n):</b> '+Pn+'</li><li><b>Basis:</b> show P('+s+') is true (the first row of the table).</li><li><b>Inductive hypothesis:</b> assume P(k) for some k ≥ '+s+': '+Pk+'</li><li><b>Goal:</b> prove P(k + 1): '+Pk1+'</li>';
+        h+=m==="sum"?'<li><b>Step:</b> split off the last term: Σ<sup>k+1</sup> = Σ<sup>k</sup> + ('+sub(A,"i","(k+1)")+'). Replace Σ<sup>k</sup> using the IH, then simplify to the right side of the goal.</li>':m==="lt"?'<li><b>Step:</b> write the left side of the goal using the left side for k, use the IH (&lt;), then show the result is at most the right side of the goal.</li>':'<li><b>Step:</b> write the expression at k + 1 as (the expression at k) + (something with a factor '+esc(A)+'). The first part is divisible by the IH.</li>';
+        h+='<li><b>Conclusion:</b> by mathematical induction, P(n) is true for all n ≥ '+s+'.</li></ol>';
+      }
+      out.innerHTML=h;
+    }catch(e){out.innerHTML='<p class="err">'+esc(e.message)+"</p>";}
+  }
+  ["w12-m","w12-a","w12-b","w12-s"].forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render);});
+  qsa("[data-w12p]").forEach(function(b){b.addEventListener("click",function(){var p=b.getAttribute("data-w12p").split("|");$("w12-m").value=p[0];$("w12-a").value=p[1];$("w12-b").value=p[2];$("w12-s").value=p[3];render();});});
+  render();
+
+  /* recursion tracer */
+  var HELP={fact:["4","One whole number n (0 to 15)."],pow:["2, 5","a, n (n from 0 to 15)."],gcd:["5, 8","a, b with 0 ≤ a < b."],gcds:["4, 10","a, b with 0 ≤ a < b."],sum:["4","One whole number n (1 to 15)."],max:["3, 9, 4, 7, 2","A list of up to 10 integers."],fib:["4","One whole number n (0 to 7)."],msort:["8, 2, 4, 6, 9, 7, 10, 1, 5, 3","A list of up to 12 integers."]};
+  function trace(){
+    var alg=$("w12-ra").value,out=$("w12-rout"),lines=[],calls=0;
+    var nums=$("w12-rx").value.split(/[,\s]+/).filter(function(x){return x!=="";}).map(Number);
+    function ind(d){return new Array(d+1).join("&nbsp;&nbsp;&nbsp;&nbsp;");}
+    function call(d,s){calls++;if(calls>200)throw new Error("Too many calls. Use a smaller input.");lines.push(ind(d)+"→ "+s);}
+    function ret(d,s){lines.push(ind(d)+"← <b>"+s+"</b>");}
+    try{
+      if(!nums.length||nums.some(function(x){return !isFinite(x)||Math.floor(x)!==x;}))throw new Error("Type whole numbers separated by commas.");
+      var res;
+      if(alg==="fact"){var f1=function(n,d){call(d,"factorial("+n+")");if(n===0){ret(d,"0! = 1 (base case)");return 1;}var r=n*f1(n-1,d+1);ret(d,n+"! = "+n+" · "+(n-1)+"! = "+n+" · "+r/n+" = "+r);return r;};if(nums[0]<0||nums[0]>15)throw new Error(HELP.fact[1]);res=f1(nums[0],0);}
+      else if(alg==="pow"){var a=nums[0],N=nums[1];if(nums.length<2||N<0||N>15)throw new Error(HELP.pow[1]);var p1=function(n,d){call(d,"power("+a+", "+n+")");if(n===0){ret(d,a+"⁰ = 1 (base case)");return 1;}var r=a*p1(n-1,d+1);ret(d,a+"^"+n+" = "+a+" · "+fmtNum(r/a)+" = "+fmtNum(r));return r;};res=p1(N,0);}
+      else if(alg==="gcd"||alg==="gcds"){if(nums.length<2||nums[0]<0||nums[0]>=nums[1])throw new Error(HELP[alg][1]);
+        var g1=function(x,y,d){call(d,"gcd("+x+", "+y+")");if(x===0){ret(d,"a = 0, so gcd = "+y+" (base case)");return y;}var r;
+          if(alg==="gcd"){r=g1(y%x,x,d+1);}else{var z=y-x;if(z===x){ret(d,y+" − "+x+" = "+x+", so gcd = "+x+" (base case)");return x;}r=z<x?g1(z,x,d+1):g1(x,z,d+1);}
+          ret(d,"gcd("+x+", "+y+") = "+r);return r;};res=g1(nums[0],nums[1],0);}
+      else if(alg==="sum"){if(nums[0]<1||nums[0]>15)throw new Error(HELP.sum[1]);var s1=function(n,d){call(d,"F("+n+")");if(n===1){ret(d,"F(1) = 1 (base case)");return 1;}var r=s1(n-1,d+1)+n;ret(d,"F("+n+") = F("+(n-1)+") + "+n+" = "+r);return r;};res=s1(nums[0],0);}
+      else if(alg==="max"){if(nums.length>10)throw new Error(HELP.max[1]);var m1=function(n,d){call(d,"max("+nums.slice(0,n).join(", ")+")");if(n===1){ret(d,"one number: "+nums[0]+" (base case)");return nums[0];}var m=m1(n-1,d+1),r=nums[n-1]>m?nums[n-1]:m;ret(d,"compare last "+nums[n-1]+" with "+m+": "+r);return r;};res=m1(nums.length,0);}
+      else if(alg==="fib"){if(nums[0]<0||nums[0]>7)throw new Error(HELP.fib[1]);var b1=function(n,d){call(d,"fib("+n+")");if(n<2){ret(d,"fib("+n+") = "+n+" (base case)");return n;}var r=b1(n-1,d+1)+b1(n-2,d+1);ret(d,"fib("+n+") = "+r);return r;};res=b1(nums[0],0);}
+      else{if(nums.length>12)throw new Error(HELP.msort[1]);var ms=function(L,d){call(d,"mergesort("+L.join(", ")+")");if(L.length<2){ret(d,"["+L.join(", ")+"] (one element: sorted)");return L;}var k=Math.ceil(L.length/2),A=ms(L.slice(0,k),d+1),B=ms(L.slice(k),d+1),C=[],i=0,j=0;while(i<A.length&&j<B.length)C.push(A[i]<=B[j]?A[i++]:B[j++]);C=C.concat(A.slice(i),B.slice(j));ret(d,"merge ["+A.join(", ")+"] and ["+B.join(", ")+"] → ["+C.join(", ")+"]");return C;};res="["+ms(nums,0).join(", ")+"]";}
+      out.innerHTML='<div class="mono small" style="line-height:1.7">'+lines.join("<br>")+'</div><p><b>Result: '+(typeof res==="number"?fmtNum(res):res)+'</b> · '+calls+' call'+(calls===1?"":"s")+'.</p>'+(alg==="fib"&&nums[0]>2?'<p class="small">Look how often fib(1) and fib(0) are called. An iterative loop needs only n steps.</p>':'');
+    }catch(e){out.innerHTML='<p class="err">'+esc(e.message)+"</p>";}
+  }
+  $("w12-ra").addEventListener("change",function(){var h=HELP[$("w12-ra").value];$("w12-rx").value=h[0];$("w12-rh").textContent=h[1];trace();});
+  $("w12-rx").addEventListener("input",trace);
+  trace();
+}
+
+var W12={
+ key:"ckc111-week11",
+ objectives:["Writing the basis step, inductive hypothesis and inductive step","Proving summation formulas by induction","Proving inequalities by induction (including a basis other than 1)","Proving divisibility results by induction","Using strong induction","Giving recursive definitions of functions and sets","Using structural induction","Writing and tracing recursive algorithms (factorial, power, gcd, merge sort)"],
+ recall:[
+  ["What are the two steps of a proof by mathematical induction?","Basis step: show P(1) (or the first value) is true. Inductive step: show P(k) → P(k + 1) for every k ≥ the first value."],
+  ["What is the inductive hypothesis?","The assumption that P(k) is true for an arbitrary k, used to prove P(k + 1)."],
+  ["How is strong induction different?","In the inductive step you assume P(j) for every j up to k, not only P(k)."],
+  ["When must the basis start at a value other than 1?","When the statement is only claimed from that value, e.g. 2ⁿ < n! for n ≥ 4, or n! < nⁿ for n > 1."],
+  ["What are the two parts of a recursive definition of a function?","A basis step giving the first value(s), and a recursive step giving f(n + 1) from earlier values."],
+  ["Give a recursive definition of n!.","0! = 1; (n + 1)! = (n + 1) · n!."],
+  ["Give a recursive definition of the set of positive multiples of 3.","Basis: 3 ∈ S. Recursive step: if x ∈ S then x + 3 ∈ S."],
+  ["What is structural induction used for?","Proving a property for every element of a recursively defined set: check the basis elements, then show the recursive step keeps the property."],
+  ["What does every recursive algorithm need?","A base case that returns without a recursive call, and recursive calls on smaller inputs that reach the base case."],
+  ["Describe merge sort in one sentence.","Split the list in half, sort each half recursively, and merge the two sorted halves."]
+ ],
+ practice:[
+  {l:"Easy",q:'Let P(n): 1 + 2 + ⋯ + n = n(n + 1)/2. Write P(1), the inductive hypothesis and P(k + 1).',
+   h:["Substitute n = 1.","IH: replace n with k.","Goal: replace n with k + 1 everywhere."],
+   s:'P(1): 1 = 1·2/2. IH: 1 + ⋯ + k = k(k + 1)/2. P(k + 1): 1 + ⋯ + k + (k + 1) = <b>(k + 1)(k + 2)/2</b>.'},
+  {l:"Easy",q:'f(0) = 3 and f(n + 1) = 2f(n) + 3. Find f(1), f(2), f(3) and f(4).',
+   h:["Use the recursive step with n = 0 first.","f(1) = 2·3 + 3.","Keep going."],
+   s:'f(1) = 9, f(2) = 21, f(3) = 45, f(4) = <b>93</b>.'},
+  {l:"Easy",q:'Give a recursive definition of aⁿ (a ≠ 0, n a non-negative integer), then of the set {1, 3, 9, 27, …}.',
+   h:["What is a⁰?","aⁿ⁺¹ = a · aⁿ.","The set: start at 1 and multiply by 3."],
+   s:'f(0) = 1, f(n + 1) = a · f(n). Set: basis 1 ∈ S; recursive step: if x ∈ S then <b>3x ∈ S</b>.'},
+  {l:"Medium",q:'Prove by induction that 1 + 3 + 5 + ⋯ + (2n − 1) = n² for every positive integer n.',
+   h:["Basis: 1 = 1².","IH: 1 + ⋯ + (2k − 1) = k².","Add the next odd number, 2k + 1."],
+   s:'Basis: 1 = 1². IH: 1 + ⋯ + (2k − 1) = k². Step: 1 + ⋯ + (2k − 1) + (2k + 1) = k² + 2k + 1 (IH) = <b>(k + 1)²</b>. So it holds for all n ≥ 1.'},
+  {l:"Medium",q:'Prove that n < 2ⁿ for every positive integer n.',
+   h:["Basis: 1 < 2.","Start from k + 1 and use k < 2ᵏ.","1 ≤ 2ᵏ for k ≥ 1."],
+   s:'Basis: 1 < 2¹. IH: k < 2ᵏ. Step: k + 1 < 2ᵏ + 1 ≤ 2ᵏ + 2ᵏ = <b>2ᵏ⁺¹</b>. So n < 2ⁿ for all n ≥ 1.'},
+  {l:"Medium",q:'Prove that 3 divides n³ − n for every positive integer n.',
+   h:["Basis: 1³ − 1 = 0, and 3 | 0.","Expand (k + 1)³ − (k + 1).","Group it as (k³ − k) + 3(something)."],
+   s:'Basis: 0 is divisible by 3. Step: (k + 1)³ − (k + 1) = k³ + 3k² + 3k + 1 − k − 1 = (k³ − k) + 3(k² + k). The first part is divisible by 3 by the IH, the second is 3 times an integer, so <b>3 | (k + 1)³ − (k + 1)</b>.'},
+  {l:"Medium",q:'Trace the recursive gcd algorithm (gcd(a, b) = gcd(b mod a, a), gcd(0, b) = b) for gcd(5, 8).',
+   h:["8 mod 5 = 3.","Keep going until a = 0.","The answer is the b of the last call."],
+   s:'gcd(5, 8) = gcd(3, 5) = gcd(2, 3) = gcd(1, 2) = gcd(0, 1) = <b>1</b>. The recursion tracer shows each call.'},
+  {l:"Challenging",q:'Prove that 2ⁿ < n! for every integer n ≥ 4.',
+   h:["The basis is n = 4.","2ᵏ⁺¹ = 2 · 2ᵏ.","2 < k + 1 when k ≥ 4."],
+   s:'Basis: 2⁴ = 16 < 24 = 4!. IH: 2ᵏ < k! for some k ≥ 4. Step: 2ᵏ⁺¹ = 2 · 2ᵏ < 2 · k! (IH) < (k + 1) · k! = <b>(k + 1)!</b>. So 2ⁿ < n! for all n ≥ 4.'},
+  {l:"Challenging",q:'Use strong induction to show every amount of postage of 12 cents or more can be made from 4-cent and 5-cent stamps.',
+   h:["Show 12, 13, 14 and 15 directly.","For k ≥ 15, look at k + 1 − 4 = k − 3.","k − 3 ≥ 12, so the strong IH covers it."],
+   s:'Basis: 12 = 4+4+4, 13 = 4+4+5, 14 = 4+5+5, 15 = 5+5+5. Step: for k ≥ 15, assume all amounts from 12 to k work. Then k − 3 ≥ 12 works, and adding one 4-cent stamp makes <b>k + 1</b>.'},
+  {l:"Challenging",q:'S is defined by 3 ∈ S, and if a ∈ S and b ∈ S then a + b ∈ S. Use structural induction to show every element of S is divisible by 3.',
+   h:["Basis: the only basis element is 3.","Assume 3 | a and 3 | b.","Write a = 3s and b = 3t."],
+   s:'Basis: 3 | 3. Recursive step: if 3 | a and 3 | b, then a = 3s and b = 3t, so a + b = 3(s + t) and <b>3 | a + b</b>. By structural induction every element of S is divisible by 3.'}
+ ]
+};
+
 var W11={
  key:"ckc111-week10",
  objectives:["Listing terms of arithmetic and geometric progressions","Computing terms of a recurrence relation","Finding a closed formula by forward or backward substitution","Reading summation notation and using the summation table","Deciding finite, countably infinite or uncountable","Matrix sum, product, transpose and symmetric matrices","Meet, join, Boolean product and Boolean powers"],
@@ -3464,8 +3595,8 @@ var W11={
  ]
 };
 
-initWeek2();initWeek4();initWeek5();initWeek6G();initWeek7T();initWeek9S();initWeek10Q();initExamLab();initMock1();
-buildKit(2,W2);buildKit(4,W4);buildKit(5,W5);buildKit(8,W8);buildKit(9,W9);buildKit(10,W10);buildKit(11,W11);
+initWeek2();initWeek4();initWeek5();initWeek6G();initWeek7T();initWeek9S();initWeek10Q();initExamLab();initMock1();initWeek12I();
+buildKit(2,W2);buildKit(4,W4);buildKit(5,W5);buildKit(8,W8);buildKit(9,W9);buildKit(10,W10);buildKit(11,W11);buildKit(12,W12);
 if(typeof module!=="undefined"&&module.exports){module.exports.data={W4:W4,W5:W5};}
 })();
 
@@ -3477,10 +3608,10 @@ if(typeof module!=="undefined"&&module.exports){module.exports.data={W4:W4,W5:W5
 if(typeof document==="undefined"||!document.getElementById){return;}
 var AKEY="ckc111-active-week";
 /* Week 6 (Graphs) is panel 8, so the Exam Lab (6) and Test 1 (7) keep their ids; ORDER is the order of the tabs */
-var ORDER=[0,1,2,3,4,5,8,9,10,11,6];   /* Test 1 (7) is archived: it has no tab, and is opened from the Home archive card */
-var NAMES={0:"Home",1:"Week 1",2:"Week 2",3:"Week 3",4:"Week 4",5:"Week 5",8:"Week 6",9:"Week 7",10:"Week 9",11:"Week 10",6:"Exam Lab",7:"Test 1 archive"};
-var SUBS={0:"Overview",1:"Logic I",2:"Equivalences",3:"Algorithms",4:"Relations I",5:"Relations II",8:"Graphs",9:"Trees",10:"Sets, functions",11:"Sequences, matrices",6:"Practice",7:"Mock paper"};
-var TITLES={0:"CKC111 Discrete Structures: Study Guide",1:"Week 1: Propositional Logic",2:"Week 2: Logical Equivalences",3:"Week 3: Basic Algorithms",4:"Week 4: Relations I",5:"Week 5: Relations II",8:"Week 6: Graphs",9:"Week 7: Trees",10:"Week 9: Sets and Functions",11:"Week 10: Sequences, Sums and Matrices",6:"Exam Lab: Practice",7:"Test 1 archive: Mock Paper"};
+var ORDER=[0,1,2,3,4,5,8,9,10,11,12,6];   /* Test 1 (7) is archived: it has no tab, and is opened from the Home archive card */
+var NAMES={0:"Home",1:"Week 1",2:"Week 2",3:"Week 3",4:"Week 4",5:"Week 5",8:"Week 6",9:"Week 7",10:"Week 9",11:"Week 10",12:"Weeks 11–12",6:"Exam Lab",7:"Test 1 archive"};
+var SUBS={0:"Overview",1:"Logic I",2:"Equivalences",3:"Algorithms",4:"Relations I",5:"Relations II",8:"Graphs",9:"Trees",10:"Sets, functions",11:"Sequences, matrices",12:"Induction, recursion",6:"Practice",7:"Mock paper"};
+var TITLES={0:"CKC111 Discrete Structures: Study Guide",1:"Week 1: Propositional Logic",2:"Week 2: Logical Equivalences",3:"Week 3: Basic Algorithms",4:"Week 4: Relations I",5:"Week 5: Relations II",8:"Week 6: Graphs",9:"Week 7: Trees",10:"Week 9: Sets and Functions",11:"Week 10: Sequences, Sums and Matrices",12:"Weeks 11–12: Induction and Recursion",6:"Exam Lab: Practice",7:"Test 1 archive: Mock Paper"};
 function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
 function $(id){return document.getElementById(id);}
 var panels=qa(".week"),groups=qa(".navgroup"),tabs=qa("[data-weekbtn]"),rail=$("nav"),fab=$("fab"),backdrop=$("backdrop");
@@ -3488,8 +3619,8 @@ var panels=qa(".week"),groups=qa(".navgroup"),tabs=qa("[data-weekbtn]"),rail=$("
 /* ---- progress read from the saved answers ---- */
 function readJSON(k){try{var s=localStorage.getItem(k);return s?JSON.parse(s):null;}catch(e){return null;}}
 function progress(n){
-  if((n>=1&&n<=5)||(n>=8&&n<=11)){
-    var s=readJSON("ckc111-week"+({8:6,9:7,10:9,11:10}[n]||n)),c=0,i;
+  if((n>=1&&n<=5)||(n>=8&&n<=12)){
+    var s=readJSON("ckc111-week"+({8:6,9:7,10:9,11:10,12:11}[n]||n)),c=0,i;
     if(s&&s.attempts){for(i=0;i<10;i++){if(String(s.attempts["p"+i]||"").trim().length>=4)c++;}}
     return {frac:c/10,text:c+" of 10 practice questions tried"};
   }

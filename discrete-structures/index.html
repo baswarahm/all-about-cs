@@ -30,6 +30,7 @@
       <button type="button" role="tab" class="wtab" id="tab9" data-weekbtn="9" aria-selected="false" tabindex="-1"><b>Week 7</b><span>Trees</span><i></i></button>
       <button type="button" role="tab" class="wtab" id="tab10" data-weekbtn="10" aria-selected="false" tabindex="-1"><b>Week 9</b><span>Sets, functions</span><i></i></button>
       <button type="button" role="tab" class="wtab" id="tab11" data-weekbtn="11" aria-selected="false" tabindex="-1"><b>Week 10</b><span>Sequences, matrices</span><i></i></button>
+      <button type="button" role="tab" class="wtab" id="tab12" data-weekbtn="12" aria-selected="false" tabindex="-1"><b>Week 11–12</b><span>Induction, recursion</span><i></i></button>
       <button type="button" role="tab" class="wtab exam" id="tab6" data-weekbtn="6" aria-selected="false" tabindex="-1"><b>Exam Lab</b><span>Practice</span><i></i></button>
     </nav>
     <a class="coursesbtn" href="../" title="Back to all CS courses"><span aria-hidden="true">&larr;</span> CS courses</a>
@@ -166,6 +167,19 @@
     <a href="#w11-checkpoint">Weekly checkpoint</a>
     <div class="prog"><span id="w11-prog-txt">Practice: 0 of 10 attempted</span><div class="bar"><i id="w11-prog-bar"></i></div></div>
   </div>
+  <div class="navgroup" data-week="12" hidden>
+    <a href="#w12-top">Start here</a>
+    <a href="#w12-ind">Mathematical induction</a>
+    <a href="#w12-strong">Strong induction</a>
+    <a href="#w12-rdef">Recursive definitions</a>
+    <a href="#w12-ralg">Recursive algorithms</a>
+    <a href="#w12-tut">Tutorials W11 and W12</a>
+    <a href="#w12-mistakes">Common mistakes</a>
+    <a href="#w12-recall">Active recall</a>
+    <a href="#w12-practice">Practice set</a>
+    <a href="#w12-checkpoint">Weekly checkpoint</a>
+    <div class="prog"><span id="w12-prog-txt">Practice: 0 of 10 attempted</span><div class="bar"><i id="w12-prog-bar"></i></div></div>
+  </div>
   <div class="navgroup" data-week="6" hidden>
     <a href="#w6-top">Start here</a>
     <a href="#w6-patterns">Question methods</a>
@@ -209,6 +223,7 @@
     <button type="button" class="wcard" data-open-week="9"><span class="wnum">Week 7</span><b>Trees</b><span class="wdesc">Trees and forests, rooted-tree words, m-ary trees, level and height, traversals, and DFS / BFS spanning trees.</span><span class="wtools">Try: the rooted-tree explorer and the spanning-tree builder</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
     <button type="button" class="wcard" data-open-week="10"><span class="wnum">Week 9</span><b>Sets and Functions</b><span class="wdesc">Set notation, subsets, power sets, Cartesian products, set operations and identities; functions, one-to-one, onto, inverse, composition, floor and ceiling.</span><span class="wtools">Try: the set calculator with Venn diagrams and the function checker</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
     <button type="button" class="wcard" data-open-week="11"><span class="wnum">Week 10</span><b>Sequences, Sums and Matrices</b><span class="wdesc">Arithmetic and geometric progressions, recurrence relations, summations, countable sets, matrix arithmetic and zero-one matrices.</span><span class="wtools">Try: the recurrence explorer and the matrix lab</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
+    <button type="button" class="wcard" data-open-week="12"><span class="wnum">Weeks 11–12</span><b>Induction and Recursion</b><span class="wdesc">Mathematical and strong induction, recursive definitions, structural induction, recursive algorithms and merge sort.</span><span class="wtools">Try: the induction checker and the recursion tracer</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
     <button type="button" class="wcard exam" data-open-week="6"><span class="wnum">Exam Lab</span><b>Practice for the exam</b><span class="wdesc">Fresh exam-style questions with instant checking, a mock exam, graph tools and a cheat sheet.</span><span class="wtools">Try: a mock exam on all four topics</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
   </div>
 </section>
@@ -1938,6 +1953,187 @@ j := n {j is the right endpoint of the interval}
 </div>
 
 
+<!-- Weeks 11–12 (Induction and Recursion) use the internal number 12. -->
+<div class="week w12" data-week="12" id="week12" role="tabpanel" hidden>
+<section class="hero" id="w12-top">
+  <h1>Weeks 11–12: Induction and recursion</h1>
+  <p class="lead">One slide set covers both weeks: mathematical and strong induction (Week 11), then recursive definitions, structural induction and recursive algorithms (Week 12).</p>
+  <p>Type a statement P(n). The checker tests it for the first ten values of n, then writes the basis step, the inductive hypothesis and what you must prove in the inductive step. Testing values is <b>not</b> a proof, but it tells you quickly whether a formula is worth proving.</p>
+  <div class="card lab">
+    <label for="w12-m">Type of statement</label>
+    <select id="w12-m">
+      <option value="sum">Sum: Σ term(i) from i = start to n equals a formula</option>
+      <option value="lt">Inequality: left(n) &lt; right(n)</option>
+      <option value="div">Divisibility: d divides expr(n)</option>
+    </select>
+    <label for="w12-a" id="w12-al">Term (use i)</label>
+    <input type="text" id="w12-a" value="i^3" autocomplete="off" spellcheck="false">
+    <label for="w12-b" id="w12-bl">Formula (use n)</label>
+    <input type="text" id="w12-b" value="(n(n+1)/2)^2" autocomplete="off" spellcheck="false">
+    <label for="w12-s">Start value (basis)</label>
+    <input type="text" id="w12-s" value="1" autocomplete="off" spellcheck="false" style="max-width:8ch">
+    <div class="togrow" role="group" aria-label="Example statements">
+      <button class="btn" type="button" data-w12p="sum|i^3|(n(n+1)/2)^2|1">Σ i³ (Tutorial Q1)</button>
+      <button class="btn" type="button" data-w12p="sum|i(i+1)|n(n+1)(n+2)/3|1">Σ i(i+1) (Tutorial Q2)</button>
+      <button class="btn" type="button" data-w12p="lt|n!|n^n|2">n! &lt; nⁿ (Tutorial Q3)</button>
+      <button class="btn" type="button" data-w12p="sum|2i-1|n^2|1">Odd numbers</button>
+      <button class="btn" type="button" data-w12p="lt|2^n|n!|4">2ⁿ &lt; n!</button>
+      <button class="btn" type="button" data-w12p="div|3|n^3-n|1">3 | n³ − n</button>
+    </div>
+    <div id="w12-out" aria-live="polite"></div>
+  </div>
+  <p><b>Objectives.</b> By the end you can: write the basis step, inductive hypothesis and inductive step of a proof by induction; prove sums, inequalities and divisibility results; use strong induction; give recursive definitions of functions and sets; use structural induction; and write and trace recursive algorithms.</p>
+</section>
+
+<section id="w12-ind">
+  <h2>1. Mathematical induction (Week 11)</h2>
+  <div class="idea"><b>Principle.</b> To prove P(n) is true for every positive integer n:
+  <ul>
+    <li><b>Basis step:</b> show P(1) is true.</li>
+    <li><b>Inductive step:</b> assume P(k) is true for an arbitrary k ≥ 1 (the <b>inductive hypothesis</b>, IH) and show P(k + 1) is then true.</li>
+  </ul>
+  Then P(n) is true for all n ≥ 1. Think of dominoes: the first one falls, and each one knocks over the next.</div>
+  <p><b>Template</b> (follow it every time, the marks are in the structure):</p>
+  <ol>
+    <li>Write "Let P(n) be the statement …".</li>
+    <li>Basis: substitute the first value and show both sides are equal (or the inequality holds).</li>
+    <li>IH: "Assume P(k) is true for some k ≥ 1, that is …" and write it out.</li>
+    <li>Write the goal P(k + 1) in full (replace every n with k + 1).</li>
+    <li>Start from one side of P(k + 1), use the IH (<b>say where</b>), and reach the other side.</li>
+    <li>Conclude: "By mathematical induction, P(n) is true for all n ≥ 1."</li>
+  </ol>
+  <h3>Example: sums</h3>
+  <p>1 + 2 + ⋯ + n = n(n + 1)/2. Basis: 1 = 1·2/2. IH: 1 + ⋯ + k = k(k + 1)/2. Step: 1 + ⋯ + k + (k + 1) = k(k + 1)/2 + (k + 1) (by the IH) = (k + 1)(k + 2)/2, which is P(k + 1).</p>
+  <p>Odd numbers: 1 + 3 + ⋯ + (2n − 1) = n². Step: k² + (2k + 1) = (k + 1)².</p>
+  <h3>Example: inequalities</h3>
+  <p>n &lt; 2ⁿ for n ≥ 1. Step: k + 1 &lt; 2ᵏ + 1 ≤ 2ᵏ + 2ᵏ = 2ᵏ⁺¹.</p>
+  <p>2ⁿ &lt; n! for n ≥ 4. Basis: 2⁴ = 16 &lt; 24 = 4!. Step: 2ᵏ⁺¹ = 2·2ᵏ &lt; 2·k! &lt; (k + 1)·k! = (k + 1)!. The basis does not have to be 1.</p>
+  <h3>Example: divisibility</h3>
+  <p>3 | n³ − n. Step: (k + 1)³ − (k + 1) = (k³ − k) + 3(k² + k). The first part is divisible by 3 by the IH, the second part is 3 times an integer.</p>
+</section>
+
+<section id="w12-strong">
+  <h2>2. Strong induction</h2>
+  <div class="idea"><b>Strong induction</b> has the same basis step, but in the inductive step you may assume P(j) for <b>every</b> j from the first value up to k, not just P(k). Use it when P(k + 1) depends on a value further back than k.</div>
+  <ul>
+    <li><b>Every integer n ≥ 2 is a product of primes.</b> Basis: 2 is prime. Step: if k + 1 is prime, done; otherwise k + 1 = a·b with 2 ≤ a, b ≤ k, and a and b are products of primes by the strong IH.</li>
+    <li><b>Postage:</b> every amount of 12 cents or more can be made from 4-cent and 5-cent stamps. Basis: 12 = 4+4+4, 13 = 4+4+5, 14 = 4+5+5, 15 = 5+5+5. Step (k ≥ 15): make k − 3 (true by the strong IH), then add one 4-cent stamp.</li>
+  </ul>
+</section>
+
+<section id="w12-rdef">
+  <h2>3. Recursive definitions (Week 12)</h2>
+  <div class="idea"><b>Recursive definition of a function</b> on the non-negative integers: a <b>basis step</b> gives f(0), and a <b>recursive step</b> gives f(n + 1) from f(n) (or from smaller values).</div>
+  <ul>
+    <li>f(0) = 3, f(n + 1) = 2f(n) + 3: f(1) = 9, f(2) = 21, f(3) = 45, f(4) = 93.</li>
+    <li>Fibonacci: f₀ = 0, f₁ = 1, fₙ = fₙ₋₁ + fₙ₋₂: f₂ = 1, f₃ = 2, f₄ = 3, f₅ = 5.</li>
+    <li>aⁿ: f(0) = 1, f(n + 1) = a · f(n).</li>
+    <li>n!: f(0) = 1, f(n + 1) = (n + 1) · f(n).</li>
+  </ul>
+  <div class="idea"><b>Recursive definition of a set</b>: a basis step lists starting elements, and a recursive step says how to build new elements from ones already in the set. Nothing else is in the set.</div>
+  <ul>
+    <li>Positive multiples of 3: basis 3 ∈ S; recursive step: if x ∈ S then x + 3 ∈ S. (Or: if x, y ∈ S then x + y ∈ S.)</li>
+    <li>Powers of 3 {1, 3, 9, 27, …}: basis 1 ∈ S; recursive step: if x ∈ S then 3x ∈ S.</li>
+  </ul>
+  <h3>Structural induction</h3>
+  <p>To prove something about <b>every element of a recursively defined set</b>:</p>
+  <ul>
+    <li><b>Basis:</b> show it is true for the elements in the basis step.</li>
+    <li><b>Recursive step:</b> show that if it is true for the elements you use, it is true for the new element you build.</li>
+  </ul>
+  <p>Example: S has 3 ∈ S and, if a, b ∈ S, then a + b ∈ S. Claim 3 | x for every x ∈ S. Basis: 3 | 3. Step: if 3 | a and 3 | b then a = 3s, b = 3t, so a + b = 3(s + t) and 3 | a + b.</p>
+</section>
+
+<section id="w12-ralg">
+  <h2>4. Recursive algorithms</h2>
+  <div class="idea">An algorithm is <b>recursive</b> if it solves a problem by solving smaller cases of the same problem. It needs a <b>base case</b> that stops the calls.</div>
+  <p>Pick an algorithm and an input. The tracer shows every call going down and every return coming back up, like the factorial and gcd traces in the slides.</p>
+  <div class="card lab">
+    <label for="w12-ra">Algorithm</label>
+    <select id="w12-ra">
+      <option value="fact">factorial(n): n! = n · (n − 1)!</option>
+      <option value="pow">power(a, n): aⁿ = a · aⁿ⁻¹</option>
+      <option value="gcd">gcd(a, b) with a &lt; b: gcd(b mod a, a)</option>
+      <option value="gcds">gcd(a, b) with a &lt; b: gcd(a, b − a) (Tutorial W12 Q5)</option>
+      <option value="sum">F(n) = F(n − 1) + n (Tutorial W12 Q1)</option>
+      <option value="max">max of a list (Tutorial W12 Q4)</option>
+      <option value="fib">fibonacci(n)</option>
+      <option value="msort">merge sort</option>
+    </select>
+    <label for="w12-rx">Input</label>
+    <input type="text" id="w12-rx" value="4" autocomplete="off" spellcheck="false">
+    <p class="small" id="w12-rh">One whole number n.</p>
+    <div id="w12-rout" aria-live="polite"></div>
+  </div>
+  <ul>
+    <li>factorial(n): if n = 0 return 1, else return n · factorial(n − 1).</li>
+    <li>power(a, n): if n = 0 return 1, else return a · power(a, n − 1).</li>
+    <li>gcd(a, b), a &lt; b: if a = 0 return b, else return gcd(b mod a, a).</li>
+    <li><b>Merge sort:</b> split the list in half, sort each half recursively, then merge the two sorted halves. A list of one element is already sorted.</li>
+  </ul>
+  <p><b>Proving a recursive algorithm correct</b> uses induction: show the base case returns the right answer, then assume the recursive call is correct for the smaller input and show the result is correct. Example: power(a, n) returns a⁰ = 1 when n = 0, and if power(a, k) = aᵏ then power(a, k + 1) = a · aᵏ = aᵏ⁺¹.</p>
+  <p class="small">The fibonacci trace shows the problem with naive recursion: the same values are computed many times.</p>
+</section>
+
+<section id="w12-tut">
+  <h2>5. Tutorials W11 and W12 (worked answers)</h2>
+  <p>Try each question first, then open it. The induction checker and the recursion tracer can check them.</p>
+<details class="tut"><summary>W11 Q1. P(n): 1³ + 2³ + ⋯ + n³ = (n(n + 1)/2)². (a) P(1) (b) basis (c) IH (d) goal (e) inductive step (f) why it works</summary><div class="sol"><p>(a) P(1): 1³ = (1·2/2)².</p><p>(b) Left side 1³ = 1; right side (1)² = 1. Equal, so P(1) is true.</p><p>(c) IH: 1³ + 2³ + ⋯ + k³ = (k(k + 1)/2)² for some k ≥ 1.</p><p>(d) Show 1³ + 2³ + ⋯ + k³ + (k + 1)³ = ((k + 1)(k + 2)/2)².</p><p>(e) 1³ + ⋯ + k³ + (k + 1)³ = (k(k + 1)/2)² + (k + 1)³ <b>(by the IH)</b> = (k + 1)²[k²/4 + (k + 1)] = (k + 1)²(k² + 4k + 4)/4 = (k + 1)²(k + 2)²/4 = <b>((k + 1)(k + 2)/2)²</b>.</p><p>(f) P(1) is true, and P(k) → P(k + 1) for every k ≥ 1, so P(1) gives P(2), P(2) gives P(3), and so on. By mathematical induction P(n) is true for every positive integer n.</p></div></details>
+<details class="tut"><summary>W11 Q2. Prove 1·2 + 2·3 + ⋯ + n(n + 1) = n(n + 1)(n + 2)/3 for every positive integer n</summary><div class="sol"><p>Let P(n) be the statement. <b>Basis:</b> 1·2 = 2 and 1·2·3/3 = 2, so P(1) is true.</p><p><b>IH:</b> assume 1·2 + ⋯ + k(k + 1) = k(k + 1)(k + 2)/3.</p><p><b>Step:</b> 1·2 + ⋯ + k(k + 1) + (k + 1)(k + 2) = k(k + 1)(k + 2)/3 + (k + 1)(k + 2) <b>(IH)</b> = (k + 1)(k + 2)(k/3 + 1) = <b>(k + 1)(k + 2)(k + 3)/3</b>, which is P(k + 1).</p><p>By mathematical induction the formula holds for all n ≥ 1.</p></div></details>
+<details class="tut"><summary>W11 Q3. P(n): n! &lt; nⁿ for n &gt; 1. (a) P(2) (b) basis (c) IH (d) goal (e) inductive step (f) why it works</summary><div class="sol"><p>(a) P(2): 2! &lt; 2².</p><p>(b) 2! = 2 and 2² = 4, and 2 &lt; 4, so P(2) is true.</p><p>(c) IH: k! &lt; kᵏ for some k ≥ 2.</p><p>(d) Show (k + 1)! &lt; (k + 1)ᵏ⁺¹.</p><p>(e) (k + 1)! = (k + 1) · k! &lt; (k + 1) · kᵏ <b>(IH)</b> &lt; (k + 1) · (k + 1)ᵏ (because k &lt; k + 1) = <b>(k + 1)ᵏ⁺¹</b>.</p><p>(f) The basis starts the chain at n = 2 and the inductive step carries it from each k ≥ 2 to k + 1, so n! &lt; nⁿ for every integer n &gt; 1.</p></div></details>
+<details class="tut"><summary>W12 Q1. Recursive definition of F(n), the sum of the first n positive integers</summary><div class="sol">Basis: <b>F(1) = 1</b> (or F(0) = 0). Recursive step: <b>F(n) = F(n − 1) + n</b> for n ≥ 2. Check: F(2) = 3, F(3) = 6, F(4) = 10.</div></details>
+<details class="tut"><summary>W12 Q2. Recursive definition of Sₘ(n) = m + n (n a non-negative integer)</summary><div class="sol">Basis: <b>Sₘ(0) = m</b>. Recursive step: <b>Sₘ(n + 1) = Sₘ(n) + 1</b>. Adding n is adding 1, n times. Example: S₅(3) = S₅(2) + 1 = S₅(1) + 2 = S₅(0) + 3 = 8.</div></details>
+<details class="tut"><summary>W12 Q3. Recursive definition of Pₘ(n) = m · n (n a non-negative integer)</summary><div class="sol">Basis: <b>Pₘ(0) = 0</b>. Recursive step: <b>Pₘ(n + 1) = Pₘ(n) + m</b>. Multiplying by n is adding m, n times. Example: P₄(3) = P₄(2) + 4 = P₄(1) + 8 = P₄(0) + 12 = 12.</div></details>
+<details class="tut"><summary>W12 Q4. Recursive algorithm for the maximum of a finite list of integers</summary><div class="sol"><pre>procedure max(a₁, a₂, …, aₙ: integers)
+if n = 1 then return a₁
+else
+    m := max(a₁, a₂, …, aₙ₋₁)
+    if aₙ &gt; m then return aₙ
+    else return m</pre>The maximum of one number is that number; otherwise compare the last number with the maximum of the first n − 1. Trace it with the recursion tracer.</div></details>
+<details class="tut"><summary>W12 Q5. Recursive gcd(a, b), 0 ≤ a &lt; b, using gcd(a, b) = gcd(a, b − a)</summary><div class="sol"><pre>procedure gcd(a, b: nonnegative integers with a &lt; b)
+if a = 0 then return b
+x := b − a
+if x = a then return a
+else if x &lt; a then return gcd(x, a)
+else return gcd(a, x)</pre>The two inputs are put back in order so that the first is always the smaller. Each call makes b smaller, so it must reach the base case. Example: gcd(4, 10) = gcd(4, 6) = gcd(2, 4) = <b>2</b> (because 4 − 2 = 2).</div></details>
+</section>
+
+<section id="w12-mistakes">
+  <h2>6. Common mistakes</h2>
+  <ul>
+    <li>Checking a few values and calling it a proof. You need the basis step <b>and</b> the inductive step.</li>
+    <li>Assuming P(k + 1) (what you want to prove) instead of P(k).</li>
+    <li>Not saying where the inductive hypothesis is used.</li>
+    <li>Starting the basis at 1 when the statement starts at another value (n ≥ 4, n &gt; 1).</li>
+    <li>Writing P(k + 1) wrongly: replace <b>every</b> n by k + 1, including inside brackets.</li>
+    <li>A recursive definition or algorithm with no base case, or with a recursive step that does not get smaller.</li>
+  </ul>
+</section>
+
+<section id="w12-recall">
+  <h2>7. Active recall</h2>
+  <p>Answer from memory, then check.</p>
+  <div id="w12-recall-list"></div>
+</section>
+
+<section id="w12-practice">
+  <h2>8. Practice set</h2>
+  <p>Three easy, four medium, three challenging. Write your attempt first; hints come in three levels and the solution unlocks only after you have written an attempt.</p>
+  <div id="w12-practice-list"></div>
+</section>
+
+<section id="w12-checkpoint">
+  <h2>9. Weekly checkpoint</h2>
+  <p>Rate how you feel about each objective, then build your checkpoint.</p>
+  <div class="card">
+    <div class="objs" id="w12-objs"></div>
+    <button class="btn primary" type="button" id="w12-cp-build">Build my checkpoint</button>
+    <button class="btn" type="button" id="w12-cp-reset">Clear all my work</button>
+    <div id="w12-cp-out" aria-live="polite"></div>
+  </div>
+</section>
+</div>
+
 <div class="week w6" data-week="6" id="week6" role="tabpanel" hidden>
 <section class="hero" id="w6-top">
   <h1>Exam Lab</h1>
@@ -2163,10 +2359,10 @@ j := n {j is the right endpoint of the interval}
 </main>
 </div>
 <footer class="sitefoot"><span>CKC111 Discrete Structures · unofficial study aid</span><a class="ig-credit" href="https://www.instagram.com/baswara.hm/" target="_blank" rel="noopener"><svg class="ig-ic" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/></svg> Made by @baswara.hm</a></footer>
-<script src="script.js?v=20261122a"></script>
-<script src="../updates.js?v=20261202a" data-course="discrete-structures"></script>
+<script src="script.js?v=20261211b"></script>
+<script src="../updates.js?v=20261211a" data-course="discrete-structures"></script>
 <script src="../online.js?v=20261101a" data-course="discrete-structures"></script>
-<script src="../shared/deadlines.js?v=20261118a"></script>
+<script src="../shared/deadlines.js?v=20261211a"></script>
 <script src="../shared/nav.js?v=20261118b"></script>
 </body>
 </html>

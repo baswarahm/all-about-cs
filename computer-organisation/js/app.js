@@ -3,7 +3,7 @@
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LETTERS = 'ABCD';
-const TOPIC_NAMES = { 1: 'Introduction', 2: 'Number systems', 3: 'Arithmetic', 4: 'Digital logic', 5: 'Memory & instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit' };
+const TOPIC_NAMES = { 1: 'Introduction', 2: 'Number systems', 3: 'Arithmetic', 4: 'Digital logic', 5: 'Memory & instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit', 9: 'I/O & RAID' };
 
 /* ---------- storage (safe) ---------- */
 const store = {
@@ -79,14 +79,14 @@ function viewHome() {
   app.innerHTML = `
   <section class="cover">
     <div class="cover-main">
-      <div class="doc-id"><span>CCA102 / CST131 · Sem 1 2026/27</span><span>Topics 1–8 · now Topic 8 (Control unit)</span></div>
+      <div class="doc-id"><span>CCA102 / CST131 · Sem 1 2026/27</span><span>Topics 1–9 · now Topic 9 (Interfacing and communication)</span></div>
       <h1>Computer Organisation<br><em>revision</em></h1>
       <p class="lede">Notes for Topics 1–8 (up to the control unit), Tutorial 1–6 answers, question banks, drills and solvers that show the working, including a pipeline timing solver and a micro-operation tracer.</p>
-      <div class="hero-cta"><a class="btn primary" href="#learn/t8">Read Topic 8</a><a class="btn" href="#test/bank8">Topic 8 question bank</a><a class="btn" href="#archive">Test 1 archive</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#learn/t9">Read Topic 9</a><a class="btn" href="#test/bank9">Topic 9 question bank</a><a class="btn" href="#archive">Test 1 archive</a></div>
     </div>
     <dl class="spec">
       <div><dt>Test 1</dt><dd>Done · archived</dd></div>
-      <div><dt>Now</dt><dd>Topic 8 · Control unit · Assignment 2 due Week 14</dd></div>
+      <div><dt>Now</dt><dd>Topic 9 · I/O, DMA and RAID · Assignment 2 (mini poster) due Wed 30 Dec, 5 pm</dd></div>
       <div><dt>Topics</dt><dd>${TOPICS.length} with notes</dd></div>
       <div><dt>Question bank</dt><dd>${BANK.length + 150} + endless calculations</dd></div>
     </dl>
@@ -106,7 +106,7 @@ function viewHome() {
   </div>
 
   <div class="extras">
-    <a class="link-card" href="#tutorials"><h3>Tutorial answers</h3><p>Worked solutions for Tutorials 1–3 and every slide activity.</p></a>
+    <a class="link-card" href="#tutorials"><h3>Tutorial answers</h3><p>Worked solutions for Tutorials 1–9 and every slide activity.</p></a>
     <a class="link-card" href="#tools"><h3>Solvers</h3><p>Enter any number and get the full working: conversions, 2's complement, Booth, division, IEEE 754, MIPS.</p></a>
   </div>`;
 }

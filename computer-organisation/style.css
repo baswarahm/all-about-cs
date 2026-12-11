@@ -606,4 +606,4 @@ p.tip { border-left: 3px solid var(--warn); padding: 4px 12px; font-size: .9rem;
 /* micro-operation tracer (Topic 8 solver) */
 .tbl.micro td, .tbl.micro th { font-size: .78rem; vertical-align: top; }
 .tbl.micro td small { color: var(--ink-3); }
-.tbl.micro td.chg { background: var(--sig-tint); font-weight: 600; }
+.tbl td.chg { background: var(--sig-tint); font-weight: 600; }

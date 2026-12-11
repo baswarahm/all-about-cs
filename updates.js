@@ -4,9 +4,9 @@
 // Wide screens: small text in the navbar, after the "CS courses" button. Phones: a thin line right under the navbar.
 (function () {
   var UPDATES = {
-    'computer-organisation': { at: '2026-12-02T17:00+08:00', text: 'New Topic 8: Control Unit notes (micro-operations, control signals, hardwired and microprogrammed control), a micro-operation tracer, a Topic 8 question bank and two videos on how chips are made.' },
-    'discrete-structures': { at: '2026-11-27T16:00+08:00', text: 'New: Tutorial W9 and W10 worked answers on the Week 9 and Week 10 pages, plus Weeks 9 and 10 (Basic Structures) with a set calculator, function checker, recurrence explorer and matrix lab.' },
-    'principles-of-programming': { at: '2026-12-02T17:00+08:00', text: 'New Week 10: Functions II notes and 10 practice questions. Also: a difficulty filter in the generator, an in-page Finish popup and a Return to full screen button in the mocks, your mock code on the result page, Copy buttons on model answers, and a site icon.' },
+    'computer-organisation': { at: '2026-12-11T18:00+08:00', text: 'New Topic 9: Interfacing and Communication notes (I/O modules, programmed and interrupt-driven I/O, DMA, USB, RAID), a RAID layout tool, a Topic 9 question bank and worked answers for Tutorials 7, 8 and 9.' },
+    'discrete-structures': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Induction and Recursion, with an induction checker that writes your proof outline, a recursion tracer (factorial, gcd, merge sort and more) and Tutorial W11 and W12 worked answers.' },
+    'principles-of-programming': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Arrays I and II (2D arrays) notes and 16 array practice questions checked by g++.' },
   };
 
   var me = document.currentScript;
