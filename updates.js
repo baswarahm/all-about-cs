@@ -4,9 +4,9 @@
 // Wide screens: small text in the navbar, after the "CS courses" button. Phones: a thin line right under the navbar.
 (function () {
   var UPDATES = {
-    'computer-organisation': { at: '2026-12-11T18:00+08:00', text: 'New Topic 9: Interfacing and Communication notes (I/O modules, programmed and interrupt-driven I/O, DMA, USB, RAID), a RAID layout tool, a Topic 9 question bank and worked answers for Tutorials 7, 8 and 9.' },
+    'computer-organisation': { at: '2026-12-18T20:00+08:00', text: 'New Topics 10 and 11: Memory (SRAM, DRAM, ROM, chip pins, Hamming code) and Cache Memory (direct, associative, set associative, write policy), with memory chip, Hamming and cache mapping tools, two question banks and Tutorial 10 and 11 answers.' },
     'discrete-structures': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Induction and Recursion, with an induction checker that writes your proof outline, a recursion tracer (factorial, gcd, merge sort and more) and Tutorial W11 and W12 worked answers.' },
-    'principles-of-programming': { at: '2026-12-12T12:00+08:00', text: 'New for ProgrAss 2: an Arrays topic in the question generator (6 array + function types, including array[][]) and an "Arrays + functions" notes page.' },
+    'principles-of-programming': { at: '2026-12-18T20:00+08:00', text: 'New Pointers notes for Test 2 (addresses, pointer arithmetic, pointer parameters, new and delete) and 10 pointer practice questions checked by g++.' },
   };
 
   var me = document.currentScript;

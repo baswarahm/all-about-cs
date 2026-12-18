@@ -38,7 +38,7 @@
   var QUIZ = window.QUIZ || [];
   var MATERIAL = window.MATERIAL || [];
   // problems are listed easiest first inside each group
-  var GROUPS = ['Sequence', 'Selection', 'Repetition', 'Files', 'Functions', 'Arrays'];
+  var GROUPS = ['Sequence', 'Selection', 'Repetition', 'Files', 'Functions', 'Arrays', 'Pointers'];
   var STEPS = 'Step by step';   // the easy-to-hard set in data/problems-new.js
   var PAST = 'Past Test 1 style';   // data/problems-past.js
   var HARD = 'Hard';   // data/problems-hard.js
@@ -197,6 +197,7 @@
       ['#/generator', 'Question generator', 'A fresh, never-seen-before coding question every time', genHist.length ? genHist.length + ' generated' : '∞'],
       ['#/playground', 'Scratchpad', 'Run any C++ program with keyboard input', 'g++ 13'],
       ['#/progass/f:Functions', 'Functions practice (Weeks 9–10)', 'Write-a-function questions checked by g++, CodeRunner style', PROBLEMS.filter(function (p) { return p.set === 'week9' || p.set === 'week10'; }).length + ' questions'],
+      ['#/progass/f:Pointers', 'Pointers practice (Weeks 10–14)', 'Pointer parameters, pointer arithmetic, new and delete', PROBLEMS.filter(function (p) { return p.set === 'pointers'; }).length + ' questions'],
       ['#/progass/f:Arrays', 'Arrays practice (Weeks 11–12)', '1D and 2D array functions checked by g++', PROBLEMS.filter(function (p) { return p.set === 'week11' || p.set === 'week12'; }).length + ' questions'],
       ['#/archive', 'ProgrAss 1 archive', 'Done: the CodeRunner practice bank and the mock ProgrAss', solved + '/' + PROBLEMS.length + ' solved'],
     ];
@@ -205,8 +206,8 @@
         '<div class="cover-main">' +
           '<div class="kicker">CCA101 · Session 2026/2027</div>' +
           '<h1 class="cover-title">Principles of<br>Programming</h1>' +
-          '<p class="cover-sub">CCA101 / CPT111. Now: Weeks 11–12, Arrays I and II, and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. Test 1 and ProgrAss 1 are done and kept for revision.</p>' +
-          '<div class="row"><a class="btn primary" href="#/material/week11">Read Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Array generator</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
+          '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. Test 1 and ProgrAss 1 are done and kept for revision.</p>' +
+          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Array generator</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
         '</div>' +
         '<aside class="timetable"><div class="kicker">Timetable</div>' +
           EXAMS.map(function (e, i) {
@@ -309,7 +310,7 @@
     avoid = avoid || [];
     var ok = function (p) { return avoid.indexOf(p.id) < 0; };
     var past = PROBLEMS.filter(function (p) { return p.set === 'past' && ok(p); });
-    var rest = PROBLEMS.filter(function (p) { return p.set !== 'past' && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && (p.set === 'steps' || p.level <= 2) && ok(p); });
+    var rest = PROBLEMS.filter(function (p) { return p.set !== 'past' && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && p.set !== 'pointers' && (p.set === 'steps' || p.level <= 2) && ok(p); });
     var fromPast = shuffle(past).slice(0, Math.ceil(count / 2));
     return fromPast.concat(shuffle(rest).slice(0, count - fromPast.length)).map(function (p) { return p.id; });
   }
@@ -317,7 +318,7 @@
   function isPattern(p) { return /pattern|pyramid|triangle|diamond|floyd/i.test(p.title); }
   function pickSectionC() {
     var shortOnes = PROBLEMS.filter(function (p) {
-      return !isPattern(p) && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && p.set !== 'extreme' && p.set !== 'hard' && (p.set === 'past' || p.set === 'steps' || p.set === 'week6' || p.set === 'files' || p.level <= 2);
+      return !isPattern(p) && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && p.set !== 'pointers' && p.set !== 'extreme' && p.set !== 'hard' && (p.set === 'past' || p.set === 'steps' || p.set === 'week6' || p.set === 'files' || p.level <= 2);
     });
     var patterns = PROBLEMS.filter(function (p) { return isPattern(p) && p.set !== 'extreme'; });
     return shuffle(shortOnes).slice(0, 2).concat(shuffle(patterns).slice(0, 1)).map(function (p) { return p.id; });
@@ -704,7 +705,7 @@
     var taken = {};
     function fromBank(level) {
       // file processing is Test 1 material (Week 7), not ProgrAss 1
-      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && p.set !== 'files' && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12'; });
+      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && p.set !== 'files' && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && p.set !== 'pointers'; });
       if (level === 3) {   // prefer the extreme story programs, then the long assessment-style hard questions
         var hard = pool.filter(function (p) { return p.set === 'hard'; });
         var extreme = pool.filter(function (p) { return p.set === 'extreme'; });
@@ -1048,7 +1049,7 @@
       '<p class="lede">Every press builds a new CodeRunner question: a random theme, random numbers and fresh hidden tests, in the same partial-program format as the assessment. ' +
       'Each question has a code, so you can send it to a friend and they get exactly the same question.</p></header>' +
       '<div class="gen-panel">' +
-        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS).map(function (g) {
+        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS.filter(function (g) { return g !== 'Pointers'; })).map(function (g) {
           return '<option' + (pref.group === g ? ' selected' : '') + '>' + g + '</option>';
         }).join('') + '</select></div>' +
         '<div class="gen-field"><label for="gLevel">Difficulty</label><select id="gLevel" class="select">' + [[0, 'Any difficulty'], [1, '★ Easy'], [2, '★★ Medium'], [3, '★★★ Hard']].map(function (o) {

@@ -3,7 +3,7 @@
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LETTERS = 'ABCD';
-const TOPIC_NAMES = { 1: 'Introduction', 2: 'Number systems', 3: 'Arithmetic', 4: 'Digital logic', 5: 'Memory & instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit', 9: 'I/O & RAID' };
+const TOPIC_NAMES = { 1: 'Introduction', 2: 'Number systems', 3: 'Arithmetic', 4: 'Digital logic', 5: 'Memory & instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit', 9: 'I/O & RAID', 10: 'Memory', 11: 'Cache' };
 
 /* ---------- storage (safe) ---------- */
 const store = {
@@ -79,14 +79,14 @@ function viewHome() {
   app.innerHTML = `
   <section class="cover">
     <div class="cover-main">
-      <div class="doc-id"><span>CCA102 / CST131 · Sem 1 2026/27</span><span>Topics 1–9 · now Topic 9 (Interfacing and communication)</span></div>
+      <div class="doc-id"><span>CCA102 / CST131 · Sem 1 2026/27</span><span>Topics 1–11 · now Topic 11 (Cache memory)</span></div>
       <h1>Computer Organisation<br><em>revision</em></h1>
       <p class="lede">Notes for Topics 1–8 (up to the control unit), Tutorial 1–6 answers, question banks, drills and solvers that show the working, including a pipeline timing solver and a micro-operation tracer.</p>
-      <div class="hero-cta"><a class="btn primary" href="#learn/t9">Read Topic 9</a><a class="btn" href="#test/bank9">Topic 9 question bank</a><a class="btn" href="#archive">Test 1 archive</a></div>
+      <div class="hero-cta"><a class="btn primary" href="#learn/t11">Read Topic 11 (Cache)</a><a class="btn" href="#learn/t10">Topic 10 (Memory)</a><a class="btn" href="#tools/cache">Cache mapping tool</a><a class="btn" href="#archive">Test 1 archive</a></div>
     </div>
     <dl class="spec">
       <div><dt>Test 1</dt><dd>Done · archived</dd></div>
-      <div><dt>Now</dt><dd>Topic 9 · I/O, DMA and RAID · Assignment 2 (mini poster) due Wed 30 Dec, 5 pm</dd></div>
+      <div><dt>Now</dt><dd>Topic 11 · Cache memory (direct, associative, set associative) · Assignment 2 (mini poster) due Wed 30 Dec, 5 pm</dd></div>
       <div><dt>Topics</dt><dd>${TOPICS.length} with notes</dd></div>
       <div><dt>Question bank</dt><dd>${BANK.length + 150} + endless calculations</dd></div>
     </dl>
@@ -106,7 +106,7 @@ function viewHome() {
   </div>
 
   <div class="extras">
-    <a class="link-card" href="#tutorials"><h3>Tutorial answers</h3><p>Worked solutions for Tutorials 1–9 and every slide activity.</p></a>
+    <a class="link-card" href="#tutorials"><h3>Tutorial answers</h3><p>Worked solutions for Tutorials 1–11 and every slide activity.</p></a>
     <a class="link-card" href="#tools"><h3>Solvers</h3><p>Enter any number and get the full working: conversions, 2's complement, Booth, division, IEEE 754, MIPS.</p></a>
   </div>`;
 }
@@ -521,7 +521,7 @@ function viewTools(pick) {
   let saved = null; try { saved = localStorage.getItem('co1:tool'); } catch (e) {}
   const id = ids.includes(pick) ? pick : ids.includes(saved) ? saved : ids[0];
   try { localStorage.setItem('co1:tool', id); } catch (e) {}
-  const topicOf = t => +String(t[2]).match(/\d/)[0];
+  const topicOf = t => +String(t[2]).match(/\d+/)[0];
   const groups = [...new Set(tools.map(topicOf))].sort((x, y) => x - y);
   const i = ids.indexOf(id), [, title, tag, form, fn] = tools[i], prev = tools[i - 1], next = tools[i + 1];
   const list = groups.map(g => `<div class="sv-group"><p class="sv-gh">Topic ${g} · ${TOPIC_NAMES[g] || ''}</p>${tools.filter(t => topicOf(t) === g).map(t =>

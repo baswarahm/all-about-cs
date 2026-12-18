@@ -1764,4 +1764,141 @@ for (int r = 0; r &lt; rows; r++)
 <div class="callout"><b>Practise:</b> the <a href="#/generator">question generator</a> now has an <b>Arrays</b> topic with 6 types in this style (statistics, search, change an array, parallel arrays, sorting + median and 2D array functions). Every question is new and checked by g++. There are also 16 fixed questions in <a href="#/progass/f:Arrays">ProgrAss practice → Arrays</a>.</div>` },
   ],
 },
+{
+  id: 'pointers',
+  week: 'Weeks 10, 12, 14',
+  title: 'Pointers',
+  test: ['Test 2'],
+  sections: [
+    { h: 'Addresses and pointer variables', html: `
+<p>Every variable is stored at a unique <b>address</b> in memory. The <b>address operator</b> <code>&amp;</code> gives it (printed in hexadecimal).</p>
+<p>A <b>pointer</b> is a variable that holds an address: it "points" to the data. <code>int *intptr;</code> reads as "intptr can hold the address of an int". The spacing does not matter: <code>int* p</code>, <code>int *p</code> and <code>int * p</code> are the same.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int num = 25;
+    int *intptr = nullptr;   // C++11: nullptr means "points nowhere" (address 0)
+    intptr = &amp;num;           // &amp; = "address of"
+
+    cout &lt;&lt; "num    = " &lt;&lt; num &lt;&lt; endl;
+    cout &lt;&lt; "*intptr = " &lt;&lt; *intptr &lt;&lt; endl;   // * = "the thing it points to"
+    *intptr = 100;                               // changes num!
+    cout &lt;&lt; "num is now " &lt;&lt; num &lt;&lt; endl;
+    return 0;
+}</pre>
+<table class="mini"><tr><th>Write</th><th>Means</th></tr>
+<tr><td><code>&amp;num</code></td><td>the address of num</td></tr>
+<tr><td><code>int *p</code> (in a definition)</td><td>p is a pointer to an int</td></tr>
+<tr><td><code>*p</code> (in a statement)</td><td>the int that p points to (<b>indirection</b> / dereference)</td></tr>
+<tr><td><code>p</code> alone</td><td>the address stored in p (cout prints it in hex)</td></tr></table>
+<p>You already used things like pointers: an <b>array argument</b> passes the array's address, and a <b>reference parameter</b> stores the variable's address automatically. Pointers are lower level: you must get the address and use it correctly yourself.</p>` },
+    { h: 'Arrays and pointers', html: `
+<p>An <b>array name is the starting address</b> of the array, so it can be used like a constant pointer, and a pointer can be used like an array name.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int vals[] = {4, 7, 11};
+    int *valptr = vals;              // no &amp; needed: vals is already an address
+
+    cout &lt;&lt; *vals &lt;&lt; endl;           // 4
+    cout &lt;&lt; valptr[1] &lt;&lt; endl;       // 7
+    cout &lt;&lt; *(valptr + 2) &lt;&lt; endl;   // 11  (the brackets are needed)
+    cout &lt;&lt; *valptr + 2 &lt;&lt; endl;     // 6   (4 + 2, not the third element!)
+    return 0;
+}</pre>
+<p><b>vals[i] is the same as *(vals + i).</b> There are four ways to reach an element: <code>vals[2]</code>, <code>valptr[2]</code>, <code>*(vals + 2)</code>, <code>*(valptr + 2)</code>. There is <b>no bounds checking</b> either way.</p>` },
+    { h: 'Pointer arithmetic', html: `
+<p><code>valptr + 1</code> does not add 1 byte: it adds <b>1 × the size of an int</b>, so it points at the next element. With 4-byte ints, a pointer holding 0x6ffe14 after <code>ptr += 10;</code> holds 0x6ffe14 + 40 = <b>0x6ffe3c</b>.</p>
+<table class="mini"><tr><th>Allowed</th><th>Example (int vals[] = {4, 7, 11}; int *p = vals;)</th></tr>
+<tr><td><code>++</code>, <code>--</code></td><td><code>p++;</code> now points at 7</td></tr>
+<tr><td>pointer <code>+</code> / <code>-</code> int</td><td><code>*(p + 2)</code> is 11</td></tr>
+<tr><td><code>+=</code>, <code>-=</code> an int</td><td><code>p += 2;</code> points at 11</td></tr>
+<tr><td>pointer − pointer</td><td><code>p - vals</code> = number of ints between them</td></tr></table>
+<p><b>Not allowed:</b> <code>p *= 4</code>, <code>p /= 2</code> (no multiplying or dividing pointers), adding two pointers.</p>
+<pre class="code">// walk an array with a pointer instead of a subscript
+for (int *p = vals; p &lt; vals + 3; p++)
+    cout &lt;&lt; *p &lt;&lt; " ";</pre>` },
+    { h: 'Initialising and comparing pointers', html: `
+<pre class="code">int num, *numptr = &amp;num;      // OK: num is defined first
+int val[3], *valptr = val;    // OK: array name is an address
+double cost;
+int *ptr = &amp;cost;             // ERROR: an int pointer cannot hold a double's address
+int *iptr = &amp;ivar;  int ivar; // ERROR: ivar is not defined yet</pre>
+<p>Start pointers at <code>nullptr</code> if there is no address yet. <code>if (!ptr)</code> tests for a null pointer.</p>
+<p>Comparing: <code>ptr1 == ptr2</code> compares the <b>addresses</b> (same place?); <code>*ptr1 == *ptr2</code> compares the <b>values</b> they point to. Relational operators (<code>&lt;</code>, <code>&gt;=</code>) work on addresses too, e.g. inside one array.</p>` },
+    { h: 'Pointers as function parameters', html: `
+<p>A pointer parameter lets a function <b>change the caller's variable</b>, like a reference parameter. Three things are needed:</p>
+<ol><li><code>*</code> on the parameter in the prototype and the header: <code>void getNum(int *ptr);</code></li>
+<li><code>*</code> in the body to reach the value: <code>cin &gt;&gt; *ptr;</code></li>
+<li>an <b>address</b> as the argument: <code>getNum(&amp;num);</code></li></ol>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+void swapPtr(int *x, int *y)     // pointer version
+{
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+
+void swapRef(int &amp;x, int &amp;y)     // reference version: same job
+{
+    int temp = x;
+    x = y;
+    y = temp;
+}
+
+int main()
+{
+    int num1 = 2, num2 = -3;
+    swapPtr(&amp;num1, &amp;num2);         // pass addresses
+    cout &lt;&lt; num1 &lt;&lt; " " &lt;&lt; num2 &lt;&lt; endl;   // -3 2
+    swapRef(num1, num2);           // pass the variables
+    cout &lt;&lt; num1 &lt;&lt; " " &lt;&lt; num2 &lt;&lt; endl;   // 2 -3
+    return 0;
+}</pre>
+<p>An array parameter can be written either way: <code>int arr[]</code> and <code>int *arr</code> mean the same in a parameter list. Add <code>const</code> (<code>const int *arr</code>) when the function must not change the values.</p>` },
+    { h: 'Dynamic memory: new and delete', html: `
+<p><code>new</code> allocates memory <b>while the program runs</b> and returns its address. This lets the user choose the array size.</p>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int n;
+    cout &lt;&lt; "How many scores? ";
+    cin &gt;&gt; n;
+
+    int *scores = new int[n];          // dynamic array of n ints
+    for (int i = 0; i &lt; n; i++)
+        *(scores + i) = (i + 1) * 10;  // or scores[i]
+
+    for (int i = 0; i &lt; n; i++)
+        cout &lt;&lt; scores[i] &lt;&lt; " ";
+    cout &lt;&lt; endl;
+
+    delete [] scores;                  // [] because it was an array
+    scores = nullptr;                  // good habit: delete on nullptr does nothing
+    return 0;
+}</pre>
+<ul><li>One value: <code>double *d = new double;</code> … <code>delete d;</code></li>
+<li>An array: <code>new int[n]</code> … <code>delete [] p;</code></li>
+<li>Only <code>delete</code> memory that came from <code>new</code>. If there is not enough memory, the program stops.</li>
+<li>A function may <b>return a pointer</b> to memory it made with <code>new</code> (Lab Q12), but never the address of its own local variable: that variable is gone when the function ends.</li></ul>` },
+    { h: 'Common mistakes and exam traps', html: `
+<ul>
+<li><code>*valptr + 1</code> is the value plus 1; <code>*(valptr + 1)</code> is the next element.</li>
+<li>Calling <code>getNum(num)</code> when the parameter is <code>int *</code>: you must pass <code>&amp;num</code>.</li>
+<li>Using <code>*p</code> before p points anywhere (or when it is <code>nullptr</code>): crash or garbage.</li>
+<li>Forgetting <code>delete []</code> (memory leak), or using <code>delete</code> without <code>[]</code> on an array.</li>
+<li>Mixing types: an <code>int *</code> cannot hold the address of a <code>float</code>.</li>
+<li>Trace questions: follow which variable the pointer points to <b>at that moment</b>. Example: <code>x = 50, y = 60, z = 70; ptr = &amp;x; *ptr *= 10; ptr = &amp;y; *ptr *= 5; ptr = &amp;z; *ptr *= 2;</code> → <b>500 300 140</b>.</li>
+</ul>
+<div class="callout"><b>Practise:</b> 10 pointer questions (triple, swap, the Lab Q11 rewrite, pointer notation, two results through pointers, returning a pointer, two-pointer reverse, new/delete, sorting and drop-the-lowest from Lab Q13–14) are in <a href="#/progass/f:Pointers">ProgrAss practice → Pointers</a>, checked by g++.</div>` },
+  ],
+},
 ];
