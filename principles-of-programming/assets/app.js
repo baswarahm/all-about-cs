@@ -177,8 +177,6 @@
 
   // ───────────────────────── home ─────────────────────────
   var EXAMS = [
-    { name: 'Programming Assessment 1', at: '2026-11-03T17:00:00+08:00', time: 'Tue 3 Nov 2026 · 17:00 – 18:00 (1 hour) · DUP C', archived: true,
-      topics: 'Done. The CodeRunner practice bank and the mock ProgrAss are in the ProgrAss 1 archive.', link: '#/archive', cta: 'Open the archive' },
     { name: 'Report-based Programming Assessment', at: '2026-12-13T23:59:00+08:00', time: 'Due Sun 13 Dec 2026 · 8%', topics: 'Submit on time: late work is not accepted without approval.', link: '#/material', cta: 'Notes' },
     { name: 'Test 2', at: '2026-12-30T00:00:00+08:00', time: 'Wed 30 Dec 2026 · time TBA', topics: 'Expected: functions, arrays and pointers (Weeks 9–14).', link: '#/material/week9', cta: 'Start with Functions I' },
     { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/generator', cta: 'Array + function generator' },
@@ -196,15 +194,15 @@
       ['#/progass/f:Functions', 'Functions practice (Weeks 9–10)', 'Write-a-function questions checked by g++, CodeRunner style', PROBLEMS.filter(function (p) { return p.set === 'week9' || p.set === 'week10'; }).length + ' questions'],
       ['#/progass/f:Pointers', 'Pointers practice (Weeks 10–14)', 'Pointer parameters, pointer arithmetic, new and delete', PROBLEMS.filter(function (p) { return p.set === 'pointers'; }).length + ' questions'],
       ['#/progass/f:Arrays', 'Arrays practice (Weeks 11–12)', '1D and 2D array functions checked by g++', PROBLEMS.filter(function (p) { return p.set === 'week11' || p.set === 'week12'; }).length + ' questions'],
-      ['#/archive', 'ProgrAss 1 archive', 'Done: the CodeRunner practice bank and the mock ProgrAss', solved + '/' + PROBLEMS.length + ' solved'],
+      ['#/progass', 'Problem bank', 'Every write-the-code question, CodeRunner style, checked by g++', solved + '/' + PROBLEMS.length + ' solved'],
     ];
     app.innerHTML =
       '<section class="cover">' +
         '<div class="cover-main">' +
           '<div class="kicker">CCA101 · Session 2026/2027</div>' +
           '<h1 class="cover-title">Principles of<br>Programming</h1>' +
-          '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. ProgrAss 1 is done and kept in the archive.</p>' +
-          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Generator (Mixed = hard)</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
+          '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad.</p>' +
+          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Generator (Mixed = hard)</a></div>' +
         '</div>' +
         '<aside class="timetable"><div class="kicker">Timetable</div>' +
           EXAMS.map(function (e, i) {
