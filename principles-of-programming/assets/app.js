@@ -179,8 +179,6 @@
   var EXAMS = [
     { name: 'Programming Assessment 1', at: '2026-11-03T17:00:00+08:00', time: 'Tue 3 Nov 2026 · 17:00 – 18:00 (1 hour) · DUP C', archived: true,
       topics: 'Done. The CodeRunner practice bank and the mock ProgrAss are in the ProgrAss 1 archive.', link: '#/archive', cta: 'Open the archive' },
-    { name: 'Test 1', at: '2026-11-10T17:30:00+08:00', time: 'Tue 10 Nov 2026 · 17:30 – 18:30 (1 hour) · DUP C', archived: true,
-      topics: 'Done. The mock test and past paper stay available for revision.', link: '#/quiz', cta: 'Open the mock test' },
     { name: 'Report-based Programming Assessment', at: '2026-12-13T23:59:00+08:00', time: 'Due Sun 13 Dec 2026 · 8%', topics: 'Submit on time: late work is not accepted without approval.', link: '#/material', cta: 'Notes' },
     { name: 'Test 2', at: '2026-12-30T00:00:00+08:00', time: 'Wed 30 Dec 2026 · time TBA', topics: 'Expected: functions, arrays and pointers (Weeks 9–14).', link: '#/material/week9', cta: 'Start with Functions I' },
     { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/generator', cta: 'Array + function generator' },
@@ -193,7 +191,6 @@
     var genHist = store.get('gen-history', []);
     var toc = [
       ['#/material', 'Notes', 'Lecture material, weeks 1–10, with code you can run', MATERIAL.filter(function (m) { return !m.placeholder; }).length + ' topics'],
-      ['#/quiz', 'Test 1 mock', 'Moodle-style quiz, timed or by topic' + (hist.length ? ', best so far ' + bestQuiz + '%' : ''), QUIZ.length + ' questions'],
       ['#/generator', 'Question generator', 'A fresh, never-seen-before coding question every time', genHist.length ? genHist.length + ' generated' : '∞'],
       ['#/playground', 'Scratchpad', 'Run any C++ program with keyboard input', 'g++ 13'],
       ['#/progass/f:Functions', 'Functions practice (Weeks 9–10)', 'Write-a-function questions checked by g++, CodeRunner style', PROBLEMS.filter(function (p) { return p.set === 'week9' || p.set === 'week10'; }).length + ' questions'],
@@ -206,8 +203,8 @@
         '<div class="cover-main">' +
           '<div class="kicker">CCA101 · Session 2026/2027</div>' +
           '<h1 class="cover-title">Principles of<br>Programming</h1>' +
-          '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. Test 1 and ProgrAss 1 are done and kept for revision.</p>' +
-          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Array generator</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
+          '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad. ProgrAss 1 is done and kept in the archive.</p>' +
+          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Generator (Mixed = hard)</a><a class="btn" href="#/archive">ProgrAss 1 archive</a></div>' +
         '</div>' +
         '<aside class="timetable"><div class="kicker">Timetable</div>' +
           EXAMS.map(function (e, i) {
@@ -243,7 +240,7 @@
     if (mock && mock.finished) items.push(['#/progass/mock', 'Last mock ProgrAss result', 'Your marks and recorded warnings from the last mock', '']);
     app.innerHTML =
       '<header class="page-head"><div class="kicker">Archive</div><h1>ProgrAss 1 archive</h1>' +
-      '<p class="lede">Programming Assessment 1 (Tue 3 Nov 2026) is done. Everything from it still works here, with your progress saved. The coding questions are still good practice: the Test 1 mock takes its CodeRunner questions from the same bank, and the question generator is still on the main menu.</p></header>' +
+      '<p class="lede">Programming Assessment 1 (Tue 3 Nov 2026) is done. Everything from it still works here, with your progress saved. The coding questions are still good practice for the final exam, and the question generator (Practice) has new Mixed hard questions.</p></header>' +
       '<section class="toc"><ol>' + items.map(function (t, i) {
         return '<li><a href="' + t[0] + '"><span class="toc-no">' + (i + 1) + '</span><span class="toc-text"><b>' + esc(t[1]) + '</b><small>' + esc(t[2]) + '</small></span>' +
           '<span class="toc-dots"></span><span class="toc-meta">' + esc(t[3]) + '</span></a></li>';
@@ -272,7 +269,7 @@
           t.sections.map(function (s) { return '<section><h2>' + esc(s.h) + '</h2>' + s.html + '</section>'; }).join('') +
           '<div class="topic-nav">' +
             (prev ? '<a class="btn" href="#/material/' + prev.id + '">← ' + esc(prev.title) + '</a>' : '<span></span>') +
-            (next ? '<a class="btn" href="#/material/' + next.id + '">' + esc(next.title) + ' →</a>' : '<a class="btn primary" href="#/quiz">Test yourself →</a>') +
+            (next ? '<a class="btn" href="#/material/' + next.id + '">' + esc(next.title) + ' →</a>' : '<a class="btn primary" href="#/generator">Practise with the generator →</a>') +
           '</div>' +
         '</article>' +
       '</div>';
@@ -716,7 +713,7 @@
       var p = shuffle(pool)[0]; taken[p.id] = true; return p.id;
     }
     function fromGen(level) {
-      var fams = shuffle(Generator.families.filter(function (f) { return f.level === level && f.group !== 'Arrays' && !taken[f.key]; }));   // the PA1 mock stays without arrays
+      var fams = shuffle(Generator.families.filter(function (f) { return f.level === level && f.group !== 'Arrays' && f.group !== 'Mixed' && !taken[f.key]; }));   // the PA1 mock stays without arrays
       if (!fams.length) return null;
       taken[fams[0].key] = true;
       return 'gen~' + fams[0].key + '~' + Generator.randomSeed();
@@ -750,7 +747,7 @@
           : countPicker + '<button class="btn primary" id="mockStart">Start mock</button>' +
             (mock && mock.finished ? '<a class="btn" href="#/progass/mock">Last result</a>' : '')) +
       '</div></div>' +
-      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All'].concat(GROUPS, [STEPS, PAST, HARD, EXTREME, WEEK6, WEEK7, WEEK9, WEEK10, WEEK11, WEEK12]).map(function (g) {
+      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All'].concat(GROUPS, [STEPS, HARD, EXTREME, WEEK6, WEEK7, WEEK9, WEEK10, WEEK11, WEEK12]).map(function (g) {
         return '<button class="chip' + (g === filter ? ' on' : '') + '" data-f="' + g + '">' + g + '</button>';
       }).join('') + '</div><span class="spacer"></span><span class="muted small">' + solved + ' / ' + PROBLEMS.length + ' solved</span>' +
         '<div class="bar" style="width:140px"><span style="width:' + Math.round(100 * solved / PROBLEMS.length) + '%"></span></div></div>' +
@@ -1049,7 +1046,7 @@
       '<p class="lede">Every press builds a new CodeRunner question: a random theme, random numbers and fresh hidden tests, in the same partial-program format as the assessment. ' +
       'Each question has a code, so you can send it to a friend and they get exactly the same question.</p></header>' +
       '<div class="gen-panel">' +
-        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS.filter(function (g) { return g !== 'Pointers'; })).map(function (g) {
+        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS.filter(function (g) { return g !== 'Pointers'; }), ['Mixed']).map(function (g) {
           return '<option' + (pref.group === g ? ' selected' : '') + '>' + g + '</option>';
         }).join('') + '</select></div>' +
         '<div class="gen-field"><label for="gLevel">Difficulty</label><select id="gLevel" class="select">' + [[0, 'Any difficulty'], [1, '★ Easy'], [2, '★★ Medium'], [3, '★★★ Hard']].map(function (o) {

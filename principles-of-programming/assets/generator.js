@@ -794,6 +794,295 @@
     },
   });
 
+  // ═════════════════ Mixed (hard): loops + selection + functions + arrays + pointers together ═════════════════
+  function pa(name, a) { return '    int ' + name + '[SIZE] = ' + list(a) + ';'; }
+  var PRINT = 'void printArray(const int *arr, int size)\n{\n    for (int i = 0; i < size; i++)\n    {\n        if (i > 0) cout << " ";\n        cout << *(arr + i);\n    }\n    cout << endl;\n}';
+
+  // ───────────────────────── M1. grade report ─────────────────────────
+  family({
+    key: 'mxgrade', group: 'Mixed', level: 3, name: 'Grade report (selection + arrays + pointers)',
+    make: function (R) {
+      var B = R.pick([[80, 65, 50, 40], [85, 70, 55, 45], [90, 75, 60, 50], [75, 60, 50, 40]]), n = R.int(5, 9), L = 'ABCDF';
+      function g(m) { for (var i = 0; i < 4; i++) if (m >= B[i]) return L[i]; return 'F'; }
+      function calc(a) {
+        var out = '', cnt = [0, 0, 0, 0, 0];
+        a.forEach(function (m, i) { var c = g(m); cnt[L.indexOf(c)]++; out += 'Student ' + (i + 1) + ': ' + m + ' (' + c + ')\n'; });
+        out += L.split('').map(function (c, i) { return c + '=' + cnt[i]; }).join(' ') + '\n';
+        return out + 'Best: ' + Math.max.apply(null, a) + '\nWorst: ' + Math.min.apply(null, a) + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = ints(R, n, 20, 100);
+        if (k === 1) a = a.map(function (x, i) { return i % 2 ? B[i % 4] : B[i % 4] - 1; });   // exact boundaries
+        tests.push({ vars: pa('marks', a), expected: calc(a) });
+      }
+      return {
+        title: 'Grade Report (A ≥ ' + B[0] + ')',
+        desc: '<p>Write three functions:</p><ul><li><code>gradeOf(mark)</code> returns the letter: <b>A</b> ≥ ' + B[0] + ', <b>B</b> ≥ ' + B[1] + ', <b>C</b> ≥ ' + B[2] + ', <b>D</b> ≥ ' + B[3] + ', else <b>F</b>.</li>' +
+          '<li><code>countGrades</code> fills <code>counts[0..4]</code> with how many A, B, C, D and F there are (call <code>gradeOf</code>).</li>' +
+          '<li><code>bestAndWorst</code> gives back the highest and lowest mark through the two <b>pointer</b> parameters.</li></ul>',
+        template: TF({ top: 'char gradeOf(int);\nvoid countGrades(const int [], int, int []);\nvoid bestAndWorst(const int [], int, int *, int *);\n\nconst int SIZE = ' + n + ';',
+          main: 'for (int i = 0; i < SIZE; i++)\n    cout << "Student " << i + 1 << ": " << marks[i] << " (" << gradeOf(marks[i]) << ")" << endl;\n\nint counts[5];\ncountGrades(marks, SIZE, counts);\nconst char LETTERS[] = "ABCDF";\nfor (int g = 0; g < 5; g++)\n{\n    if (g > 0) cout << " ";\n    cout << LETTERS[g] << "=" << counts[g];\n}\ncout << endl;\n\nint best, worst;\nbestAndWorst(marks, SIZE, &best, &worst);\ncout << "Best: " << best << endl << "Worst: " << worst << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'char gradeOf(int mark)\n{\n    if (mark >= ' + B[0] + ') return \'A\';\n    else if (mark >= ' + B[1] + ') return \'B\';\n    else if (mark >= ' + B[2] + ') return \'C\';\n    else if (mark >= ' + B[3] + ') return \'D\';\n    else return \'F\';\n}\n\n' +
+          'void countGrades(const int marks[], int size, int counts[])\n{\n    for (int g = 0; g < 5; g++)\n        counts[g] = 0;\n    for (int i = 0; i < size; i++)\n    {\n        switch (gradeOf(marks[i]))\n        {\n            case \'A\': counts[0]++; break;\n            case \'B\': counts[1]++; break;\n            case \'C\': counts[2]++; break;\n            case \'D\': counts[3]++; break;\n            default:  counts[4]++;\n        }\n    }\n}\n\n' +
+          'void bestAndWorst(const int marks[], int size, int *best, int *worst)\n{\n    *best = marks[0];\n    *worst = marks[0];\n    for (int i = 1; i < size; i++)\n    {\n        if (marks[i] > *best) *best = marks[i];\n        if (marks[i] < *worst) *worst = marks[i];\n    }\n}',
+      };
+    },
+  });
+
+  // ───────────────────────── M2. digits inside an array ─────────────────────────
+  family({
+    key: 'mxdigit', group: 'Mixed', level: 3, name: 'Digits of every element (loops + functions + arrays)',
+    make: function (R) {
+      var mode = R.pick(['sum', 'pal']), n = R.int(5, 8);
+      function ds(x) { var s = 0; do { s += x % 10; x = Math.floor(x / 10); } while (x > 0); return s; }
+      function rev(x) { var r = 0; do { r = r * 10 + x % 10; x = Math.floor(x / 10); } while (x > 0); return r; }
+      function calc(a) {
+        var out = '';
+        if (mode === 'sum') {
+          var b = 0; a.forEach(function (x, i) { out += x + ' -> ' + ds(x) + '\n'; if (ds(x) > ds(a[b])) b = i; });
+          return out + 'Largest digit sum: ' + a[b] + ' at position ' + (b + 1) + '\n';
+        }
+        var c = 0; a.forEach(function (x) { var p = rev(x) === x; if (p) c++; out += x + ' reversed is ' + rev(x) + (p ? ' (palindrome)' : '') + '\n'; });
+        return out + 'Palindromes: ' + c + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = [];
+        for (var i = 0; i < n; i++) {
+          if (mode === 'pal' && R.chance(0.35)) { var h = String(R.int(1, 999)); a.push(+(h + h.split('').reverse().join('').slice(R.int(0, 1)))); }
+          else a.push(R.pick([R.int(0, 99), R.int(100, 9999), R.int(10000, 999999)]));
+        }
+        tests.push({ vars: pa('nums', a), expected: calc(a) });
+      }
+      var S = mode === 'sum' ? {
+        top: 'int digitSum(int);\nint indexOfLargestDigitSum(const int [], int);',
+        main: 'for (int i = 0; i < SIZE; i++)\n    cout << nums[i] << " -> " << digitSum(nums[i]) << endl;\nint k = indexOfLargestDigitSum(nums, SIZE);\ncout << "Largest digit sum: " << nums[k] << " at position " << k + 1 << endl;',
+        desc: '<code>digitSum(n)</code> returns the sum of the digits of n (n ≥ 0; digitSum(0) is 0). <code>indexOfLargestDigitSum</code> returns the <b>index</b> of the element with the largest digit sum (the first one if there is a tie) and must call <code>digitSum</code>.',
+        sol: 'int digitSum(int n)\n{\n    int sum = 0;\n    do\n    {\n        sum += n % 10;\n        n /= 10;\n    } while (n > 0);\n    return sum;\n}\n\nint indexOfLargestDigitSum(const int arr[], int size)\n{\n    int best = 0;\n    for (int i = 1; i < size; i++)\n        if (digitSum(arr[i]) > digitSum(arr[best]))\n            best = i;\n    return best;\n}' } : {
+        top: 'int reverseNum(int);\nbool isPalindrome(int);',
+        main: 'int count = 0;\nfor (int i = 0; i < SIZE; i++)\n{\n    cout << nums[i] << " reversed is " << reverseNum(nums[i]);\n    if (isPalindrome(nums[i]))\n    {\n        cout << " (palindrome)";\n        count++;\n    }\n    cout << endl;\n}\ncout << "Palindromes: " << count << endl;',
+        desc: '<code>reverseNum(n)</code> returns n with its digits reversed (1200 → 21, 0 → 0). <code>isPalindrome(n)</code> returns true when n reads the same both ways, and must use <code>reverseNum</code>.',
+        sol: 'int reverseNum(int n)\n{\n    int rev = 0;\n    do\n    {\n        rev = rev * 10 + n % 10;\n        n /= 10;\n    } while (n > 0);\n    return rev;\n}\n\nbool isPalindrome(int n)\n{\n    return reverseNum(n) == n;\n}' };
+      return {
+        title: mode === 'sum' ? 'Digit Sums of an Array' : 'Reversed Numbers and Palindromes',
+        desc: '<p>Write two functions. ' + S.desc + '</p><p>All values are ≥ 0.</p>',
+        template: TF({ top: S.top + '\n\nconst int SIZE = ' + n + ';', main: S.main }),
+        tests: mkTests(tests, 2), solution: S.sol,
+      };
+    },
+  });
+
+  // ───────────────────────── M3. filter into a second array ─────────────────────────
+  family({
+    key: 'mxfilter', group: 'Mixed', level: 3, name: 'Filter into a new array (bool function + pointers)',
+    make: function (R) {
+      var mode = R.pick(['prime', 'square', 'perfectish']), n = R.int(6, 10);
+      var P = {
+        prime: { fn: 'isPrime', what: 'prime (greater than 1 with no divisors except 1 and itself)', js: function (x) { if (x < 2) return false; for (var d = 2; d * d <= x; d++) if (x % d === 0) return false; return true; },
+          cpp: 'bool isPrime(int n)\n{\n    if (n < 2) return false;\n    for (int d = 2; d * d <= n; d++)\n        if (n % d == 0) return false;\n    return true;\n}' },
+        square: { fn: 'isSquare', what: 'a perfect square (0, 1, 4, 9, 16, …). Do not use sqrt()', js: function (x) { for (var r = 0; r * r <= x; r++) if (r * r === x) return true; return false; },
+          cpp: 'bool isSquare(int n)\n{\n    for (int r = 0; r * r <= n; r++)\n        if (r * r == n) return true;\n    return false;\n}' },
+        perfectish: { fn: 'isEvenDigitSum', what: 'a number whose digit sum is even', js: function (x) { var s = 0; do { s += x % 10; x = Math.floor(x / 10); } while (x > 0); return s % 2 === 0; },
+          cpp: 'bool isEvenDigitSum(int n)\n{\n    int sum = 0;\n    do\n    {\n        sum += n % 10;\n        n /= 10;\n    } while (n > 0);\n    return sum % 2 == 0;\n}' },
+      }[mode];
+      function calc(a) {
+        var k = a.filter(P.js), s = k.reduce(function (x, y) { return x + y; }, 0);
+        return (k.length ? 'Kept: ' + k.join(' ') : 'Kept: none') + '\nCount: ' + k.length + '\nSum: ' + s + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = ints(R, n, 0, mode === 'square' ? 150 : 120);
+        if (k === 2) a = a.map(function () { return mode === 'prime' ? R.pick([4, 6, 8, 9, 10, 1, 0]) : mode === 'square' ? R.pick([2, 3, 5, 7, 8]) : R.pick([1, 3, 10, 12, 30]); });
+        tests.push({ vars: pa('data', a), expected: calc(a) });
+      }
+      return {
+        title: 'Keep Only the ' + { prime: 'Primes', square: 'Perfect Squares', perfectish: 'Even Digit Sums' }[mode],
+        desc: '<p>Write <code>' + P.fn + '(n)</code>, which returns true if n is ' + P.what + ', and <code>keepIf</code>, which copies every element of <code>src</code> for which <code>' + P.fn + '</code> is true into <code>dst</code> (same order) and returns how many it copied. Use <b>pointer notation</b> in <code>keepIf</code>: <code>*(src + i)</code>.</p>' +
+          '<p>Also write <code>printArray</code> (one space between values, then a newline).</p>',
+        template: TF({ top: 'bool ' + P.fn + '(int);\nint keepIf(const int *, int, int *);\nvoid printArray(const int *, int);\n\nconst int SIZE = ' + n + ';',
+          main: 'int kept[SIZE];\nint count = keepIf(data, SIZE, kept);\ncout << "Kept: ";\nif (count == 0)\n    cout << "none" << endl;\nelse\n    printArray(kept, count);\nint sum = 0;\nfor (int *p = kept; p < kept + count; p++)\n    sum += *p;\ncout << "Count: " << count << endl << "Sum: " << sum << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: P.cpp + '\n\nint keepIf(const int *src, int size, int *dst)\n{\n    int count = 0;\n    for (int i = 0; i < size; i++)\n        if (' + P.fn + '(*(src + i)))\n        {\n            *(dst + count) = *(src + i);\n            count++;\n        }\n    return count;\n}\n\n' + PRINT,
+      };
+    },
+  });
+
+  // ───────────────────────── M4. remove duplicates + most frequent ─────────────────────────
+  family({
+    key: 'mxdedupe', group: 'Mixed', level: 3, name: 'Most frequent value and remove duplicates',
+    make: function (R) {
+      var n = R.int(6, 10);
+      function calc(a) {
+        var best = a[0], bc = 0;
+        a.forEach(function (x) { var c = a.filter(function (y) { return y === x; }).length; if (c > bc) { bc = c; best = x; } });
+        var u = a.filter(function (x, i) { return a.indexOf(x) === i; });
+        return 'Most frequent: ' + best + ' (' + bc + ' times)\nUnique (' + u.length + '): ' + u.join(' ') + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = ints(R, n, 1, k % 3 === 0 ? 4 : 9);
+        if (k === 3) a = a.map(function (x, i) { return i + 1; });   // all different
+        tests.push({ vars: pa('nums', a), expected: calc(a) });
+      }
+      return {
+        title: 'Most Frequent Value and Unique Values',
+        desc: '<ul><li><code>mostFrequent(arr, size, &amp;times)</code> returns the value that appears most often and stores how many times through the <b>pointer</b> <code>times</code>. If there is a tie, return the one that appears <b>first</b> in the array.</li>' +
+          '<li><code>removeDuplicates(arr, size)</code> changes the array <b>in place</b> so each value is kept only at its first appearance (order kept) and returns the new size.</li>' +
+          '<li><code>printArray</code> prints the first <code>size</code> values with one space between.</li></ul><p>Note: <code>main</code> calls <code>mostFrequent</code> before the array is changed.</p>',
+        template: TF({ top: 'int mostFrequent(const int [], int, int *);\nint removeDuplicates(int [], int);\nvoid printArray(const int *, int);\n\nconst int SIZE = ' + n + ';',
+          main: 'int times;\nint value = mostFrequent(nums, SIZE, &times);\ncout << "Most frequent: " << value << " (" << times << " times)" << endl;\nint newSize = removeDuplicates(nums, SIZE);\ncout << "Unique (" << newSize << "): ";\nprintArray(nums, newSize);' }),
+        tests: mkTests(tests, 2),
+        solution: 'int mostFrequent(const int arr[], int size, int *times)\n{\n    int best = arr[0];\n    *times = 0;\n    for (int i = 0; i < size; i++)\n    {\n        int count = 0;\n        for (int j = 0; j < size; j++)\n            if (arr[j] == arr[i])\n                count++;\n        if (count > *times)\n        {\n            *times = count;\n            best = arr[i];\n        }\n    }\n    return best;\n}\n\n' +
+          'int removeDuplicates(int arr[], int size)\n{\n    int newSize = 0;\n    for (int i = 0; i < size; i++)\n    {\n        bool seen = false;\n        for (int j = 0; j < newSize; j++)\n            if (arr[j] == arr[i])\n                seen = true;\n        if (!seen)\n        {\n            arr[newSize] = arr[i];\n            newSize++;\n        }\n    }\n    return newSize;\n}\n\n' + PRINT,
+      };
+    },
+  });
+
+  // ───────────────────────── M5. longest run ─────────────────────────
+  family({
+    key: 'mxrun', group: 'Mixed', level: 3, name: 'Longest run in an array (pointer outputs)',
+    make: function (R) {
+      var mode = R.pick(['inc', 'dec', 'same']), n = R.int(7, 12);
+      var rel = { inc: function (a, b) { return b > a; }, dec: function (a, b) { return b < a; }, same: function (a, b) { return b === a; } }[mode];
+      var word = { inc: 'strictly increasing', dec: 'strictly decreasing', same: 'equal' }[mode], op = { inc: '>', dec: '<', same: '==' }[mode];
+      function calc(a) {
+        var bs = 0, bl = 1, s = 0;
+        for (var i = 1; i < a.length; i++) { if (!rel(a[i - 1], a[i])) s = i; if (i - s + 1 > bl) { bl = i - s + 1; bs = s; } }
+        return 'Longest run: length ' + bl + ' from position ' + (bs + 1) + '\nValues: ' + a.slice(bs, bs + bl).join(' ') + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = ints(R, n, 1, mode === 'same' ? 3 : 30);
+        if (k === 2) a = a.map(function () { return 5; });
+        tests.push({ vars: pa('data', a), expected: calc(a) });
+      }
+      return {
+        title: 'Longest ' + word.charAt(0).toUpperCase() + word.slice(1) + ' Run',
+        desc: '<p>A <b>run</b> is a group of neighbouring elements where each next element is ' + word + ' to/than the one before. Write <code>longestRun(arr, size, &amp;start, &amp;length)</code>: it stores the start <b>index</b> and the length of the longest run through the two <b>pointer</b> parameters (the first one if there is a tie). One element alone is a run of length 1.</p>' +
+          '<p>Also write <code>printArray</code>. <code>main</code> prints the run with <code>printArray(data + start, length)</code>: pointer arithmetic!</p>',
+        template: TF({ top: 'void longestRun(const int [], int, int *, int *);\nvoid printArray(const int *, int);\n\nconst int SIZE = ' + n + ';',
+          main: 'int start, length;\nlongestRun(data, SIZE, &start, &length);\ncout << "Longest run: length " << length << " from position " << start + 1 << endl;\ncout << "Values: ";\nprintArray(data + start, length);' }),
+        tests: mkTests(tests, 2),
+        solution: 'void longestRun(const int arr[], int size, int *start, int *length)\n{\n    *start = 0;\n    *length = 1;\n    int runStart = 0;\n    for (int i = 1; i < size; i++)\n    {\n        if (!(arr[i] ' + op + ' arr[i - 1]))\n            runStart = i;\n        if (i - runStart + 1 > *length)\n        {\n            *length = i - runStart + 1;\n            *start = runStart;\n        }\n    }\n}\n\n' + PRINT,
+      };
+    },
+  });
+
+  // ───────────────────────── M6. merge two sorted arrays ─────────────────────────
+  family({
+    key: 'mxmerge', group: 'Mixed', level: 3, name: 'Merge two sorted arrays',
+    make: function (R) {
+      var na = R.int(3, 6), nb = R.int(3, 6);
+      function srt(a) { return a.sort(function (x, y) { return x - y; }); }
+      function calc(a, b) { var m = srt(a.concat(b)), d = m.filter(function (x, i) { return i === 0 || x !== m[i - 1]; }).length; return 'Merged: ' + m.join(' ') + '\nDistinct: ' + d + '\n'; }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = srt(ints(R, na, 0, 40)), b = srt(ints(R, nb, 0, 40));
+        if (k === 2) { a = a.map(function (x, i) { return i; }); b = b.map(function (x, i) { return 100 + i; }); }
+        tests.push({ vars: '    int a[NA] = ' + list(a) + ';\n    int b[NB] = ' + list(b) + ';', expected: calc(a, b) });
+      }
+      return {
+        title: 'Merge Two Sorted Arrays',
+        desc: '<p><code>a</code> and <code>b</code> are each sorted in ascending order. Write:</p><ul><li><code>mergeSorted(a, na, b, nb, out)</code>: puts all na + nb values into <code>out</code> in ascending order <b>without sorting again</b>: walk both arrays with two indexes and always take the smaller front value.</li>' +
+          '<li><code>countDistinct(arr, size)</code>: for a sorted array, returns how many different values it has.</li><li><code>printArray</code>.</li></ul>',
+        template: TF({ top: 'void mergeSorted(const int [], int, const int [], int, int []);\nint countDistinct(const int [], int);\nvoid printArray(const int *, int);\n\nconst int NA = ' + na + ', NB = ' + nb + ';',
+          main: 'int merged[NA + NB];\nmergeSorted(a, NA, b, NB, merged);\ncout << "Merged: ";\nprintArray(merged, NA + NB);\ncout << "Distinct: " << countDistinct(merged, NA + NB) << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'void mergeSorted(const int a[], int na, const int b[], int nb, int out[])\n{\n    int i = 0, j = 0, k = 0;\n    while (i < na && j < nb)\n    {\n        if (a[i] <= b[j]) out[k++] = a[i++];\n        else out[k++] = b[j++];\n    }\n    while (i < na) out[k++] = a[i++];\n    while (j < nb) out[k++] = b[j++];\n}\n\n' +
+          'int countDistinct(const int arr[], int size)\n{\n    if (size == 0) return 0;\n    int count = 1;\n    for (int i = 1; i < size; i++)\n        if (arr[i] != arr[i - 1])\n            count++;\n    return count;\n}\n\n' + PRINT,
+      };
+    },
+  });
+
+  // ───────────────────────── M7. rotate by k ─────────────────────────
+  family({
+    key: 'mxrotate', group: 'Mixed', level: 3, name: 'Rotate an array by k (pointers)',
+    make: function (R) {
+      var n = R.int(5, 9), right = R.chance(0.5);
+      function calc(a, k) { var s = ((k % n) + n) % n, b = right ? a.slice(n - s).concat(a.slice(0, n - s)) : a.slice(s).concat(a.slice(0, s)); return 'After rotating by ' + k + ': ' + b.join(' ') + '\nFirst element now: ' + b[0] + '\n'; }
+      var ks = fillTo(uniq([1, 0, n, n + 2, R.int(2, n - 1), 3 * n + 1, R.int(2, 20)]), function () { return R.int(0, 30); });
+      var tests = ks.map(function (k) { var a = ints(R, n, -9, 50); return { vars: pa('data', a) + '\n    int k = ' + k + ';', expected: calc(a, k) }; });
+      var dir = right ? 'right' : 'left';
+      return {
+        title: 'Rotate ' + (right ? 'Right' : 'Left') + ' by k',
+        desc: '<p>Write <code>rotate' + (right ? 'Right' : 'Left') + '(arr, size, k)</code>, which moves every element k places to the <b>' + dir + '</b>; elements that fall off one end come back at the other end. k can be 0 or bigger than the size (rotating by size gives the same array). Use <b>pointer</b> parameters and pointer arithmetic.</p>' +
+          '<pre class="formula">{1, 2, 3, 4, 5}, k = 2   →   ' + (right ? '{4, 5, 1, 2, 3}' : '{3, 4, 5, 1, 2}') + '</pre><p>Also write <code>printArray</code>.</p>',
+        template: TF({ top: 'void rotate' + (right ? 'Right' : 'Left') + '(int *, int, int);\nvoid printArray(const int *, int);\n\nconst int SIZE = ' + n + ';',
+          main: 'rotate' + (right ? 'Right' : 'Left') + '(data, SIZE, k);\ncout << "After rotating by " << k << ": ";\nprintArray(data, SIZE);\ncout << "First element now: " << *data << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'void rotate' + (right ? 'Right' : 'Left') + '(int *arr, int size, int k)\n{\n    k = k % size;\n    for (int step = 0; step < k; step++)   // rotate one place, k times\n    {\n' +
+          (right ? '        int last = *(arr + size - 1);\n        for (int *p = arr + size - 1; p > arr; p--)\n            *p = *(p - 1);\n        *arr = last;\n'
+                 : '        int first = *arr;\n        for (int *p = arr; p < arr + size - 1; p++)\n            *p = *(p + 1);\n        *(arr + size - 1) = first;\n') + '    }\n}\n\n' + PRINT,
+      };
+    },
+  });
+
+  // ───────────────────────── M8. 2D sales report ─────────────────────────
+  family({
+    key: 'mxsales', group: 'Mixed', level: 3, name: '2D report: totals, best row, above average',
+    make: function (R) {
+      var th = R.pick([{ arr: 'sales', row: 'Branch', col: 'month' }, { arr: 'goals', row: 'Team', col: 'match' }, { arr: 'visits', row: 'Clinic', col: 'day' }, { arr: 'units', row: 'Factory', col: 'shift' }]);
+      var rows = R.int(3, 5), cols = R.int(3, 6), A = th.arr;
+      function calc(m) {
+        var tot = m.map(sum), b = 0; tot.forEach(function (t, i) { if (t > tot[b]) b = i; });
+        var all = sum(tot), avg = all / (rows * cols);
+        if (tie2(avg)) return null;
+        var c = 0; m.forEach(function (r) { r.forEach(function (x) { if (x > avg) c++; }); });
+        return tot.map(function (t, i) { return th.row + ' ' + (i + 1) + ': ' + t; }).join('\n') + '\nBest ' + th.row.toLowerCase() + ': ' + (b + 1) + '\nAverage per ' + th.col + ': ' + f2(avg) + '\nCells above average: ' + c + '\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 300; k++) {
+        var m = []; for (var r = 0; r < rows; r++) m.push(ints(R, cols, 0, 99));
+        var e = calc(m); if (e !== null) tests.push({ vars: '    int ' + A + '[ROWS][COLS] = {' + m.map(list).join(',\n        ') + '};', expected: e });
+      }
+      return {
+        title: '2D Report: ' + th.row + ' Totals and Average',
+        desc: '<p><code>' + A + '[r][c]</code> is the value of ' + th.row.toLowerCase() + ' r in ' + th.col + ' c. Write:</p><ul><li><code>rowTotals(arr, rows, totals)</code>: stores each row\'s total in <code>totals[r]</code>.</li>' +
+          '<li><code>bestRow(totals, rows)</code>: the index of the largest total (first if tied).</li>' +
+          '<li><code>averageAndCount(arr, rows, &amp;avg)</code>: stores the average of <b>all</b> cells in <code>*avg</code> (a double) and returns how many cells are <b>greater than</b> it.</li></ul>',
+        template: TF({ inc: ['iomanip'], top: 'const int ROWS = ' + rows + ', COLS = ' + cols + ';\n\nvoid rowTotals(const int [][COLS], int, int []);\nint bestRow(const int [], int);\nint averageAndCount(const int [][COLS], int, double *);',
+          main: 'int totals[ROWS];\nrowTotals(' + A + ', ROWS, totals);\nfor (int r = 0; r < ROWS; r++)\n    cout << "' + th.row + ' " << r + 1 << ": " << totals[r] << endl;\ncout << "Best ' + th.row.toLowerCase() + ': " << bestRow(totals, ROWS) + 1 << endl;\ndouble avg;\nint above = averageAndCount(' + A + ', ROWS, &avg);\ncout << fixed << setprecision(2) << "Average per ' + th.col + ': " << avg << endl;\ncout << "Cells above average: " << above << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'void rowTotals(const int arr[][COLS], int rows, int totals[])\n{\n    for (int r = 0; r < rows; r++)\n    {\n        totals[r] = 0;\n        for (int c = 0; c < COLS; c++)\n            totals[r] += arr[r][c];\n    }\n}\n\nint bestRow(const int totals[], int rows)\n{\n    int best = 0;\n    for (int r = 1; r < rows; r++)\n        if (totals[r] > totals[best])\n            best = r;\n    return best;\n}\n\n' +
+          'int averageAndCount(const int arr[][COLS], int rows, double *avg)\n{\n    int total = 0;\n    for (int r = 0; r < rows; r++)\n        for (int c = 0; c < COLS; c++)\n            total += arr[r][c];\n    *avg = static_cast<double>(total) / (rows * COLS);\n    int count = 0;\n    for (int r = 0; r < rows; r++)\n        for (int c = 0; c < COLS; c++)\n            if (arr[r][c] > *avg)\n                count++;\n    return count;\n}',
+      };
+    },
+  });
+
+  // ───────────────────────── M9. second largest + closest pair ─────────────────────────
+  family({
+    key: 'mxsecond', group: 'Mixed', level: 3, name: 'Second largest and closest pair',
+    make: function (R) {
+      var n = R.int(4, 8);
+      function calc(a) {
+        var mx = Math.max.apply(null, a), rest = a.filter(function (x) { return x < mx; });
+        var out = rest.length ? 'Second largest: ' + Math.max.apply(null, rest) + '\n' : 'No second largest.\n';
+        var g = Infinity, gi = 0, gj = 1;
+        for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) if (Math.abs(a[i] - a[j]) < g) { g = Math.abs(a[i] - a[j]); gi = i; gj = j; }
+        return out + 'Closest pair: ' + a[gi] + ' and ' + a[gj] + ' (gap ' + g + ')\n';
+      }
+      var tests = [];
+      for (var k = 0; tests.length < TESTS && k < 100; k++) {
+        var a = ints(R, n, -50, 99);
+        if (k === 1) a = a.map(function () { return 7; });
+        if (k === 4) { a = a.slice(); a[0] = a[n - 1] = 99; }
+        tests.push({ vars: pa('nums', a), expected: calc(a) });
+      }
+      return {
+        title: 'Second Largest and Closest Pair',
+        desc: '<ul><li><code>secondLargest(arr, size, &amp;result)</code>: stores the largest value that is <b>smaller than</b> the maximum in <code>*result</code> and returns true; returns false if every element is equal.</li>' +
+          '<li><code>closestPair(arr, size, &amp;i, &amp;j)</code>: finds the two positions i &lt; j whose values have the smallest difference (the first pair found, checking i = 0, 1, … and then j = i + 1, …) and returns that difference.</li></ul><p>Do not sort the array.</p>',
+        template: TF({ top: 'bool secondLargest(const int [], int, int *);\nint closestPair(const int [], int, int *, int *);\n\nconst int SIZE = ' + n + ';',
+          main: 'int second;\nif (secondLargest(nums, SIZE, &second))\n    cout << "Second largest: " << second << endl;\nelse\n    cout << "No second largest." << endl;\nint i, j;\nint gap = closestPair(nums, SIZE, &i, &j);\ncout << "Closest pair: " << nums[i] << " and " << nums[j] << " (gap " << gap << ")" << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'bool secondLargest(const int arr[], int size, int *result)\n{\n    int largest = arr[0];\n    for (int i = 1; i < size; i++)\n        if (arr[i] > largest) largest = arr[i];\n    bool found = false;\n    for (int i = 0; i < size; i++)\n        if (arr[i] < largest && (!found || arr[i] > *result))\n        {\n            *result = arr[i];\n            found = true;\n        }\n    return found;\n}\n\n' +
+          'int closestPair(const int arr[], int size, int *i, int *j)\n{\n    int best = -1;\n    for (int a = 0; a < size; a++)\n        for (int b = a + 1; b < size; b++)\n        {\n            int gap = arr[a] - arr[b];\n            if (gap < 0) gap = -gap;\n            if (best == -1 || gap < best)\n            {\n                best = gap;\n                *i = a;\n                *j = b;\n            }\n        }\n    return best;\n}',
+      };
+    },
+  });
+
   // ───────────────────────── public API ─────────────────────────
   function byKey(k) { return FAMILIES.filter(function (f) { return f.key === k; })[0]; }
   function generate(key, seed) {

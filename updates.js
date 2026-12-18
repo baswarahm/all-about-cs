@@ -6,7 +6,7 @@
   var UPDATES = {
     'computer-organisation': { at: '2026-12-18T20:00+08:00', text: 'New Topics 10 and 11: Memory (SRAM, DRAM, ROM, chip pins, Hamming code) and Cache Memory (direct, associative, set associative, write policy), with memory chip, Hamming and cache mapping tools, two question banks and Tutorial 10 and 11 answers.' },
     'discrete-structures': { at: '2026-12-11T18:00+08:00', text: 'New Weeks 11–12: Induction and Recursion, with an induction checker that writes your proof outline, a recursion tracer (factorial, gcd, merge sort and more) and Tutorial W11 and W12 worked answers.' },
-    'principles-of-programming': { at: '2026-12-18T20:00+08:00', text: 'New Pointers notes for Test 2 (addresses, pointer arithmetic, pointer parameters, new and delete) and 10 pointer practice questions checked by g++.' },
+    'principles-of-programming': { at: '2026-12-18T21:00+08:00', text: 'New Mixed topic in the question generator: 9 hard question types that combine loops, selection, functions, arrays and pointers. Also new Pointers notes and 10 pointer questions for Test 2.' },
   };
 
   var me = document.currentScript;
