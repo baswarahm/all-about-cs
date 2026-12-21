@@ -5,6 +5,7 @@ import Course from '../../../layouts/Course.astro';
 import '../../../styles/co.css';
 import { co, coLinks } from '../../../data/legacy';
 import { CO_BASE_TOOLS, u } from '../../../lib/site';
+import TopicBar from '../../../components/TopicBar.astro';
 
 export function getStaticPaths() {
   return co().topics.map((t) => ({ params: { n: String(t.num) } }));
@@ -17,6 +18,7 @@ const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num 
 ---
 <Course title={`Topic ${t.num}: ${t.title}`} course="co" description={`CCA102 Topic ${t.num}: ${t.title}. ${t.sub}`}>
   <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <TopicBar noun="Topic" current={i} items={topics.map((x) => ({ label: `${x.num}. ${x.title}`, href: u(`co/topics/${x.num}/`) }))} />
   <header class="head">
     <p class="meta">Topic {t.num}. {t.weight}</p>
     <h1>{t.title}</h1>

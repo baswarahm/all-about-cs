@@ -3,12 +3,12 @@
 // the site. Shown from the third page you open, only on Today and the course home pages (never over notes or a test); "Not now" hides it for 14 days; sending feedback hides it for good.
 import { u } from '../lib/site';
 ---
-<aside class="note" data-note data-homes={JSON.stringify([u(''), u('pop/'), u('ds/'), u('co/')])} hidden aria-label="A note from the site's maker">
+<aside class="note" data-fb-note data-homes={JSON.stringify([u(''), u('pop/'), u('ds/'), u('co/')])} hidden aria-label="A note from the site's maker">
   <p>Hey, I made this site for our batch. If something is wrong, confusing, or missing, tell me here. I read every message.</p>
   <p class="btns"><a href={u('#feedback')} data-write>Write feedback</a><button type="button" data-later>Not now</button></p>
 </aside>
 <script>
-  const el = document.querySelector<HTMLElement>('[data-note]')!;
+  const el = document.querySelector<HTMLElement>('[data-fb-note]')!;
   try {
     const st = localStorage.getItem('feedback:note');
     const views = +(localStorage.getItem('feedback:views') || 0) + 1;

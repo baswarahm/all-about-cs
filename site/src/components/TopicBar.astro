@@ -1,0 +1,52 @@
+---
+// A bar under the course tabs on notes, topic and week pages: previous, a list to jump to any topic, next.
+// It sticks under the top bar, so you can move between topics from anywhere on a long page.
+interface Item { label: string; href: string }
+interface Props { items: Item[]; current: number; noun: string }
+const { items, current, noun } = Astro.props;
+const prev = items[current - 1], next = items[current + 1];
+---
+<nav class="topic-bar" aria-label={`${noun}s`}>
+  {prev
+    ? <a class="step" href={prev.href} rel="prev" title={prev.label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span class="visually-hidden">Previous: {prev.label}</span></a>
+    : <span class="step off" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></span>}
+  <label class="pick">
+    <span class="count">{noun} {current + 1} of {items.length}</span>
+    <select data-topic-jump aria-label={`Go to another ${noun.toLowerCase()}`}>
+      {items.map((it, i) => <option value={it.href} selected={i === current}>{it.label}</option>)}
+    </select>
+  </label>
+  {next
+    ? <a class="step" href={next.href} rel="next" title={next.label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg><span class="visually-hidden">Next: {next.label}</span></a>
+    : <span class="step off" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></span>}
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLSelectElement>('[data-topic-jump]').forEach((s) =>
+    s.addEventListener('change', () => { location.href = s.value; }));
+</script>
+
+<style>
+  .topic-bar {
+    position: sticky; top: var(--topbar-h); z-index: 12;
+    display: flex; align-items: center; gap: var(--s-2);
+    margin: 0 0 var(--s-5); padding: var(--s-2) 0;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+  }
+  .step {
+    flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r-input);
+  }
+  a.step:hover { background: var(--paper-2); border-color: var(--graphite); }
+  .step.off { color: var(--rule); }
+  .step svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pick { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+  .count { font-size: var(--step--1); color: var(--graphite); line-height: 1.2; }
+  select {
+    width: 100%; min-width: 0; font: inherit; font-weight: 700; color: var(--ink); background: transparent;
+    border: 0; padding: 0; cursor: pointer; text-overflow: ellipsis;
+  }
+  select option { background: var(--paper); color: var(--ink); font-weight: 400; }
+  select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media print { .topic-bar { display: none; } }
+</style>

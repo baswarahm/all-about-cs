@@ -1,4 +1,5 @@
 ---
+import TopicBar from './TopicBar.astro';
 import ReportMistake from './ReportMistake.astro';
 // One panel of the old DS page (notes, tools, recall, practice, checkpoint), run by the old script.js.
 // Saved answers use the old ckc111-* keys, so progress is shared with the old site.
@@ -7,8 +8,8 @@ import '../styles/ds.css';
 import { u } from '../lib/site';
 import type { DsWeek } from '../data/legacy';
 import { DS_SLUG } from '../data/legacy';
-interface Props { w: DsWeek; prev?: DsWeek; next?: DsWeek; meta?: string }
-const { w, prev, next, meta } = Astro.props;
+interface Props { w: DsWeek; prev?: DsWeek; next?: DsWeek; meta?: string; all?: { slug: string; label: string }[]; i?: number }
+const { w, prev, next, meta, all, i = 0 } = Astro.props;
 const html = w.html.replace(/ hidden(?=>)/, '');
 const to: Record<string, string> = Object.fromEntries(Object.entries(DS_SLUG).map(([k, s]) => [k, u(`ds/weeks/${s}/`)]));
 to['0'] = u('ds/'); to['6'] = u('ds/practice/'); to['7'] = u('ds/archive/test-1/');
@@ -16,6 +17,7 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
 ---
 <Course title={`${w.name}: ${w.title}`} course="ds" description={`CKC111 ${w.name}: ${w.title}. ${w.desc}`}>
   <link slot="head" rel="stylesheet" href={u('legacy/ds/ds.css')} />
+  {all && <TopicBar noun="Week" current={i} items={all.map((x) => ({ label: x.label, href: u(`ds/weeks/${x.slug}/`) }))} />}
   {meta && <p class="meta">{meta}</p>}
   <div class="ds-legacy" data-week-key={w.key}>
     <div class={`week w${w.key}`} data-week={w.key} id={`week${w.key}`}><Fragment set:html={html} /></div>

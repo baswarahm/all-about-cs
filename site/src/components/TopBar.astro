@@ -5,8 +5,8 @@ const { course } = Astro.props;
 const path = Astro.url.pathname;
 ---
 <header class="topbar">
-  <a class="brand" href={u()}>cs2627</a>
   <nav class="courses" aria-label="Courses">
+    <a href={u()} aria-current={path === u() ? 'page' : undefined} class="today">Today</a>
     {COURSE_ORDER.map((id) => (
       <a href={u(`${id}/`)} data-c={id} aria-current={course === id ? 'page' : undefined}>
         <span class="long">{COURSES[id].name}</span><span class="short">{COURSES[id].short}</span>
@@ -48,11 +48,7 @@ const path = Astro.url.pathname;
     background: var(--paper);
     border-bottom: 1px solid var(--rule);
   }
-  .brand {
-    font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none;
-    letter-spacing: -0.01em;
-  }
-  .courses { display: flex; gap: var(--s-1); height: 100%; }
+  .courses { display: flex; gap: var(--s-1); height: 100%; margin-left: calc(-1 * var(--s-3)); }
   .courses a {
     display: flex; align-items: center; padding: 0 var(--s-3);
     color: var(--graphite); text-decoration: none; font-size: var(--step--1); font-weight: 600;
@@ -60,6 +56,7 @@ const path = Astro.url.pathname;
   }
   .courses a:hover { color: var(--ink); }
   .courses a[aria-current='page'] { color: var(--ink); }
+  .courses a.today[aria-current='page'] { border-bottom-color: var(--ink); }
   .courses a[data-c='co'][aria-current='page'] { border-bottom-color: var(--co); }
   .courses a[data-c='ds'][aria-current='page'] { border-bottom-color: var(--ds); }
   .courses a[data-c='pop'][aria-current='page'] { border-bottom-color: var(--pop); }

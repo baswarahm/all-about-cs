@@ -3,8 +3,8 @@ import DsWeek from '../../../components/DsWeek.astro';
 import { ds } from '../../../data/legacy';
 export function getStaticPaths() {
   const { weeks } = ds();
-  return weeks.map((w, i) => ({ params: { n: w.slug }, props: { w, prev: weeks[i - 1], next: weeks[i + 1] } }));
+  return weeks.map((w, i) => ({ params: { n: w.slug }, props: { w, prev: weeks[i - 1], next: weeks[i + 1], all: weeks.map((x) => ({ slug: x.slug, label: `${x.name}: ${x.title}` })), i } }));
 }
-const { w, prev, next } = Astro.props;
+const { w, prev, next, all, i } = Astro.props;
 ---
-<DsWeek w={w} prev={prev} next={next} />
+<DsWeek w={w} prev={prev} next={next} all={all} i={i} />

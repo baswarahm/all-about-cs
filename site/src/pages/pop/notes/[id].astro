@@ -4,6 +4,7 @@ import Course from '../../../layouts/Course.astro';
 import '../../../styles/notes.css';
 import { popNotes, popProblems, popLinks, slug } from '../../../data/legacy';
 import { u } from '../../../lib/site';
+import TopicBar from '../../../components/TopicBar.astro';
 
 export function getStaticPaths() {
   return popNotes().map((n) => ({ params: { id: n.id } }));
@@ -23,6 +24,7 @@ const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
 const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
 ---
 <Course title={note.title} course="pop" description={`${note.title}: notes for CCA101 (${note.week}).`}>
+  <TopicBar noun="Topic" current={i} items={all.map((n) => ({ label: n.title, href: u(`pop/notes/${n.id}/`) }))} />
   <header class="note-head">
     <p class="meta">{note.week}{note.test?.length ? `. In ${note.test.join(' and ')}.` : ''}</p>
     <h1>{note.title}</h1>
