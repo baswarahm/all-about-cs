@@ -19,12 +19,3 @@
 
 .notes section + section { margin-top: var(--s-7); }
 .notes h2 { margin-top: 0; scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
-
-/* design B: the chapter reads like a textbook. Sections are a sequence, so they are numbered in the margin. */
-[data-variant='b'] .notes { counter-reset: sec; }
-[data-variant='b'] .notes h2 { counter-increment: sec; font-size: var(--step-2); padding-top: var(--s-3); border-top: 2px solid var(--ink); }
-[data-variant='b'] .notes h2::before { content: counter(sec) '. '; color: var(--accent); font-variant-numeric: tabular-nums; }
-@media (min-width: 1300px) {
-  [data-variant='b'] .notes h2::before { position: absolute; margin-left: -3rem; width: 2.5rem; text-align: right; content: counter(sec); }
-}
-[data-variant='b'] .notes .callout { background: transparent; border: 1px solid var(--rule); border-left: 3px solid var(--accent); }

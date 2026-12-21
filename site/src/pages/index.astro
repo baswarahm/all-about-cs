@@ -25,7 +25,6 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
         <span data-next-when></span>
       </p>
       <ul class="facts" data-next-facts></ul>
-      <div class="cal" data-cal hidden></div>
     </section>
 
     <section aria-labelledby="soon-h" class="soon">
@@ -66,9 +65,8 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
 </Base>
 
 <script>
-  import { dayNo, shortDate, whenText } from '../lib/dates';
+  import { whenText } from '../lib/dates';
 
-  const SHORT: Record<string, string> = { co: 'CO', ds: 'DS', pop: 'PoP', '': 'All' };
   const rows = [...document.querySelectorAll<HTMLLIElement>('[data-soon] li')];
   const now = Date.now();
 
@@ -97,30 +95,6 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
     lead.textContent = 'No tests or deadlines left this semester.';
   }
 
-  // design B: a calendar of the next six weeks, Monday first, with planner week numbers
-  const cal = document.querySelector<HTMLElement>('[data-cal]')!;
-  const WEEK8 = Date.UTC(2026, 10, 16) / 864e5;   // Mon 16 Nov 2026 = Week 8 (mid-semester break)
-  const today = dayNo(now);
-  const monday = today - ((new Date(today * 864e5).getUTCDay() + 6) % 7);
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  let html = '<div class="cal-head" aria-hidden="true"><span></span>' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('') + '</div>';
-  for (let w = 0; w < 6; w++) {
-    const start = monday + w * 7;
-    const wk = 8 + Math.floor((start - WEEK8) / 7);
-    const inWeek = live.filter((li) => li.dataset.exact !== 'true' && dayNo(Date.parse(li.dataset.start!)) === start);
-    html += `<div class="cal-row"><span class="wk">W${wk}</span>`;
-    for (let d = 0; d < 7; d++) {
-      const day = start + d;
-      const here = live.filter((li) => li.dataset.exact === 'true' && dayNo(Date.parse(li.dataset.start!)) === day);
-      const marks = here.map((li) => `<span class="mark" data-course="${li.dataset.course}">${SHORT[li.dataset.course!]} ${esc(li.dataset.kind!)}</span>`).join('');
-      const label = here.length ? `${shortDate(new Date(day * 864e5).toISOString())}: ${here.map((li) => li.dataset.title).join(', ')}` : '';
-      html += `<span class="day${day === today ? ' is-today' : ''}${day < today ? ' is-past' : ''}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}><b>${new Date(day * 864e5).getUTCDate()}</b>${marks}</span>`;
-    }
-    html += '</div>';
-    if (inWeek.length) html += `<div class="cal-band">${inWeek.map((li) => `<span data-course="${li.dataset.course}">Week ${wk}: ${esc(li.dataset.title!)}</span>`).join('')}</div>`;
-  }
-  cal.innerHTML = html;
-  cal.hidden = false;
 </script>
 
 <style>
@@ -163,38 +137,4 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   .course-list a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
   .course-list span { color: var(--graphite); font-size: var(--step--1); }
 
-  /* design A: the sentence is the bold thing, no calendar */
-  :global([data-variant='a']) .cal { display: none; }
-
-  /* design B: a smaller sentence, and the calendar is the bold thing */
-  :global([data-variant='b']) .lead { font-size: var(--step-3); max-width: none; }
-  :global([data-variant='b']) .facts { display: none; }
-  .cal { margin-top: var(--s-5); font-variant-numeric: tabular-nums; }
-  .cal :global(.cal-head), .cal :global(.cal-row) {
-    display: grid; grid-template-columns: 2.5rem repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 2px;
-  }
-  .cal :global(.cal-head span) { font-size: var(--step--1); color: var(--graphite); padding: var(--s-1) var(--s-2); }
-  .cal :global(.wk) { font-size: var(--step--1); color: var(--graphite); padding-top: var(--s-2); }
-  .cal :global(.day) {
-    min-height: 4.25rem; padding: var(--s-1) var(--s-2); background: var(--paper-2);
-    display: flex; flex-direction: column; gap: 2px; border-top: 2px solid transparent;
-  }
-  .cal :global(.day b) { font-weight: 600; font-size: var(--step--1); }
-  .cal :global(.is-past) { color: var(--graphite); background: transparent; }
-  .cal :global(.is-today) { border-top-color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
-  .cal :global(.mark) {
-    font-size: 0.75rem; font-weight: 700; line-height: 1.2;
-    padding-left: var(--s-1); border-left: 3px solid var(--accent); color: var(--ink);
-  }
-  .cal :global(.cal-band) { margin: 2px 0 var(--s-1) calc(2.5rem + 2px); display: flex; flex-wrap: wrap; gap: 2px var(--s-4); }
-  .cal :global(.cal-band span) {
-    font-size: var(--step--1); padding: 2px var(--s-2); border-left: 3px solid var(--accent); background: var(--paper-2);
-  }
-  @media (max-width: 599px) {
-    .cal :global(.cal-head), .cal :global(.cal-row) { grid-template-columns: 1.9rem repeat(7, minmax(0, 1fr)); }
-    .cal :global(.cal-band) { margin-left: calc(1.9rem + 2px); }
-    .cal :global(.day) { min-height: 3rem; padding: 2px var(--s-1); }
-    .cal :global(.mark) { font-size: 0; height: 0.4rem; border-left-width: 0; background: var(--accent); padding: 0; }
-    .cal :global(.cal-head span) { padding: 2px var(--s-1); }
-  }
 </style>

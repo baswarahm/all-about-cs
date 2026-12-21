@@ -29,7 +29,7 @@ All values live in `src/styles/tokens.css`. Do not hard-code colours, sizes or r
 - **Alignment:** left. Never justified.
 
 ## The one bold thing
-The Today strip on the home page (next exam, review count, continue). Everything else stays quiet.
+The Today strip on the home page: the next deadline as a large two-line sentence ("Programming Test 2 / in 9 days"), with a timetable under it. Everything else stays quiet.
 
 ## Motion
 Only in answer to an action (open, check, reveal). Nothing animates on page load or on scroll. `prefers-reduced-motion` turns all motion off.
@@ -55,7 +55,7 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
 
 ## Log
 - Phase 1: tokens, base layout, top bar, bottom tabs, sidebar, empty pages.
-- Phase 2: prototype of Today, the Pointers notes (all 16 PoP notes render) and the 10 pointer practice pages, in two variations.
+- Phase 2 (design A chosen; B removed): prototype of Today, the Pointers notes (all 16 PoP notes render) and the 10 pointer practice pages, in two variations.
   - A: Today's bold thing is the next deadline as a large two-line sentence, then a timetable. Notes are plain sections. Practice is one column.
   - B: Today's bold thing is a six-week calendar with planner week numbers. Notes are numbered like a textbook chapter. Practice puts the question and the editor side by side on wide screens.
   - Code font has ligatures off, so `<<` and `!=` look like what students type.

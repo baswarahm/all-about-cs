@@ -5,7 +5,6 @@ import '../styles/base.css';
 import TopBar from '../components/TopBar.astro';
 import BottomTabs from '../components/BottomTabs.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import DesignSwitch from '../components/DesignSwitch.astro';
 import { COURSES, u, type CourseId } from '../lib/site';
 
 interface Props {
@@ -35,10 +34,6 @@ const icon = course ?? 'hub';
         try { t = localStorage.getItem('cs:theme'); } catch (e) {}
         if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
-        // phase 2 prototype only: which design variation to show (A or B)
-        var v = null;
-        try { v = localStorage.getItem('design:variant'); } catch (e) {}
-        document.documentElement.setAttribute('data-variant', v === 'b' ? 'b' : 'a');
       })();
     </script>
   </head>
@@ -53,7 +48,6 @@ const icon = course ?? 'hub';
     </div>
     <SiteFooter />
     <BottomTabs course={course} />
-    <DesignSwitch />
   </body>
 </html>
 

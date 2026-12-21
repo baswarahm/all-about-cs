@@ -132,12 +132,4 @@ const dedent = (s: string) => s.replace(/^ {4}/gm, '');
   .model summary { cursor: pointer; font-weight: 700; }
   .next { margin-top: var(--s-6); font-weight: 600; }
 
-  /* design B: statement and editor side by side on wide screens */
-  @media (min-width: 1100px) {
-    :global([data-variant='b']) :global(.course-grid) { grid-template-columns: 15rem minmax(0, 1fr); }
-    :global([data-variant='b']) :global(.content.prose) { max-width: none; }
-    :global([data-variant='b']) .problem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-6); align-items: start; }
-    :global([data-variant='b']) .work { margin-top: 0; position: sticky; top: calc(var(--topbar-h) + var(--s-4)); }
-    :global([data-variant='b']) textarea.code { min-height: 22rem; }
-  }
 </style>
