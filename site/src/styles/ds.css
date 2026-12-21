@@ -1,0 +1,26 @@
+/* DS content keeps the old class names. Its rules come from the old styles.css (public/legacy/ds/ds.css, made by
+   scripts/copy-legacy.mjs); this file maps the old colour and font names to the new tokens. */
+.ds-legacy {
+  --bg: var(--paper-2);
+  --surface: var(--paper);
+  --muted: var(--graphite);
+  --line: var(--rule);
+  --brand: var(--ds);
+  --brand-ink: var(--paper);
+  --soft: var(--paper-2);
+  --t: var(--ok);
+  --t-bg: color-mix(in srgb, var(--ok) 10%, var(--paper));
+  --f: var(--bad);
+  --f-bg: color-mix(in srgb, var(--bad) 10%, var(--paper));
+  --focus: var(--ds);
+  --head: var(--font-body);
+  --body: var(--font-body);
+  --mono: var(--font-code);
+}
+.ds-legacy .hero { padding-top: 0; }
+.ds-legacy .card { box-shadow: none; border-radius: var(--r-panel); }
+.ds-legacy section { scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
+.ds-legacy section + section { margin-top: var(--s-7); }
+.ds-legacy .scroll, .ds-legacy .table-wrap { max-width: 100%; overflow-x: auto; }
+.ds-legacy :is(.btn, .keys button, .lvl, .ptag, .archived-note, .xtimer, .mhead, .xlab label, .xfield label) { text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
+.ds-legacy .btn { min-height: 2.75rem; font-weight: 700; }

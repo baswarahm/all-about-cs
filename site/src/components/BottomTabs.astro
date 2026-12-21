@@ -5,8 +5,8 @@ interface Props { course?: CourseId }
 const { course } = Astro.props;
 const path = Astro.url.pathname;
 
-const notes: Record<CourseId, string> = { pop: 'pop/notes/', co: 'co/topics/', ds: 'ds/weeks/' };
-const practice: Record<CourseId, string> = { pop: 'pop/practice/', co: 'co/practice/', ds: 'ds/weeks/' };
+const notes: Record<CourseId, string> = { pop: 'pop/notes/', co: 'co/topics/', ds: 'ds/' };
+const practice: Record<CourseId, string> = { pop: 'pop/practice/', co: 'co/practice/', ds: 'ds/practice/' };
 const tabs = [
   { label: 'Today', href: u(), match: (p: string) => p === u(), icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
   { label: 'Notes', href: u(course ? notes[course] : '#courses'), match: (p: string) => /\/(notes|topics|weeks)\//.test(p), icon: 'M5 4h10l4 4v12H5zM14 4v5h5M8 13h8M8 17h6' },

@@ -69,3 +69,6 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
   - Papers, drills and the archive still run on the old app.js inside the new layout (CoApp.astro); links to moved pages go to the new address.
   - The old CO styles are reused for the old content classes only: copy-legacy.mjs scopes every class rule under .co-legacy, and src/styles/co.css maps the old colour names to the tokens and removes ALL-CAPS labels and gradient washes.
   - Links to the lecturer's private files become plain text, so private/ is never linked or built.
+- Phase 5: all of DS. The old one-page site is split at build time into /ds/weeks/N/ (10 week pages), /ds/practice/ (Exam Lab) and /ds/archive/test-1/.
+  - The old script.js runs on each page. copy-legacy.mjs cuts its tab/rail part, shares the logic engine before Week 1's code runs, and runs each week's start-up on its own, so a week that is not on the page cannot stop the others.
+  - While it starts, ids from other weeks get a spare element; links to other weeks go to their pages. Saved answers keep the ckc111-* keys.

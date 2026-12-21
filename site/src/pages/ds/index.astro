@@ -1,8 +1,83 @@
 ---
+// DS home: dates, then every week with how many of its practice questions you have tried (old ckc111-week* keys).
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import '../../styles/ds.css';
+import { deadlines, ds } from '../../data/legacy';
+import { whenLabel } from '../../lib/dates';
+import { u } from '../../lib/site';
+const items = deadlines().filter((d) => d.course === 'ds').sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+const { weeks, how } = ds();
+// the saved-answer key uses the week number (Week 6 → ckc111-week6), except Weeks 11–12 (ckc111-week11)
+const key = (slug: string) => `ckc111-week${slug}`;
 ---
-<Course title={"Discrete Structures"} course="ds">
-  <h1>{"Discrete Structures"}</h1>
-  <Planned phase={5} what="the course overview" live={"https://cs2627.dev/discrete-structures/"} />
+<Course title="Discrete Structures" course="ds" description="CKC111 Discrete Structures: weekly notes with interactive tools, practice with hints, and the Exam Lab.">
+  <link slot="head" rel="stylesheet" href={u('legacy/ds/ds.css')} />
+  <p class="code">CKC111</p>
+  <h1>Discrete Structures</h1>
+
+  <section aria-labelledby="dates-h">
+    <h2 id="dates-h">Coming up</h2>
+    <ol class="dates" data-dates>
+      {items.map((d) => (
+        <li data-end={d.end}><span class="when">{whenLabel(d)}</span><span><b>{d.title}</b><span class="dim">{d.detail.split(' · ').slice(1).join('. ')}</span></span></li>
+      ))}
+    </ol>
+    <p class="dim" data-none hidden>No tests or deadlines left for this course.</p>
+  </section>
+
+  <section aria-labelledby="weeks-h">
+    <h2 id="weeks-h">Weeks</h2>
+    <ol class="weeks">
+      {weeks.map((w) => (
+        <li>
+          <span class="num">{w.name.replace('Weeks ', '').replace('Week ', '')}</span>
+          <span>
+            <a href={u(`ds/weeks/${w.slug}/`)}>{w.title}</a>
+            <span class="dim">{w.desc}</span>
+            <span class="tried" data-key={key(w.slug)}></span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    <p class="lab"><a href={u('ds/practice/')}>Exam Lab</a>: new exam-style questions every time, checked straight away, plus a timed mock exam.</p>
+    <p class="dim">Archive: <a href={u('ds/archive/test-1/')}>Test 1 mock paper</a> (Chapters 1 to 3, with the marking scheme).</p>
+  </section>
+
+  <section aria-labelledby="how-h" class="ds-legacy how">
+    <h2 id="how-h">How to study with this guide</h2>
+    <Fragment set:html={how.replace(/<h2>[\s\S]*?<\/h2>/, '').replace(/<div class="tip">[\s\S]*?<\/div>/, '')} />
+  </section>
 </Course>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLLIElement>('[data-dates] li')];
+  let n = 0;
+  for (const li of rows) { li.hidden = Date.parse(li.dataset.end!) < Date.now(); if (!li.hidden) n++; }
+  document.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+  document.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => {
+    let c = 0;
+    try {
+      const s = JSON.parse(localStorage.getItem(el.dataset.key!) || 'null');
+      for (let i = 0; i < 10; i++) if (String(s?.attempts?.['p' + i] || '').trim().length >= 4) c++;
+    } catch {}
+    if (c) el.textContent = `${c} of 10 practice questions tried`;
+  });
+</script>
+
+<style>
+  .code { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-1); }
+  .dim { color: var(--graphite); font-size: var(--step--1); display: block; }
+  .dates, .weeks { list-style: none; padding: 0; margin: 0; }
+  .dates li, .weeks li { display: grid; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .dates li { grid-template-columns: 9.5rem 1fr; }
+  .weeks li { grid-template-columns: 3rem 1fr; }
+  .dates li + li, .weeks li + li { margin-top: 0; }
+  .when { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num { font-weight: 700; color: var(--ds); font-size: var(--step-1); white-space: nowrap; }
+  .weeks a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
+  .tried { display: block; font-size: var(--step--1); font-weight: 600; color: var(--ds); }
+  .lab { margin-top: var(--s-5); }
+  .lab a { font-weight: 700; color: var(--ink); }
+  .how ol { padding-left: 1.4em; }
+  @media (max-width: 599px) { .dates li { grid-template-columns: 1fr; gap: 0; } }
+</style>

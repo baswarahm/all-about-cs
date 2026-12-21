@@ -1,11 +1,10 @@
 ---
-import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
-import { DS_WEEKS } from '../../../lib/site';
-export function getStaticPaths() { return DS_WEEKS.map((v) => ({ params: { n: String(v) } })); }
-const { n } = Astro.params;
+import DsWeek from '../../../components/DsWeek.astro';
+import { ds } from '../../../data/legacy';
+export function getStaticPaths() {
+  const { weeks } = ds();
+  return weeks.map((w, i) => ({ params: { n: w.slug }, props: { w, prev: weeks[i - 1], next: weeks[i + 1] } }));
+}
+const { w, prev, next } = Astro.props;
 ---
-<Course title={`Week ${n}`} course="ds">
-  <h1>{`Week ${n}`}</h1>
-  <Planned phase={5} what="the notes, tools and checks for this week" live={`https://cs2627.dev/discrete-structures/`} />
-</Course>
+<DsWeek w={w} prev={prev} next={next} />

@@ -34,7 +34,8 @@ export const COURSE_SECTIONS: Record<CourseId, { label: string; path: string }[]
     { label: 'Cheat sheet', path: 'co/cheat-sheet/' },
   ],
   ds: [
-    { label: 'Weeks', path: 'ds/weeks/' },
+    { label: 'Weeks', path: 'ds/' },
+    { label: 'Exam Lab', path: 'ds/practice/' },
   ],
 };
 

@@ -143,3 +143,40 @@ export function coLinks(html: string, u: (p: string) => string): string {
       return `href="${u('co/')}"`;
     });
 }
+
+// ---------- DS: the old site is one page with a panel per week; each panel becomes its own page ----------
+export interface DsWeek { key: number; slug: string; name: string; title: string; desc: string; html: string; sections: { id: string; title: string }[] }
+/** Old panel number → new address. 6 is the Exam Lab, 7 the archived Test 1 paper, 0 the old home. */
+export const DS_SLUG: Record<number, string> = { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 8: '6', 9: '7', 10: '9', 11: '10', 12: '11' };
+let dsCache: { weeks: DsWeek[]; lab: DsWeek; test1: DsWeek; how: string } | null = null;
+export function ds() {
+  if (dsCache) return dsCache;
+  const html = readFileSync(join(ROOT, 'discrete-structures/index.html'), 'utf8');
+  const main = html.slice(html.indexOf('<main id="main">') + 16, html.indexOf('</main>'));
+  const re = /<div class="week w(\d+)" data-week="\d+" id="week\d+" role="tabpanel"( hidden)?>/g;
+  const marks = [...main.matchAll(re)];
+  const blocks: Record<number, string> = {};
+  marks.forEach((m, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1].index! : main.length;
+    let body = main.slice(m.index! + m[0].length, end);
+    body = body.slice(0, body.lastIndexOf('</div>'));
+    blocks[+m[1]] = body;
+  });
+  const cards: Record<number, { name: string; title: string; desc: string }> = {};
+  for (const m of blocks[0].matchAll(/data-open-week="(\d+)"><span class="wnum">([^<]*)<\/span><b>([^<]*)<\/b><span class="wdesc">([^<]*)<\/span>/g)) {
+    cards[+m[1]] ??= { name: m[2], title: m[3], desc: m[4] };
+  }
+  const make = (key: number, slug: string): DsWeek => {
+    const body = blocks[key];
+    const sections = [...body.matchAll(/<section[^>]*id="([^"]+)"[^>]*>\s*<h2>([\s\S]*?)<\/h2>/g)].map((m) => ({ id: m[1], title: m[2].replace(/<[^>]+>/g, '') }));
+    return { key, slug, ...cards[key], html: body, sections };
+  };
+  const how = (blocks[0].match(/<section id="w0-how">([\s\S]*?)<\/section>/) || ['', ''])[1];
+  dsCache = {
+    weeks: Object.entries(DS_SLUG).map(([k, s]) => make(+k, s)),
+    lab: make(6, 'practice'),
+    test1: { ...make(7, 'test-1'), name: 'Test 1 archive', title: 'Test 1 mock paper', desc: 'The timed mock paper on Chapters 1 to 3 and its marking scheme.' },
+    how,
+  };
+  return dsCache;
+}
