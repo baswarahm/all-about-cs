@@ -78,3 +78,6 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
   - Continue (continue:v1) on Today; /exams/ lists every date with days left; /search/ uses Pagefind (built site only).
   - Feedback form at the bottom of Today, the bottom-left note (from the 3rd page; "Not now" = 14 days), and "Report a mistake" on problems, solvers and DS weeks. It posts to a Google Form set in site.ts FEEDBACK; until that is filled in it says "not connected yet" and keeps the text.
   - PoP archive: the ProgrAss 1 page and the Test 1 question bank (405 questions with the reason for each option).
+- Phase 7: polish. Old addresses (/principles-of-programming/#/…, /computer-organisation/#…, /discrete-structures/#…) are pages that send you to the new address (OldRedirect.astro).
+  - A sweep of every page type at 375 px found and fixed sideways scrolling (long formulas, test tables, quiz code, DS selects, CO section headers) and unlabelled drill inputs.
+  - Colour contrast: every text colour is at least 4.5:1 on both backgrounds, light and dark. Lighthouse was not run.

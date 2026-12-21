@@ -24,3 +24,4 @@
 .ds-legacy .scroll, .ds-legacy .table-wrap { max-width: 100%; overflow-x: auto; }
 .ds-legacy :is(.btn, .keys button, .lvl, .ptag, .archived-note, .xtimer, .mhead, .xlab label, .xfield label) { text-transform: none; letter-spacing: 0; font-family: var(--font-body); }
 .ds-legacy .btn { min-height: 2.75rem; font-weight: 700; }
+.ds-legacy select, .ds-legacy input[type=text] { max-width: 100%; }

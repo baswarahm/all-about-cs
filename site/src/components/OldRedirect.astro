@@ -1,0 +1,44 @@
+---
+// The old course pages lived at /principles-of-programming/#/…, /computer-organisation/#… and
+// /discrete-structures/#…. Links to them (bookmarks, chats) land here and are sent to the new address.
+import { DS_SLUG } from '../data/legacy';
+import { u } from '../lib/site';
+interface Props { course: 'pop' | 'co' | 'ds' }
+const { course } = Astro.props;
+const base = u('');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Moved</title>
+  <script is:inline define:vars={{ course, base, ds: DS_SLUG }}>
+    var h = decodeURIComponent(location.hash.replace(/^#\/?/, '')), p = h.split('/'), to = course + '/';
+    if (course === 'pop') {
+      var m = { material: 'notes/', progass: 'practice/', generator: 'generator/', quiz: 'archive/test-1/', archive: 'archive/', playground: 'code/' };
+      if (p[0] === 'progass' && p[1] === 'mock') to += 'mock/';
+      else if (p[0] === 'progass' && p[1] && p[1].indexOf('gen~') === 0) to += 'practice/gen/?id=' + encodeURIComponent(p[1]);
+      else if ((p[0] === 'progass' || p[0] === 'material') && p[1]) to += m[p[0]] + p[1] + '/';
+      else if (m[p[0]]) to += m[p[0]];
+    } else if (course === 'co') {
+      if (p[0] === 'learn' && p[1]) to += 'topics/' + p[1].replace(/^t/, '') + '/';
+      else if (p[0] === 'learn') to += 'topics/';
+      else if (p[0] === 'tools') to += 'tools/' + (p[1] ? p[1] + '/' : '');
+      else if (p[0] === 'tutorials') to += 'tutorials/';
+      else if (p[0] === 'cheat') to += 'cheat-sheet/';
+      else if (p[0] === 'test' || p[0] === 'tests') to += 'tests/#' + h;
+      else if (p[0] === 'practice') to += 'practice/#' + h;
+      else if (p[0] === 'archive') to += 'archive/';
+    } else {
+      var k = (h.match(/^w(?:eek)?(\d+)/) || [])[1];
+      if (k === '6') to += 'practice/';
+      else if (k === '7') to += 'archive/test-1/';
+      else if (k && ds[k]) to += 'weeks/' + ds[k] + '/' + (/^w\d+-/.test(h) ? '#' + h : '');
+    }
+    location.replace(base + to);
+  </script>
+</head>
+<body><p>This page moved. <a href={u(`${course}/`)}>Go to the new page</a>.</p></body>
+</html>

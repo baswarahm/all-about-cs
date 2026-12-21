@@ -68,7 +68,9 @@ const topics = [...new Set(qs.map((q) => q.t))].map((t) => ({ t, title: notes.fi
   .quiz > li { padding: var(--s-5) 0; border-bottom: 1px solid var(--rule); margin: 0; }
   label[for="topic"] { display: block; font-weight: 700; }
   fieldset { border: 0; padding: 0; margin: 0 0 var(--s-3); min-width: 0; }
-  legend { font-weight: 600; margin-bottom: var(--s-3); padding: 0; }
+  legend { float: left; width: 100%; font-weight: 600; margin-bottom: var(--s-3); padding: 0; }
+  legend + * { clear: both; }
+  legend :global(pre), .why :global(pre) { max-width: 100%; overflow-x: auto; }
   legend :global(pre) { font-weight: 400; }
   .opt { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); border-radius: var(--r-input); margin-top: var(--s-2); cursor: pointer; }
   .opt.right { border-color: var(--ok); }

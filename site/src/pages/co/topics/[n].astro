@@ -90,7 +90,8 @@ const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num 
   .lede { font-size: var(--step-1); color: var(--graphite); }
   .notes section { scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
   .notes section + section { margin-top: var(--s-7); }
-  .sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+  .sec-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s-3); }
+  .sec-h h2 { flex: 1 1 16rem; }
   .sec-h h2 { margin: 0 0 var(--s-3); }
   .got { display: inline-flex; gap: var(--s-2); align-items: center; font-size: var(--step--1); color: var(--graphite); white-space: nowrap; cursor: pointer; }
   .got input { width: 1.1rem; height: 1.1rem; accent-color: var(--co); }

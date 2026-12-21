@@ -17,7 +17,7 @@ import { u } from '../lib/site';
   const s = document.createElement('script');
   s.src = base + 'pagefind-ui.js';
   s.onload = () => {
-    const ui = new (window as any).PagefindUI({ element: '#search', bundlePath: base, showSubResults: true, resetStyles: false,
+    const ui = new (window as any).PagefindUI({ element: '#search', bundlePath: base, showSubResults: true, showImages: false, resetStyles: false,
       translations: { placeholder: 'Search notes, questions and tools', zero_results: 'Nothing found for [SEARCH_TERM].' } });
     const q = new URLSearchParams(location.search).get('q');
     if (q) ui.triggerSearch(q);

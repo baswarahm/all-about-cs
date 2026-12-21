@@ -19,3 +19,4 @@
 
 .notes section + section { margin-top: var(--s-7); }
 .notes h2 { margin-top: 0; scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
+.notes pre.formula { max-width: 100%; overflow-x: auto; }

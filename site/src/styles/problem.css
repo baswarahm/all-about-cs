@@ -24,6 +24,9 @@ pre.partial .gap { background: none; color: var(--accent); font-weight: 700; }
   .tests tr { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
   .tests td { border: 0; padding: var(--s-1) 0; }
   .tests td[data-label]::before { content: attr(data-label); display: block; font-weight: 700; margin-bottom: var(--s-1); }
+  .tests td { overflow-wrap: anywhere; min-width: 0; }
+  .tests pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tests, .tests tbody { display: block; width: 100%; }
 }
 
 .answer { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 2px solid var(--ink); }
