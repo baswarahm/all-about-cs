@@ -65,3 +65,7 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
   - Every saved key is the old one (cca-prog-*, cca-pa-mock, cca-pa-warnings, cca-gen-history, cca-gen-pref, cca-pa-filter, cca-mock-src, cca-playground).
   - The answer box is a plain textarea with Tab, auto-indent and Ctrl + Enter. No CodeMirror from a CDN.
   - The PoP archive (ProgrAss 1, Test 1 quiz) still links to the old site.
+- Phase 4: all of CO. Topics 1–11, tutorials 1–11 (158 worked answers, worked out at build time) and the cheat sheet are new pages. The 20 solvers have one page each.
+  - Papers, drills and the archive still run on the old app.js inside the new layout (CoApp.astro); links to moved pages go to the new address.
+  - The old CO styles are reused for the old content classes only: copy-legacy.mjs scopes every class rule under .co-legacy, and src/styles/co.css maps the old colour names to the tokens and removes ALL-CAPS labels and gradient washes.
+  - Links to the lecturer's private files become plain text, so private/ is never linked or built.

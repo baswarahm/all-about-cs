@@ -91,3 +91,55 @@ export function popLinks(html: string, u: (p: string) => string): string {
     return `href="${u('pop/')}"`;
   });
 }
+
+// ---------------- Computer Organisation ----------------
+// The CO scripts declare their data with top-level const, so they run as one script with a line at the end
+// that hands the data out. app.js (the old router and views) is not loaded.
+export interface CoSection { id: string; title: string; html: string }
+export interface CoTopic { id: string; num: number; title: string; sub: string; weight: string; sections: CoSection[] }
+export interface CoAnswer { g: string; q: string; ans: string; html: string }
+export interface CoTool { id: string; title: string; tag: string; topic: number }
+
+let coCache: { topics: CoTopic[]; cheat: string; answers: CoAnswer[]; groups: Record<string, { name: string }>; extraTools: CoTool[] } | null = null;
+export const CO_SCRIPTS = () => {
+  const html = readFileSync(join(ROOT, 'computer-organisation/index.html'), 'utf8');
+  return [...html.matchAll(/src="(js\/[a-z0-9]+\.js)/g)].map((m) => m[1]).filter((f) => f !== 'js/app.js');
+};
+export function co() {
+  if (coCache) return coCache;
+  const src = CO_SCRIPTS().map((f) => readFileSync(join(ROOT, 'computer-organisation', f), 'utf8')).join('\n;\n') +
+    '\n;globalThis.__CO = { TOPICS, CHEAT, ANS, TUT_GROUPS, EXTRA_TOOLS: window.EXTRA_TOOLS || [] };';
+  const noop = () => {};
+  const el = () => ({ addEventListener: noop, appendChild: noop, setAttribute: noop, style: {}, classList: { add: noop, remove: noop, toggle: noop } });
+  const ctx: any = vm.createContext({
+    document: { addEventListener: noop, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: el, head: el(), body: el(), documentElement: el() },
+    localStorage: { getItem: () => null, setItem: noop }, console,
+  });
+  ctx.window = ctx;
+  vm.runInContext(src, ctx, { filename: 'co-scripts.js' });
+  const d = ctx.__CO;
+  coCache = {
+    topics: d.TOPICS,
+    cheat: d.CHEAT,
+    groups: d.TUT_GROUPS,
+    answers: d.ANS.map((a: any) => { const r = a.f(); return { g: a.g, q: a.q, ans: r.ans, html: r.html }; }),
+    extraTools: d.EXTRA_TOOLS.map((t: any) => ({ id: t[0], title: t[1], tag: t[2], topic: +String(t[2]).match(/\d+/)![0] })),
+  };
+  return coCache;
+}
+
+/** Old CO hash links → new addresses; links to the lecturer's private files become plain text. */
+export function coLinks(html: string, u: (p: string) => string): string {
+  return html
+    .replace(/<a\b[^>]*href="[^"]*private\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g, '<span class="src">$1</span>')
+    .replace(/href="#\/?([^"]*)"/g, (_, h: string) => {
+      const [r, a] = h.split('/');
+      if (r === 'learn') return `href="${u(`co/topics/${(a || 't1').replace(/^t/, '')}/`)}"`;
+      if (r === 'tools') return `href="${u(a ? `co/tools/${a}/` : 'co/tools/')}"`;
+      if (r === 'tutorials') return `href="${u('co/tutorials/')}"`;
+      if (r === 'practice') return `href="${u('co/practice/')}"`;
+      if (r === 'test' || r === 'tests') return `href="${u('co/tests/')}"`;
+      if (r === 'cheat') return `href="${u('co/cheat-sheet/')}"`;
+      return `href="${u('co/')}"`;
+    });
+}

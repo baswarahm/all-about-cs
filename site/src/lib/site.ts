@@ -28,9 +28,9 @@ export const COURSE_SECTIONS: Record<CourseId, { label: string; path: string }[]
   co: [
     { label: 'Topics', path: 'co/topics/' },
     { label: 'Practice', path: 'co/practice/' },
-    { label: 'Tests', path: 'co/tests/' },
+    { label: 'Papers', path: 'co/tests/' },
     { label: 'Tutorials', path: 'co/tutorials/' },
-    { label: 'Tools', path: 'co/tools/' },
+    { label: 'Solvers', path: 'co/tools/' },
     { label: 'Cheat sheet', path: 'co/cheat-sheet/' },
   ],
   ds: [
@@ -43,7 +43,18 @@ export const POP_NOTES = ['ct', 'psm', 'computers', 'cpp-intro', 'expressions', 
 
 export const CO_TOPICS = Array.from({ length: 11 }, (_, i) => i + 1);
 export const CO_TUTORIALS = Array.from({ length: 11 }, (_, i) => i + 1);
-export const CO_TOOLS = ['conv', 'rep', 'add', 'mul', 'booth', 'div', 'ieee', 'mips', 'bool', 'ff', 'mem', 'endian',
-  'naddr', 'modes', 'pipe', 'micro', 'raid', 'memchip', 'hamming', 'cache'];
+/** The 8 CO solvers that the old app.js defines itself (the rest come from topic*.js as EXTRA_TOOLS). */
+export const CO_BASE_TOOLS = [
+  { id: 'conv', title: 'Base conversion', tag: 'Topic 2', topic: 2 },
+  { id: 'rep', title: 'Signed representations', tag: 'Topic 3', topic: 3 },
+  { id: 'add', title: 'Add / subtract (2’s complement)', tag: 'Topic 3', topic: 3 },
+  { id: 'mul', title: 'Add-shift multiplication (unsigned)', tag: 'Topic 3', topic: 3 },
+  { id: 'booth', title: 'Booth’s algorithm (signed)', tag: 'Topic 3', topic: 3 },
+  { id: 'div', title: 'Restoring division', tag: 'Topic 3', topic: 3 },
+  { id: 'ieee', title: 'IEEE 754 (32-bit)', tag: 'Topic 3', topic: 3 },
+  { id: 'mips', title: 'CPI / MIPS / time', tag: 'Topic 1', topic: 1 },
+];
+export const CO_TOPIC_NAMES: Record<number, string> = { 1: 'Introduction', 2: 'Number systems', 3: 'Arithmetic', 4: 'Digital logic',
+  5: 'Memory and instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit', 9: 'I/O and RAID', 10: 'Memory', 11: 'Cache' };
 
 export const DS_WEEKS = Array.from({ length: 13 }, (_, i) => i);

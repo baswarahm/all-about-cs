@@ -1,8 +1,17 @@
 ---
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import '../../styles/co.css';
+import { co, coLinks } from '../../data/legacy';
+import { u } from '../../lib/site';
 ---
-<Course title={"Cheat sheet"} course="co">
-  <h1>{"Cheat sheet"}</h1>
-  <Planned phase={4} what="formulas on one page" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Cheat sheet" course="co" description="CCA102 formulas and facts on one page.">
+  <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <h1>Cheat sheet</h1>
+  <p class="lede">The facts and formulas to memorise, on one page. <button type="button" class="print" onclick="print()">Print it</button></p>
+  <div class="co-legacy" set:html={coLinks(co().cheat, u)} />
 </Course>
+<style>
+  .lede { font-size: var(--step-1); }
+  .print { font: inherit; font-size: var(--step--1); font-weight: 700; background: none; border: 1px solid var(--graphite); border-radius: var(--r-input); padding: var(--s-1) var(--s-3); cursor: pointer; color: var(--ink); }
+  @media print { .print { display: none; } }
+</style>

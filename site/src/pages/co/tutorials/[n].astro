@@ -1,11 +1,58 @@
 ---
+// Worked answers for one tutorial, plus the slide activities for that topic. Answers are worked out at build time.
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
-import { CO_TUTORIALS } from '../../../lib/site';
-export function getStaticPaths() { return CO_TUTORIALS.map((v) => ({ params: { n: String(v) } })); }
-const { n } = Astro.params;
+import '../../../styles/co.css';
+import { co, coLinks } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return Object.keys(co().groups).filter((g) => g.startsWith('T')).map((g) => ({ params: { n: g.slice(1) } }));
+}
+const { groups, answers } = co();
+const n = Astro.params.n;
+const parts = [`T${n}`, `S${n}`].filter((g) => groups[g]);
+const nums = Object.keys(groups).filter((g) => g.startsWith('T')).map((g) => +g.slice(1));
 ---
-<Course title={`Tutorial ${n}`} course="co">
-  <h1>{`Tutorial ${n}`}</h1>
-  <Planned phase={4} what="worked answers for this tutorial" live={`https://cs2627.dev/computer-organisation/`} />
+<Course title={`Tutorial ${n}`} course="co" description={`CCA102 Tutorial ${n}: worked answers.`}>
+  <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <p class="meta"><a href={u('co/tutorials/')}>Tutorials</a></p>
+  <h1>{groups[`T${n}`].name.replace(/^Tutorial \d+: /, `Tutorial ${n}: `)}</h1>
+  <p class="lede">Try each question yourself first, then open it to check your working.</p>
+  <p><button type="button" class="btn-link" data-expand>Open all answers</button></p>
+  {parts.map((g) => (
+    <section class="co-legacy">
+      {g.startsWith('S') && <h2>{groups[g].name}</h2>}
+      <div class="tut-list">
+        {answers.filter((a) => a.g === g).map((a) => (
+          <details class="ans">
+            <summary><span class="aq" set:html={a.q} /><span class="aa" set:html={a.ans} /></summary>
+            <div class="sol" set:html={coLinks(a.html, u)} />
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+  <nav class="others" aria-label="Other tutorials">
+    <h2>Other tutorials</h2>
+    <ul>{nums.map((k) => <li><a href={u(`co/tutorials/${k}/`)} aria-current={String(k) === n ? 'page' : undefined}>{k}</a></li>)}</ul>
+  </nav>
 </Course>
+<script>
+  const b = document.querySelector<HTMLButtonElement>('[data-expand]')!;
+  b.addEventListener('click', () => {
+    const open = b.textContent!.startsWith('Open');
+    document.querySelectorAll<HTMLDetailsElement>('details.ans').forEach((d) => (d.open = open));
+    b.textContent = open ? 'Close all answers' : 'Open all answers';
+  });
+</script>
+<style>
+  .meta { font-weight: 600; margin-bottom: var(--s-2); }
+  .lede { font-size: var(--step-1); }
+  .btn-link { font: inherit; font-weight: 700; color: var(--ink); background: none; border: 1px solid var(--graphite); border-radius: var(--r-input); min-height: 2.75rem; padding: 0 var(--s-4); cursor: pointer; }
+  .others { margin-top: var(--s-8); }
+  .others h2 { font-size: var(--step-1); }
+  .others ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .others li + li { margin-top: 0; }
+  .others a { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--rule); border-radius: var(--r-input); color: var(--ink); text-decoration: none; font-weight: 700; }
+  .others a[aria-current] { background: var(--ink); color: var(--paper); }
+</style>

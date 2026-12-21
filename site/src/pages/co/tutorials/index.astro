@@ -1,8 +1,27 @@
 ---
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import { co } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const { groups, answers } = co();
+const tuts = Object.keys(groups).filter((g) => g.startsWith('T'));
 ---
-<Course title={"Tutorials"} course="co">
-  <h1>{"Tutorials"}</h1>
-  <Planned phase={4} what="worked answers for Tutorials 1 to 11" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Tutorials" course="co" description="CCA102 tutorial answers with full working.">
+  <h1>Tutorials</h1>
+  <p class="lede">Every tutorial question and slide activity, with the full working.</p>
+  <ol class="tlist">
+    {tuts.map((g) => {
+      const n = g.slice(1), name = groups[g].name.replace(/^Tutorial \d+: /, '');
+      const count = answers.filter((a) => a.g === g || a.g === `S${n}`).length;
+      return <li><span class="num">{n}</span><span><a href={u(`co/tutorials/${n}/`)}>{name}</a><span class="dim">{count} {count === 1 ? 'answer' : 'answers'}</span></span></li>;
+    })}
+  </ol>
 </Course>
+<style>
+  .lede { font-size: var(--step-1); }
+  .tlist { list-style: none; padding: 0; margin: var(--s-5) 0 0; }
+  .tlist li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .tlist li + li { margin-top: 0; }
+  .num { font-weight: 700; color: var(--co); font-size: var(--step-1); }
+  .tlist a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
+  .dim { display: block; color: var(--graphite); font-size: var(--step--1); }
+</style>

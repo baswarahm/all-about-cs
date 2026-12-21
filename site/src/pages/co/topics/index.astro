@@ -1,8 +1,27 @@
 ---
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import { co } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const { topics } = co();
 ---
-<Course title={"Topics"} course="co">
-  <h1>{"Topics"}</h1>
-  <Planned phase={4} what="Topics 1 to 11" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Topics" course="co" description="CCA102 Computer Organisation notes, Topics 1 to 11.">
+  <h1>Topics</h1>
+  <p class="lede">Notes for every topic, written from the lecture slides, with worked examples and quick checks.</p>
+  <ol class="tlist">
+    {topics.map((t) => (
+      <li>
+        <span class="num">{t.num}</span>
+        <span><a href={u(`co/topics/${t.num}/`)}>{t.title}</a><span class="dim">{t.sub}</span></span>
+      </li>
+    ))}
+  </ol>
 </Course>
+<style>
+  .lede { font-size: var(--step-1); }
+  .tlist { list-style: none; padding: 0; margin: var(--s-5) 0 0; }
+  .tlist li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-2); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .tlist li + li { margin-top: 0; }
+  .num { font-weight: 700; color: var(--co); font-size: var(--step-1); font-variant-numeric: tabular-nums; }
+  .tlist a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
+  .dim { display: block; color: var(--graphite); font-size: var(--step--1); }
+</style>

@@ -1,8 +1,24 @@
 ---
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import { co } from '../../../data/legacy';
+import { CO_BASE_TOOLS, CO_TOPIC_NAMES, u } from '../../../lib/site';
+const all = [...CO_BASE_TOOLS, ...co().extraTools];
+const topics = [...new Set(all.map((t) => t.topic))].sort((a, b) => a - b);
 ---
-<Course title={"Tools"} course="co">
-  <h1>{"Tools"}</h1>
-  <Planned phase={4} what="calculators that show every step" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Solvers" course="co" description="CCA102 solvers that show every step of the working.">
+  <h1>Solvers</h1>
+  <p class="lede">Check your own working. Each solver shows the steps the way the lecture slides do.</p>
+  {topics.map((n) => (
+    <section>
+      <h2>Topic {n}: {CO_TOPIC_NAMES[n]}</h2>
+      <ul class="tl">{all.filter((t) => t.topic === n).map((t) => <li><a href={u(`co/tools/${t.id}/`)}>{t.title}</a></li>)}</ul>
+    </section>
+  ))}
 </Course>
+<style>
+  .lede { font-size: var(--step-1); }
+  h2 { font-size: var(--step-1); margin-top: var(--s-6); }
+  .tl { list-style: none; padding: 0; margin: 0; }
+  .tl li { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .tl a { color: var(--ink); font-weight: 600; }
+</style>

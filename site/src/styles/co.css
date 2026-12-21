@@ -1,0 +1,39 @@
+/* CO content (notes HTML, solvers, papers, drills) keeps the old class names. Their rules come from the old
+   style.css (public/legacy/co/co.css, made by scripts/copy-legacy.mjs); this file maps the old colour and font
+   names to the new tokens and removes the old look that DESIGN.md bans. */
+
+.co-legacy {
+  --bg: var(--paper-2);
+  --ink-2: var(--graphite);
+  --ink-3: var(--graphite);
+  --rule-strong: var(--ink);
+  --tint: var(--paper-2);
+  --sig: var(--co);
+  --sig-ink: var(--co);
+  --sig-tint: color-mix(in srgb, var(--co) 12%, var(--paper));
+  --ok-tint: color-mix(in srgb, var(--ok) 12%, var(--paper));
+  --bad-tint: color-mix(in srgb, var(--bad) 12%, var(--paper));
+  --warn: var(--bad);
+  --warn-tint: var(--paper-2);
+  --t1: var(--co); --t2: var(--ds); --t3: var(--co); --t4: var(--pop);
+  --grid: transparent;
+  --sans: var(--font-body);
+  --serif: var(--font-body);
+  --mono: var(--font-code);
+}
+
+/* no ALL-CAPS mono labels, no gradient washes */
+.co-legacy :is(.callout > b:first-child, .tbl th, .ex-h, .qc-tag, .why > b, .d-label, .explain > b:first-child, .eyebrow, .qnav-h, .sv-gh, .sv-bar > span, .tool-form label, .qn, .qn small, .run-title span, .legend, .mode b, .pill, .intro-stats span, .score span, .flag, .why li em, .calc-btn) {
+  text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: var(--step--1);
+}
+.co-legacy .callout { background: var(--paper-2); padding-right: var(--s-4); }
+.co-legacy .callout.key { border-color: var(--co); }
+.co-legacy .ex-h::before { content: 'Example: '; }
+.co-legacy .eyebrow { display: none; }
+.co-legacy .weights span:first-child, .co-legacy .ieee .s { color: var(--paper); }
+.co-legacy .src { color: var(--graphite); font-size: var(--step--1); }
+.co-legacy .src::after { content: none; }
+
+/* the old headings were serif; here they follow the site */
+.co-legacy :is(h1, h2, h3, h4) { font-family: var(--font-body); }
+.co-legacy .tbl-wrap, .co-legacy .tool-out { max-width: 100%; }

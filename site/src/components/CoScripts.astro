@@ -1,0 +1,10 @@
+---
+// The old CO scripts (copied into public/legacy/co/ by scripts/copy-legacy.mjs), in the old index.html order.
+// app.js is only loaded where the old papers and drills run (CoApp.astro).
+import { CO_SCRIPTS } from '../data/legacy';
+import { u } from '../lib/site';
+interface Props { app?: boolean }
+const files = CO_SCRIPTS().map((f) => f.replace('js/', ''));
+if (Astro.props.app) files.push('app.js');
+---
+{files.map((f) => <script is:inline src={u(`legacy/co/${f}`)}></script>)}

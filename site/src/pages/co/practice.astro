@@ -1,8 +1,10 @@
 ---
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import CoApp from '../../components/CoApp.astro';
+import '../../styles/co.css';
+import { u } from '../../lib/site';
 ---
-<Course title={"Practice"} course="co">
-  <h1>{"Practice"}</h1>
-  <Planned phase={4} what="question banks with new numbers every time" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Practice" course="co" wide description="CCA102 Computer Organisation: Practice.">
+  <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <CoApp start="practice" />
 </Course>

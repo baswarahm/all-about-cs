@@ -1,11 +1,109 @@
 ---
+// One CO topic. Notes come from the old site's notes.js / topic*.js (lecturer writing).
+// "Got it" ticks use the old key (co1:read), so they are shared with the old site.
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
-import { CO_TOPICS } from '../../../lib/site';
-export function getStaticPaths() { return CO_TOPICS.map((v) => ({ params: { n: String(v) } })); }
-const { n } = Astro.params;
+import '../../../styles/co.css';
+import { co, coLinks } from '../../../data/legacy';
+import { CO_BASE_TOOLS, u } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return co().topics.map((t) => ({ params: { n: String(t.num) } }));
+}
+const { topics, extraTools } = co();
+const t = topics.find((x) => String(x.num) === Astro.params.n)!;
+const i = topics.indexOf(t);
+const prev = topics[i - 1], next = topics[i + 1];
+const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num || x.tag.includes(`/${t.num}`));
 ---
-<Course title={`Topic ${n}`} course="co">
-  <h1>{`Topic ${n}`}</h1>
-  <Planned phase={4} what="the notes for this topic" live={`https://cs2627.dev/computer-organisation/#learn/t${n}`} />
+<Course title={`Topic ${t.num}: ${t.title}`} course="co" description={`CCA102 Topic ${t.num}: ${t.title}. ${t.sub}`}>
+  <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <header class="head">
+    <p class="meta">Topic {t.num}. {t.weight}</p>
+    <h1>{t.title}</h1>
+    <p class="lede">{t.sub}</p>
+  </header>
+
+  <div class="co-legacy notes">
+    {t.sections.map((s) => (
+      <section id={s.id} aria-labelledby={`h-${s.id}`}>
+        <div class="sec-h">
+          <h2 id={`h-${s.id}`}>{s.title}</h2>
+          <label class="got"><input type="checkbox" data-read={`${t.id}/${s.id}`} /> Got it</label>
+        </div>
+        <Fragment set:html={coLinks(s.html, u)} />
+      </section>
+    ))}
+  </div>
+
+  <nav class="pager" aria-label="Other topics">
+    {prev ? <a href={u(`co/topics/${prev.num}/`)} rel="prev"><span>Previous</span>Topic {prev.num}: {prev.title}</a> : <span />}
+    {next && <a href={u(`co/topics/${next.num}/`)} rel="next" class="next"><span>Next</span>Topic {next.num}: {next.title}</a>}
+  </nav>
+
+  <Fragment slot="aside">
+    <nav aria-labelledby="toc-h" class="toc">
+      <h2 id="toc-h">On this page</h2>
+      <ol>{t.sections.map((s) => <li><a href={`#${s.id}`} data-sec={`${t.id}/${s.id}`}>{s.title}</a></li>)}</ol>
+    </nav>
+    <nav aria-labelledby="pr-h" class="practise">
+      <h2 id="pr-h">Practise this</h2>
+      <ul>
+        {tools.map((x) => <li><a href={u(`co/tools/${x.id}/`)}>{x.title}</a></li>)}
+        <li><a href={u(`co/tutorials/${t.num}/`)}>Tutorial {t.num} answers</a></li>
+        <li><a href={u('co/practice/')}>Practice questions</a></li>
+      </ul>
+    </nav>
+  </Fragment>
 </Course>
+
+<script>
+  const KEY = 'co1:read';
+  const read = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  const mark = () => {
+    const r = read();
+    document.querySelectorAll<HTMLAnchorElement>('[data-sec]').forEach((a) => a.classList.toggle('done', !!r[a.dataset.sec!]));
+  };
+  document.querySelectorAll<HTMLInputElement>('[data-read]').forEach((cb) => {
+    cb.checked = !!read()[cb.dataset.read!];
+    cb.addEventListener('change', () => {
+      const r = read(); r[cb.dataset.read!] = cb.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {}
+      mark();
+    });
+  });
+  mark();
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    links.get(e.target.id)?.setAttribute('aria-current', 'true');
+  }), { rootMargin: '0px 0px -70% 0px' });
+  document.querySelectorAll('.notes > section').forEach((s) => io.observe(s));
+</script>
+
+<style>
+  .head { margin-bottom: var(--s-6); }
+  .meta { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-2); }
+  .lede { font-size: var(--step-1); color: var(--graphite); }
+  .notes section { scroll-margin-top: calc(var(--topbar-h) + var(--s-4)); }
+  .notes section + section { margin-top: var(--s-7); }
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+  .sec-h h2 { margin: 0 0 var(--s-3); }
+  .got { display: inline-flex; gap: var(--s-2); align-items: center; font-size: var(--step--1); color: var(--graphite); white-space: nowrap; cursor: pointer; }
+  .got input { width: 1.1rem; height: 1.1rem; accent-color: var(--co); }
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+  .pager a { display: flex; flex-direction: column; color: var(--ink); font-weight: 700; text-decoration: none; max-width: 48%; }
+  .pager a:hover { text-decoration: underline; }
+  .pager span { font-weight: 400; color: var(--graphite); font-size: var(--step--1); }
+  .pager .next { text-align: right; margin-left: auto; }
+  .toc h2, .practise h2 { font-size: var(--step--1); color: var(--graphite); margin: 0 0 var(--s-2); }
+  .toc ol, .practise ul { list-style: none; padding: 0; margin: 0 0 var(--s-6); font-size: var(--step--1); }
+  .toc li + li, .practise li + li { margin-top: 0; }
+  .toc a { display: block; padding: var(--s-1) 0 var(--s-1) var(--s-3); border-left: 2px solid var(--rule); color: var(--graphite); text-decoration: none; }
+  .toc a:hover { color: var(--ink); }
+  .toc a.done::after { content: ' (got it)'; }
+  .toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 700; }
+  .practise li { padding: var(--s-1) 0; }
+  .practise a { color: var(--ink); }
+  @media (max-width: 1099px) { .toc { display: none; } }
+</style>

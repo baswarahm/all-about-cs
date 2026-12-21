@@ -1,11 +1,41 @@
 ---
+// One CO solver: type your own numbers and see the working in the lecture-slide steps.
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
-import { CO_TOOLS } from '../../../lib/site';
-export function getStaticPaths() { return CO_TOOLS.map((v) => ({ params: { id: String(v) } })); }
-const { id } = Astro.params;
+import CoScripts from '../../../components/CoScripts.astro';
+import '../../../styles/co.css';
+import { co } from '../../../data/legacy';
+import { CO_BASE_TOOLS, u } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return [...CO_BASE_TOOLS, ...co().extraTools].map((t) => ({ params: { id: t.id } }));
+}
+const all = [...CO_BASE_TOOLS, ...co().extraTools].sort((a, b) => a.topic - b.topic);
+const t = all.find((x) => x.id === Astro.params.id)!;
+const i = all.indexOf(t);
+const prev = all[i - 1], next = all[i + 1];
 ---
-<Course title={`Tool: ${id}`} course="co">
-  <h1>{`Tool: ${id}`}</h1>
-  <Planned phase={4} what="this calculator" live={`https://cs2627.dev/computer-organisation/#tools/${id}`} />
+<Course title={t.title} course="co" description={`CCA102 solver: ${t.title}. Shows every step.`}>
+  <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
+  <CoScripts />
+  <p class="meta"><a href={u('co/tools/')}>Solvers</a>. <a href={u(`co/topics/${t.topic}/`)}>{t.tag} notes</a></p>
+  <h1>{t.title}</h1>
+  <p class="lede">Type your own numbers. The working updates as you type, in the same steps as the lecture slides.</p>
+  <div class="co-legacy tool" data-tool={t.id}><p>Loading the solver…</p></div>
+  <nav class="pager" aria-label="Other solvers">
+    {prev ? <a href={u(`co/tools/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
+    {next && <a href={u(`co/tools/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}
+  </nav>
 </Course>
+<script>
+  import { mountTool } from '../../../islands/co-tools';
+  const host = document.querySelector<HTMLElement>('[data-tool]')!;
+  mountTool(host, host.dataset.tool!);
+</script>
+<style>
+  .meta { font-weight: 600; margin-bottom: var(--s-2); }
+  .lede { font-size: var(--step-1); }
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+  .pager a { display: flex; flex-direction: column; color: var(--ink); font-weight: 700; text-decoration: none; max-width: 48%; }
+  .pager span { font-weight: 400; color: var(--graphite); font-size: var(--step--1); }
+  .pager .next { text-align: right; margin-left: auto; }
+</style>

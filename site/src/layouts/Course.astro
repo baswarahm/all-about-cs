@@ -3,12 +3,13 @@
 import Base from './Base.astro';
 import CourseSidebar from '../components/CourseSidebar.astro';
 import type { CourseId } from '../lib/site';
-interface Props { title: string; course: CourseId; description?: string }
-const { title, course, description } = Astro.props;
+interface Props { title: string; course: CourseId; description?: string; wide?: boolean }
+const { title, course, description, wide = false } = Astro.props;
 const hasAside = Astro.slots.has('aside');
 ---
 <Base title={title} course={course} description={description}>
-  <div class:list={['course-grid', { 'has-aside': hasAside }]}>
+  <slot name="head" slot="head" />
+  <div class:list={['course-grid', { 'has-aside': hasAside, wide }]}>
     <CourseSidebar course={course} />
     <div class="content prose">
       <slot />
@@ -20,12 +21,14 @@ const hasAside = Astro.slots.has('aside');
 <style>
   .course-grid { display: block; }
   .aside { margin-top: var(--s-7); }
+  .wide .content { max-width: 70rem; }
   @media (min-width: 1100px) {
     .course-grid {
       display: grid; gap: var(--s-7);
       grid-template-columns: 15rem minmax(0, var(--measure));
       align-items: start;
     }
+    .course-grid.wide { grid-template-columns: 15rem minmax(0, 1fr); }
     .course-grid.has-aside { grid-template-columns: 15rem minmax(0, var(--measure)) 13.75rem; }
     .aside { margin-top: 0; position: sticky; top: calc(var(--topbar-h) + var(--s-6)); }
   }

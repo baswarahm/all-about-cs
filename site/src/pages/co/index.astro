@@ -1,8 +1,67 @@
 ---
+// CO home: what's next for this course and where everything is.
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import { co, deadlines } from '../../data/legacy';
+import { whenLabel } from '../../lib/dates';
+import { CO_BASE_TOOLS, u } from '../../lib/site';
+
+const items = deadlines().filter((d) => d.course === 'co').sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+const { topics, extraTools, answers } = co();
+const latest = topics[topics.length - 1];
+const nTools = CO_BASE_TOOLS.length + extraTools.length;
 ---
-<Course title={"Computer Organisation"} course="co">
-  <h1>{"Computer Organisation"}</h1>
-  <Planned phase={4} what="the course overview" live={"https://cs2627.dev/computer-organisation/"} />
+<Course title="Computer Organisation" course="co" description="CCA102 Computer Organisation: notes, papers, drills, tutorial answers and step-by-step solvers.">
+  <p class="code">CCA102</p>
+  <h1>Computer Organisation</h1>
+
+  <section aria-labelledby="dates-h">
+    <h2 id="dates-h">Coming up</h2>
+    <ol class="dates" data-dates>
+      {items.map((d) => (
+        <li data-end={d.end}>
+          <span class="when">{whenLabel(d)}</span>
+          <span><b>{d.title}</b><span class="dim">{d.detail.split(' · ').slice(1).join('. ')}</span></span>
+        </li>
+      ))}
+    </ol>
+    <p class="dim" data-none hidden>No tests or deadlines left for this course.</p>
+  </section>
+
+  <section aria-labelledby="study-h">
+    <h2 id="study-h">Study</h2>
+    <dl class="parts">
+      <dt><a href={u('co/topics/')}>Topics</a></dt>
+      <dd>Notes for Topics 1 to {topics.length}. Newest: <a href={u(`co/topics/${latest.num}/`)}>Topic {latest.num}: {latest.title}</a>.</dd>
+      <dt><a href={u('co/tests/')}>Papers</a></dt>
+      <dd>Topic question banks and mock papers, in study mode or timed exam mode.</dd>
+      <dt><a href={u('co/practice/')}>Practice</a></dt>
+      <dd>Drills with new numbers every time, and the full working for every answer.</dd>
+      <dt><a href={u('co/tutorials/')}>Tutorials</a></dt>
+      <dd>{answers.length} worked answers for the tutorials and slide activities.</dd>
+      <dt><a href={u('co/tools/')}>Solvers</a></dt>
+      <dd>{nTools} solvers that show every step: conversions, Booth's algorithm, IEEE 754, cache mapping and more.</dd>
+      <dt><a href={u('co/cheat-sheet/')}>Cheat sheet</a></dt>
+      <dd>The formulas and facts to memorise, on one page.</dd>
+    </dl>
+  </section>
 </Course>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLLIElement>('[data-dates] li')];
+  let n = 0;
+  for (const li of rows) { li.hidden = Date.parse(li.dataset.end!) < Date.now(); if (!li.hidden) n++; }
+  document.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+</script>
+
+<style>
+  .code { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-1); }
+  .dim { color: var(--graphite); font-size: var(--step--1); display: block; }
+  .dates { list-style: none; padding: 0; margin: 0; }
+  .dates li { display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .dates li + li { margin-top: 0; }
+  .when { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .parts dt { margin-top: var(--s-4); font-size: var(--step-1); font-weight: 700; }
+  .parts dt a { color: var(--ink); }
+  .parts dd { margin: var(--s-1) 0 0; color: var(--graphite); }
+  @media (max-width: 599px) { .dates li { grid-template-columns: 1fr; gap: 0; } }
+</style>
