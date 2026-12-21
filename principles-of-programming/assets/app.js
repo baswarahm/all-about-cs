@@ -45,6 +45,7 @@
   var EXTREME = 'Extreme';   // data/problems-extreme.js
   var WEEK10 = 'Week 10 functions';
   var WEEK11 = 'Week 11 arrays';      // data/problems-arrays.js: one-dimensional arrays (set 'week11')
+  var PA2PAST = 'Past ProgrAss 2';   // data/problems-pa2past.js: the past ProgrAss 2 paper (set 'pa2past')
   var WEEK12 = 'Week 12 2D arrays';   // data/problems-arrays.js: two-dimensional arrays (set 'week12')   // data/problems-week10.js: reference parameters, static, defaults, overloading (set 'week10')
   var WEEK9 = 'Week 9 functions';   // data/problems-week9.js: write-a-function questions (set 'week9'), Test 2 / ProgrAss 2 material
   var WEEK7 = 'Week 7 lab';   // data/problems-week7.js: advanced file processing (set 'week7')
@@ -179,7 +180,7 @@
   var EXAMS = [
     { name: 'Report-based Programming Assessment', at: '2026-12-13T23:59:00+08:00', time: 'Due Sun 13 Dec 2026 · 8%', topics: 'Submit on time: late work is not accepted without approval.', link: '#/material', cta: 'Notes' },
     { name: 'Test 2', at: '2026-12-30T00:00:00+08:00', time: 'Wed 30 Dec 2026 · time TBA', topics: 'Expected: functions, arrays and pointers (Weeks 9–14).', link: '#/material/week9', cta: 'Start with Functions I' },
-    { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/generator', cta: 'Array + function generator' },
+    { name: 'Programming Assessment 2', at: '2027-01-06T00:00:00+08:00', time: 'Wed 6 Jan 2027 · time TBA', topics: 'Functions and arrays, CodeRunner in Lockdown Browser.', link: '#/progass', cta: 'Mock ProgrAss 2 (2 hours)' },
     { name: 'Final exam (CCA101)', at: '2027-01-18T14:15:00+08:00', time: 'Mon 18 Jan 2027 · 2.15 pm (2 hours) · L17: DP B, seats 69–302', topics: 'The whole course, Weeks 1–14.', link: '#/material', cta: 'All notes' },
   ];
   function viewHome() {
@@ -202,7 +203,7 @@
           '<div class="kicker">CCA101 · Session 2026/2027</div>' +
           '<h1 class="cover-title">Principles of<br>Programming</h1>' +
           '<p class="cover-sub">CCA101 / CPT111. Now: Pointers (Test 2, Wed 30 Dec) and arrays + functions for ProgrAss 2. Notes with code you can run, write-a-function practice marked by a real compiler, a question generator and a scratchpad.</p>' +
-          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/generator">Generator (Mixed = hard)</a></div>' +
+          '<div class="row"><a class="btn primary" href="#/material/pointers">Read Pointers</a><a class="btn" href="#/progass/f:Pointers">Practise pointers</a><a class="btn" href="#/material/week11">Arrays I</a><a class="btn" href="#/material/week12">Arrays II (2D)</a><a class="btn" href="#/progass/f:Arrays">Practise arrays</a><a class="btn" href="#/material/arrays-fn">Arrays + functions</a><a class="btn" href="#/progass/f:Past%20ProgrAss%202">Past ProgrAss 2</a><a class="btn" href="#/progass">Mock ProgrAss 2 (2 h)</a><a class="btn" href="#/generator">Generator (PA2 style = hard)</a></div>' +
         '</div>' +
         '<aside class="timetable"><div class="kicker">Timetable</div>' +
           EXAMS.map(function (e, i) {
@@ -686,7 +687,7 @@
   function penaltyFor(checkNo) { return checkNo <= FREE_CHECKS ? 0 : Math.min(100, (checkNo - FREE_CHECKS) * 5); }
   var PENALTY_TEXT = 'penalty regime: ' + FREE_CHECKS + ' free checks, then 5, 10, 15, … 100 %';
   // the mock ProgrAss: 5 questions (2 easy, 1 medium, 2 hard) in 1 hour, a little harder than the real one (2–4 questions in 1 hour)
-  var PA_MINUTES = 60, PA_SHAPE = [1, 1, 2, 3, 3];
+  var PA_MINUTES = 120, PA_SHAPE = [1, 2, 2, 3, 3, 3];   // ProgrAss 2 mock: 6 questions in 2 hours (ProgrAss 1 is over)
 
   function progState(id) { return store.get('prog-' + id, { code: '', checks: 0, best: 0 }); }
   function saveProg(id, s) { store.set('prog-' + id, s); }
@@ -700,25 +701,21 @@
     var taken = {};
     function fromBank(level) {
       // file processing is Test 1 material (Week 7), not ProgrAss 1
-      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && p.set !== 'files' && p.set !== 'week9' && p.set !== 'week10' && p.set !== 'week11' && p.set !== 'week12' && p.set !== 'pointers'; });
-      if (level === 3) {   // prefer the extreme story programs, then the long assessment-style hard questions
-        var hard = pool.filter(function (p) { return p.set === 'hard'; });
-        var extreme = pool.filter(function (p) { return p.set === 'extreme'; });
-        var roll = Math.random();
-        if (extreme.length && roll < 0.5) pool = extreme;
-        else if (hard.length && roll < 0.85) pool = hard;
-      }
+      var pool = PROBLEMS.filter(function (p) { return p.level === level && !taken[p.id] && ['week9', 'week10', 'week11', 'week12', 'pointers', 'pa2past'].indexOf(p.set) >= 0; });
+      var past = pool.filter(function (p) { return p.set === 'pa2past'; });   // past-paper questions come up often
+      if (past.length && Math.random() < 0.4) pool = past;
+      if (!pool.length) return null;
       var p = shuffle(pool)[0]; taken[p.id] = true; return p.id;
     }
     function fromGen(level) {
-      var fams = shuffle(Generator.families.filter(function (f) { return f.level === level && f.group !== 'Arrays' && f.group !== 'Mixed' && !taken[f.key]; }));   // the PA1 mock stays without arrays
+      var fams = shuffle(Generator.families.filter(function (f) { return f.level === level && ['Functions', 'Arrays', 'Mixed', 'PA2 style'].indexOf(f.group) >= 0 && !taken[f.key]; }));
       if (!fams.length) return null;
       taken[fams[0].key] = true;
       return 'gen~' + fams[0].key + '~' + Generator.randomSeed();
     }
     return PA_SHAPE.map(function (level, i) {
       var useGen = src === 'gen' || (src === 'mix' && i % 2 === 0);
-      return (useGen && fromGen(level)) || fromBank(level);
+      return (useGen && fromGen(level)) || fromBank(level) || fromGen(level);
     });
   }
 
@@ -738,18 +735,18 @@
       '<p class="lede">Works like CodeRunner on Moodle. Each question gives you a <b>partial program</b>; the variables are generated by the computer, so don\'t re-declare them. ' +
       'Type only your part. <b>Precheck</b> runs the example tests for free. <b>Check</b> runs every test including the hidden ones, and counts towards the penalty regime. ' +
       'Your code is compiled with real <b>g++</b>, just like the assessment. Finished them all? The <a href="#/generator">question generator</a> makes endless new ones.</p></header>' +
-      '<div class="card mock-card"><div class="row"><div><h2 style="margin:0">Mock ProgrAss</h2>' +
-        '<div class="muted small">' + PA_SHAPE.length + ' random questions in ' + PA_MINUTES + ' minutes: 2 easy ★, 1 medium ★★ and 2 hard ★★★. The real assessment has 2–4 questions in 1 hour. Model answers stay locked until you finish.</div></div><span class="spacer"></span>' +
+      '<div class="card mock-card"><div class="row"><div><h2 style="margin:0">Mock ProgrAss 2 (2 hours)</h2>' +
+        '<div class="muted small">' + PA_SHAPE.length + ' questions in ' + PA_MINUTES + ' minutes (2 hours): 1 easy ★, 2 medium ★★ and 3 hard ★★★ on functions, arrays, 2D arrays, pointers and dynamic arrays, with past-paper style questions. A little harder than the real ProgrAss 2. Model answers stay locked until you finish.</div></div><span class="spacer"></span>' +
         (activeMock()
           ? '<a class="btn primary" href="#/progass/' + activeMock().ids[0] + '">Continue mock</a>' + countPicker + '<button class="btn" id="mockStart">Start over</button>'
           : countPicker + '<button class="btn primary" id="mockStart">Start mock</button>' +
             (mock && mock.finished ? '<a class="btn" href="#/progass/mock">Last result</a>' : '')) +
       '</div></div>' +
-      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All'].concat(GROUPS, [STEPS, HARD, EXTREME, WEEK6, WEEK7, WEEK9, WEEK10, WEEK11, WEEK12]).map(function (g) {
+      '<div class="row" style="margin:20px 0 10px"><div class="chips" id="chips">' + ['All', PA2PAST].concat(GROUPS, [STEPS, HARD, EXTREME, WEEK6, WEEK7, WEEK9, WEEK10, WEEK11, WEEK12]).map(function (g) {
         return '<button class="chip' + (g === filter ? ' on' : '') + '" data-f="' + g + '">' + g + '</button>';
       }).join('') + '</div><span class="spacer"></span><span class="muted small">' + solved + ' / ' + PROBLEMS.length + ' solved</span>' +
         '<div class="bar" style="width:140px"><span style="width:' + Math.round(100 * solved / PROBLEMS.length) + '%"></span></div></div>' +
-      '<div class="plist">' + PROBLEMS.filter(function (p) { return filter === 'All' || groupOf(p) === filter || (filter === STEPS && p.set === 'steps') || (filter === PAST && p.set === 'past') || (filter === HARD && p.set === 'hard') || (filter === EXTREME && p.set === 'extreme') || (filter === WEEK6 && (p.set === 'week6' || p.set === 'files')) || (filter === WEEK7 && p.set === 'week7') || (filter === WEEK9 && p.set === 'week9') || (filter === WEEK10 && p.set === 'week10') || (filter === WEEK11 && p.set === 'week11') || (filter === WEEK12 && p.set === 'week12'); }).map(function (p) {
+      '<div class="plist">' + PROBLEMS.filter(function (p) { return filter === 'All' || groupOf(p) === filter || (filter === PA2PAST && p.set === 'pa2past') || (filter === STEPS && p.set === 'steps') || (filter === PAST && p.set === 'past') || (filter === HARD && p.set === 'hard') || (filter === EXTREME && p.set === 'extreme') || (filter === WEEK6 && (p.set === 'week6' || p.set === 'files')) || (filter === WEEK7 && p.set === 'week7') || (filter === WEEK9 && p.set === 'week9') || (filter === WEEK10 && p.set === 'week10') || (filter === WEEK11 && p.set === 'week11') || (filter === WEEK12 && p.set === 'week12'); }).map(function (p) {
         var s = progState(p.id);
         var status = s.best > 0 ? '<span class="pill ok">✓ ' + s.best + '%</span>' : s.checks ? '<span class="pill warn">attempted</span>' : '';
         return '<a class="pitem" href="#/progass/' + p.id + '"><span class="pnum">' + (PROBLEMS.indexOf(p) + 1) + '</span><div><div class="ptitle">' + esc(p.title) + '</div>' +
@@ -1044,7 +1041,7 @@
       '<p class="lede">Every press builds a new CodeRunner question: a random theme, random numbers and fresh hidden tests, in the same partial-program format as the assessment. ' +
       'Each question has a code, so you can send it to a friend and they get exactly the same question.</p></header>' +
       '<div class="gen-panel">' +
-        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS.filter(function (g) { return g !== 'Pointers'; }), ['Mixed']).map(function (g) {
+        '<div class="gen-field"><label for="gGroup">Topic</label><select id="gGroup" class="select">' + ['Any'].concat(GROUPS.filter(function (g) { return g !== 'Pointers'; }), ['Mixed', 'PA2 style']).map(function (g) {
           return '<option' + (pref.group === g ? ' selected' : '') + '>' + g + '</option>';
         }).join('') + '</select></div>' +
         '<div class="gen-field"><label for="gLevel">Difficulty</label><select id="gLevel" class="select">' + [[0, 'Any difficulty'], [1, '★ Easy'], [2, '★★ Medium'], [3, '★★★ Hard']].map(function (o) {
@@ -1083,7 +1080,7 @@
     });
     $all('[data-try]', app).forEach(function (b) { b.addEventListener('click', function () { openGenerated(b.getAttribute('data-try')); }); });
     function openCode() {
-      var m = /^\s*([a-z]+)\s*-\s*(\d+)\s*$/i.exec($('#gCode').value);
+      var m = /^\s*([a-z0-9]+)\s*-\s*(\d+)\s*$/i.exec($('#gCode').value);
       var id = m && 'gen~' + m[1].toLowerCase() + '~' + m[2];
       if (!id || !problemById(id)) { $('#gCode').classList.add('invalid'); return; }
       location.hash = '#/progass/' + id;

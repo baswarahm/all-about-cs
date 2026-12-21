@@ -1083,6 +1083,249 @@
     },
   });
 
+  // ═════════════════ PA2 style (hard): like the past ProgrAss 2 paper ═════════════════
+  function grid(m) { return '{' + m.map(list).join(', ') + '}'; }
+  function randGrid(R, rows, cols, lo, hi) { var m = []; for (var r = 0; r < rows; r++) m.push(ints(R, cols, lo, hi)); return m; }
+  function line(a) { return a.join(' '); }
+
+  // ───────────────────────── P1. 2D array → dynamic 1D array, front and back ─────────────────────────
+  family({
+    key: 'pa2split', group: 'PA2 style', level: 3, name: '2D array into a dynamic array: front and back (past paper)',
+    make: function (R) {
+      var rows = R.int(2, 4), cols = R.int(3, 5), N = rows * cols, withCount = R.chance(0.5), k = R.int(3, 5), lim = R.int(30, 60);
+      var C = R.pick([
+        { id: 'odd', txt: 'an <b>odd</b> value', js: function (x) { return x % 2 !== 0; }, cpp: 'arr[r][c] % 2 != 0', lo: 1, hi: 99, top: '' },
+        { id: 'pos', txt: 'a <b>positive</b> value (greater than 0)', js: function (x) { return x > 0; }, cpp: 'arr[r][c] > 0', lo: -50, hi: 50, top: '' },
+        { id: 'mult', txt: 'a <b>multiple of K</b>', js: function (x) { return x % k === 0; }, cpp: 'arr[r][c] % K == 0', lo: 1, hi: 60, top: '\nconst int K = ' + k + ';' },
+        { id: 'lim', txt: 'a value <b>at least LIMIT</b>', js: function (x) { return x >= lim; }, cpp: 'arr[r][c] >= LIMIT', lo: 1, hi: 99, top: '\nconst int LIMIT = ' + lim + ';' },
+      ]);
+      function calc(m) {
+        var res = [], f = 0, b = N - 1;
+        m.forEach(function (row) { row.forEach(function (x) { if (C.js(x)) res[f++] = x; else res[b--] = x; }); });
+        if (!withCount) return 'Result: ' + line(res) + '\n';
+        function sp(x) { return x.map(function (v) { return ' ' + v; }).join(''); }
+        return 'Front (' + f + '):' + sp(res.slice(0, f)) + '\nBack:' + sp(res.slice(f)) + '\n';
+      }
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var m = randGrid(R, rows, cols, C.lo, C.hi);
+        if (t === 2) m = m.map(function (row) { return row.map(function () { return C.id === 'pos' ? R.int(1, 50) : C.id === 'odd' ? 2 * R.int(0, 40) + 1 : C.id === 'mult' ? k * R.int(1, 9) : R.int(lim, 99); }); });
+        tests.push({ vars: '    int data[ROWS][COLS] = ' + grid(m) + ';', expected: calc(m) });
+      }
+      var proto = 'int *splitArray(const int [][COLS]' + (withCount ? ', int *' : '') + ');';
+      return {
+        title: 'Split a 2D Array into a Dynamic Array' + (withCount ? ' (with count)' : ''),
+        desc: '<p>Write <code>splitArray</code>. It creates a <b>dynamic</b> 1D array of size ROWS × COLS with <code>new</code>, then goes through the 2D array row by row. Each time it finds ' + C.txt +
+          ', it puts it in the dynamic array <b>from the front</b>; every other value goes in <b>from the back</b>. It returns the pointer to the dynamic array.' +
+          (withCount ? ' It also stores how many values went to the front through the pointer parameter.' : '') + '</p><p>ROWS and COLS are global constants. <code>main</code> deletes the array.</p>',
+        template: TF({ top: 'const int ROWS = ' + rows + ', COLS = ' + cols + ';' + C.top + '\n\n' + proto,
+          main: withCount
+            ? 'int count;\nint *result = splitArray(data, &count);\ncout << "Front (" << count << "):";\nfor (int i = 0; i < count; i++)\n    cout << " " << result[i];\ncout << endl << "Back:";\nfor (int i = count; i < ROWS * COLS; i++)\n    cout << " " << result[i];\ncout << endl;\ndelete [] result;'
+            : 'int *result = splitArray(data);\ncout << "Result:";\nfor (int i = 0; i < ROWS * COLS; i++)\n    cout << " " << result[i];\ncout << endl;\ndelete [] result;' }),
+        tests: mkTests(tests, 2),
+        solution: 'int *splitArray(const int arr[][COLS]' + (withCount ? ', int *count' : '') + ')\n{\n    int *result = new int[ROWS * COLS];\n    int front = 0, back = ROWS * COLS - 1;\n    for (int r = 0; r < ROWS; r++)\n        for (int c = 0; c < COLS; c++)\n        {\n            if (' + C.cpp + ')\n                result[front++] = arr[r][c];\n            else\n                result[back--] = arr[r][c];\n        }\n' + (withCount ? '    *count = front;\n' : '') + '    return result;\n}',
+      };
+    },
+  });
+
+  // ───────────────────────── P2. fill a 2D array, then print it another way ─────────────────────────
+  family({
+    key: 'pa2fill', group: 'PA2 style', level: 2, name: 'Initialise a 2D array, then transpose / mirror / snake (past paper)',
+    make: function (R) {
+      var cols = R.int(3, 5), d = R.int(2, 5);
+      var S = R.pick([
+        { id: 'odd', txt: 'consecutive <b>odd numbers</b> starting from <code>start</code> (start is odd): start, start + 2, …', f: function (s, i) { return s + 2 * i; }, cpp: 'start + 2 * n', st: function () { return 2 * R.int(0, 15) + 1; } },
+        { id: 'mult', txt: 'the <b>multiples</b> of <code>start</code>: start, 2·start, 3·start, …', f: function (s, i) { return s * (i + 1); }, cpp: 'start * (n + 1)', st: function () { return R.int(2, 9); } },
+        { id: 'sq', txt: '<b>squares</b> starting from start²: start², (start+1)², …', f: function (s, i) { return (s + i) * (s + i); }, cpp: '(start + n) * (start + n)', st: function () { return R.int(1, 6); } },
+        { id: 'down', txt: 'a <b>countdown</b> from <code>start</code> in steps of ' + d + ': start, start − ' + d + ', …', f: function (s, i) { return s - d * i; }, cpp: 'start - ' + d + ' * n', st: function () { return R.int(30, 90); } },
+      ]);
+      var P = R.pick([
+        { fn: 'printTranspose', label: 'Transposed', txt: 'prints the array as a <b>transpose</b> (row becomes column and column becomes row)',
+          js: function (m) { var o = []; for (var c = 0; c < cols; c++) o.push(m.map(function (r) { return r[c]; })); return o; },
+          cpp: '    for (int c = 0; c < COLS; c++)\n    {\n        for (int r = 0; r < rows; r++)\n        {\n            if (r > 0) cout << " ";\n            cout << arr[r][c];\n        }\n        cout << endl;\n    }' },
+        { fn: 'printMirror', label: 'Mirrored', txt: 'prints every row <b>backwards</b> (a mirror image, last column first)',
+          js: function (m) { return m.map(function (r) { return r.slice().reverse(); }); },
+          cpp: '    for (int r = 0; r < rows; r++)\n    {\n        for (int c = COLS - 1; c >= 0; c--)\n        {\n            if (c < COLS - 1) cout << " ";\n            cout << arr[r][c];\n        }\n        cout << endl;\n    }' },
+        { fn: 'printUpsideDown', label: 'Upside down', txt: 'prints the rows <b>upside down</b> (last row first; each row still left to right)',
+          js: function (m) { return m.slice().reverse(); },
+          cpp: '    for (int r = rows - 1; r >= 0; r--)\n    {\n        for (int c = 0; c < COLS; c++)\n        {\n            if (c > 0) cout << " ";\n            cout << arr[r][c];\n        }\n        cout << endl;\n    }' },
+        { fn: 'printSnake', label: 'Snake', txt: 'prints in <b>snake order</b>: row 0 left to right, row 1 right to left, row 2 left to right, …',
+          js: function (m) { return m.map(function (r, i) { return i % 2 ? r.slice().reverse() : r; }); },
+          cpp: '    for (int r = 0; r < rows; r++)\n    {\n        for (int k = 0; k < COLS; k++)\n        {\n            int c = (r % 2 == 0) ? k : COLS - 1 - k;\n            if (k > 0) cout << " ";\n            cout << arr[r][c];\n        }\n        cout << endl;\n    }' },
+      ]);
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var rows = t === 0 ? 3 : t === 3 ? 1 : R.int(2, 5), s = S.st(), m = [];
+        for (var r = 0; r < rows; r++) { var row = []; for (var c = 0; c < cols; c++) row.push(S.f(s, r * cols + c)); m.push(row); }
+        tests.push({ vars: '    int rows = ' + rows + ';\n    int start = ' + s + ';', expected: m.map(line).join('\n') + '\n' + P.label + ':\n' + P.js(m).map(line).join('\n') + '\n' });
+      }
+      return {
+        title: 'Initialise a 2D Array, then ' + P.label,
+        desc: '<p>Write two functions.</p><ul><li><code>fillArray(arr, rows, start)</code> fills the first <code>rows</code> rows of the array, row by row, with ' + S.txt + '. When it has finished it <b>prints</b> the array, one row per line, values separated by one space.</li>' +
+          '<li><code>' + P.fn + '(arr, rows)</code> ' + P.txt + ', in the same format.</li></ul><p>COLS and MAXR are global constants.</p>',
+        template: TF({ top: 'const int MAXR = 5, COLS = ' + cols + ';\n\nvoid fillArray(int [][COLS], int, int);\nvoid ' + P.fn + '(const int [][COLS], int);',
+          main: 'int grid[MAXR][COLS];\nfillArray(grid, rows, start);\ncout << "' + P.label + ':" << endl;\n' + P.fn + '(grid, rows);' }),
+        tests: mkTests(tests, 2),
+        solution: 'void fillArray(int arr[][COLS], int rows, int start)\n{\n    int n = 0;   // how many values so far\n    for (int r = 0; r < rows; r++)\n        for (int c = 0; c < COLS; c++)\n        {\n            arr[r][c] = ' + S.cpp + ';\n            n++;\n        }\n    for (int r = 0; r < rows; r++)\n    {\n        for (int c = 0; c < COLS; c++)\n        {\n            if (c > 0) cout << " ";\n            cout << arr[r][c];\n        }\n        cout << endl;\n    }\n}\n\n' +
+          'void ' + P.fn + '(const int arr[][COLS], int rows)\n{\n' + P.cpp + '\n}',
+      };
+    },
+  });
+
+  // ───────────────────────── P3. bool function of three doubles ─────────────────────────
+  family({
+    key: 'pa2bool', group: 'PA2 style', level: 2, name: 'bool function of three doubles (past paper)',
+    make: function (R) {
+      var name = 'funcEx' + R.int(10, 30);
+      var V = R.pick([
+        { id: 'pow', txt: 'the first number to the power of the second number equals the third number (the second number is a whole number ≥ 0; do not use pow)',
+          gen: function (ok) { var a = R.pick([-3, -2, -1.5, -1, 0.5, 1.5, 2, 2.5, 3, 4, 5]), b = R.int(0, 5), c = Math.pow(a, b); return [a, b, ok ? c : c + R.pick([1, -1, 0.5, a])]; },
+          sol: 'bool NAME(double a, double b, double c)\n{\n    double result = 1;\n    for (int i = 0; i < b; i++)\n        result *= a;\n    return result == c;\n}' },
+        { id: 'pyth', txt: 'the three numbers are the sides of a right-angled triangle with the <b>third</b> number as the hypotenuse (a² + b² = c²)',
+          gen: function (ok) { var t = R.pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25], [1.5, 2, 2.5]]); if (R.chance(0.5)) t = [t[1], t[0], t[2]]; return ok ? t : [t[0], t[1], t[2] + R.pick([1, -1, 0.5])]; },
+          sol: 'bool NAME(double a, double b, double c)\n{\n    return a * a + b * b == c * c;\n}' },
+        { id: 'between', txt: 'the first number lies between the second and third numbers (inclusive). The second number can be bigger or smaller than the third',
+          gen: function (ok) { var b = R.int(-20, 20), c = R.int(-20, 20); if (b === c) c += 3; var lo = Math.min(b, c), hi = Math.max(b, c); var a = ok ? R.pick([lo, hi, R.int(lo, hi), lo + 0.5]) : R.pick([lo - 1, hi + 0.5, hi + R.int(1, 9)]); return [a, b, c]; },
+          sol: 'bool NAME(double a, double b, double c)\n{\n    if (b <= c)\n        return a >= b && a <= c;\n    else\n        return a >= c && a <= b;\n}' },
+        { id: 'tri', txt: 'the three numbers can be the sides of a triangle: all are positive and each one is smaller than the sum of the other two',
+          gen: function (ok) { var a = R.int(2, 15), b = R.int(2, 15); var c = ok ? R.int(Math.abs(a - b) + 1, a + b - 1) : R.pick([a + b, a + b + R.int(1, 5), -a]); var s = R.shuffle([a, b, c]); return s; },
+          sol: 'bool NAME(double a, double b, double c)\n{\n    if (a <= 0 || b <= 0 || c <= 0)\n        return false;\n    return a + b > c && a + c > b && b + c > a;\n}' },
+      ]);
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var v = V.gen(t % 2 === 0), js;
+        if (V.id === 'pow') js = Math.pow(v[0], v[1]) === v[2];
+        else if (V.id === 'pyth') js = v[0] * v[0] + v[1] * v[1] === v[2] * v[2];
+        else if (V.id === 'between') js = v[0] >= Math.min(v[1], v[2]) && v[0] <= Math.max(v[1], v[2]);
+        else js = v[0] > 0 && v[1] > 0 && v[2] > 0 && v[0] + v[1] > v[2] && v[0] + v[2] > v[1] && v[1] + v[2] > v[0];
+        tests.push({ vars: '    double x = ' + v[0] + ', y = ' + v[1] + ', z = ' + v[2] + ';', expected: (js ? 1 : 0) + '\n' });
+      }
+      return {
+        title: 'bool ' + name + ' (three doubles)',
+        desc: '<p>Write the definition of a function <code>' + name + '</code> that takes three numbers of type <b>double</b>. It returns <b>true</b> if ' + V.txt + '; otherwise it returns false.</p><p>Watch the types: an <code>int</code> parameter cuts off 1.5 to 1.</p>',
+        template: TF({ top: 'bool ' + name + '(double, double, double);', main: 'cout << ' + name + '(x, y, z) << endl;' }),
+        tests: mkTests(tests, 2), solution: V.sol.replace('NAME', name),
+      };
+    },
+  });
+
+  // ───────────────────────── P4. rotate three variables (reference or pointer) ─────────────────────────
+  family({
+    key: 'pa2rotate', group: 'PA2 style', level: 2, name: 'Rotate three variables by reference or pointer (past paper)',
+    make: function (R) {
+      var ptr = R.chance(0.5), left = R.chance(0.5), T = R.pick(['int', 'double']), fn = left ? 'rotateLeft' : 'rotateRight';
+      function val() { return T === 'int' ? R.int(-20, 50) : R.int(-20, 50) + R.pick([0, 0.5, 0.25]); }
+      function rot(v) { return left ? [v[1], v[2], v[0]] : [v[2], v[0], v[1]]; }
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var v = [val(), val(), val()], v1 = rot(v), v2 = rot(v1);
+        tests.push({ vars: '    ' + T + ' a = ' + v[0] + ', b = ' + v[1] + ', c = ' + v[2] + ';', expected: 'Before: ' + line(v) + '\nAfter: ' + line(v1) + '\nAgain: ' + line(v2) + '\n' });
+      }
+      var call = ptr ? fn + '(&a, &b, &c);' : fn + '(a, b, c);', p = ptr ? T + ' *' : T + ' &', d = ptr ? '*' : '';
+      return {
+        title: fn + ' with ' + (ptr ? 'pointers' : 'reference parameters'),
+        desc: '<p>Write <code>' + fn + '</code>, which takes three ' + T + ' variables ' + (ptr ? 'using <b>pointers</b>' : 'by <b>reference</b>') + ' and rotates their values ' +
+          (left ? '<b>left</b>: a gets the value of b, b gets c, and c gets the old a.' : '<b>right</b>: a gets the old c, b gets the old a, and c gets the old b.') + '</p>' +
+          '<pre class="formula">a = 1, b = 2, c = 3   →   ' + (left ? 'a = 2, b = 3, c = 1' : 'a = 3, b = 1, c = 2') + '</pre>',
+        template: TF({ top: 'void ' + fn + '(' + p + ', ' + p + ', ' + p + ');',
+          main: 'cout << "Before: " << a << " " << b << " " << c << endl;\n' + call + '\ncout << "After: " << a << " " << b << " " << c << endl;\n' + call + '\ncout << "Again: " << a << " " << b << " " << c << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'void ' + fn + '(' + p + 'a, ' + p + 'b, ' + p + 'c)\n{\n' + (left ? '    ' + T + ' temp = ' + d + 'a;\n    ' + d + 'a = ' + d + 'b;\n    ' + d + 'b = ' + d + 'c;\n    ' + d + 'c = temp;\n'
+          : '    ' + T + ' temp = ' + d + 'c;\n    ' + d + 'c = ' + d + 'b;\n    ' + d + 'b = ' + d + 'a;\n    ' + d + 'a = temp;\n') + '}',
+      };
+    },
+  });
+
+  // ───────────────────────── P5. swap helper + sort three ─────────────────────────
+  family({
+    key: 'pa2sort3', group: 'PA2 style', level: 3, name: 'Swap helper + sort three variables (past paper, harder)',
+    make: function (R) {
+      var ptr = R.chance(0.5), asc = R.chance(0.5), T = R.pick(['int', 'double']);
+      function val() { return T === 'int' ? R.int(-30, 60) : R.int(-30, 60) + R.pick([0, 0.5]); }
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var v = [val(), val(), val()];
+        if (t === 3) v = [v[0], v[0], v[1]];
+        var s = v.slice().sort(function (x, y) { return asc ? x - y : y - x; });
+        tests.push({ vars: '    ' + T + ' a = ' + v[0] + ', b = ' + v[1] + ', c = ' + v[2] + ';', expected: 'Sorted: ' + line(s) + '\n' });
+      }
+      var p = ptr ? T + ' *' : T + ' &', d = ptr ? '*' : '', amp = ptr ? '' : '', op = asc ? '>' : '<';
+      function sw(x, y) { return '    if (' + d + x + ' ' + op + ' ' + d + y + ')\n        swapValues(' + amp + x + ', ' + amp + y + ');\n'; }
+      return {
+        title: 'sortThree (' + (asc ? 'ascending' : 'descending') + ') with ' + (ptr ? 'pointers' : 'references'),
+        desc: '<p>Write two functions, both using ' + (ptr ? '<b>pointer</b> parameters' : '<b>reference</b> parameters') + ':</p><ul><li><code>swapValues</code> swaps two ' + T + ' variables.</li>' +
+          '<li><code>sortThree</code> rearranges three variables so that a ' + (asc ? '≤ b ≤ c (smallest first)' : '≥ b ≥ c (largest first)') + '. It must <b>call swapValues</b>; do not use arrays or std::sort.</li></ul>',
+        template: TF({ top: 'void swapValues(' + p + ', ' + p + ');\nvoid sortThree(' + p + ', ' + p + ', ' + p + ');',
+          main: 'sortThree(' + (ptr ? '&a, &b, &c' : 'a, b, c') + ');\ncout << "Sorted: " << a << " " << b << " " << c << endl;' }),
+        tests: mkTests(tests, 2),
+        solution: 'void swapValues(' + p + 'x, ' + p + 'y)\n{\n    ' + T + ' temp = ' + d + 'x;\n    ' + d + 'x = ' + d + 'y;\n    ' + d + 'y = temp;\n}\n\n' +
+          'void sortThree(' + p + 'a, ' + p + 'b, ' + p + 'c)\n{\n' + sw('a', 'b') + sw('b', 'c') + sw('a', 'b') + '}',
+      };
+    },
+  });
+
+  // ───────────────────────── P6. function returns a new dynamic array built from a 2D array ─────────────────────────
+  family({
+    key: 'pa2dyn', group: 'PA2 style', level: 3, name: 'Return a dynamic array of row/column results',
+    make: function (R) {
+      var rows = R.int(2, 5), cols = R.int(2, 5);
+      var V = R.pick([
+        { fn: 'rowTotals', lab: 'Row', n: 'ROWS', txt: 'the <b>total of each row</b>', js: function (m) { return m.map(sum); },
+          body: '    int *result = new int[ROWS];\n    for (int r = 0; r < ROWS; r++)\n    {\n        result[r] = 0;\n        for (int c = 0; c < COLS; c++)\n            result[r] += arr[r][c];\n    }\n    return result;' },
+        { fn: 'columnMax', lab: 'Column', n: 'COLS', txt: 'the <b>largest value in each column</b>', js: function (m) { var o = []; for (var c = 0; c < cols; c++) o.push(Math.max.apply(null, m.map(function (r) { return r[c]; }))); return o; },
+          body: '    int *result = new int[COLS];\n    for (int c = 0; c < COLS; c++)\n    {\n        result[c] = arr[0][c];\n        for (int r = 1; r < ROWS; r++)\n            if (arr[r][c] > result[c])\n                result[c] = arr[r][c];\n    }\n    return result;' },
+        { fn: 'evensPerRow', lab: 'Row', n: 'ROWS', txt: 'how many <b>even</b> values each row has', js: function (m) { return m.map(function (r) { return r.filter(function (x) { return x % 2 === 0; }).length; }); },
+          body: '    int *result = new int[ROWS];\n    for (int r = 0; r < ROWS; r++)\n    {\n        result[r] = 0;\n        for (int c = 0; c < COLS; c++)\n            if (arr[r][c] % 2 == 0)\n                result[r]++;\n    }\n    return result;' },
+        { fn: 'rowRange', lab: 'Row', n: 'ROWS', txt: 'the <b>range</b> (largest − smallest) of each row', js: function (m) { return m.map(function (r) { return Math.max.apply(null, r) - Math.min.apply(null, r); }); },
+          body: '    int *result = new int[ROWS];\n    for (int r = 0; r < ROWS; r++)\n    {\n        int big = arr[r][0], small = arr[r][0];\n        for (int c = 1; c < COLS; c++)\n        {\n            if (arr[r][c] > big) big = arr[r][c];\n            if (arr[r][c] < small) small = arr[r][c];\n        }\n        result[r] = big - small;\n    }\n    return result;' },
+      ]);
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var m = randGrid(R, rows, cols, -20, 99);
+        tests.push({ vars: '    int data[ROWS][COLS] = ' + grid(m) + ';', expected: V.js(m).map(function (x, i) { return V.lab + ' ' + (i + 1) + ': ' + x; }).join('\n') + '\n' });
+      }
+      return {
+        title: 'int *' + V.fn + '(2D array)',
+        desc: '<p>Write <code>' + V.fn + '</code>. It creates a <b>dynamic</b> int array of size ' + V.n + ' with <code>new</code>, stores ' + V.txt + ' in it, and returns the pointer. ROWS and COLS are global constants; <code>main</code> prints the results and deletes the array.</p>',
+        template: TF({ top: 'const int ROWS = ' + rows + ', COLS = ' + cols + ';\n\nint *' + V.fn + '(const int [][COLS]);',
+          main: 'int *res = ' + V.fn + '(data);\nfor (int i = 0; i < ' + V.n + '; i++)\n    cout << "' + V.lab + ' " << i + 1 << ": " << res[i] << endl;\ndelete [] res;' }),
+        tests: mkTests(tests, 2),
+        solution: 'int *' + V.fn + '(const int arr[][COLS])\n{\n' + V.body + '\n}',
+      };
+    },
+  });
+
+  // ───────────────────────── P7. flatten into a dynamic array + pointer-notation count ─────────────────────────
+  family({
+    key: 'pa2flat', group: 'PA2 style', level: 3, name: 'Flatten a 2D array (column order / reverse / snake) + pointer count',
+    make: function (R) {
+      var rows = R.int(2, 4), cols = R.int(2, 4), N = rows * cols;
+      var V = R.pick([
+        { id: 'col', txt: '<b>column by column</b> (all of column 0 top to bottom, then column 1, …)', js: function (m) { var o = []; for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) o.push(m[r][c]); return o; },
+          body: '    for (int c = 0; c < COLS; c++)\n        for (int r = 0; r < ROWS; r++)\n            result[k++] = arr[r][c];' },
+        { id: 'rev', txt: 'in <b>reverse</b> order (the last element of the last row first)', js: function (m) { var o = []; m.forEach(function (r) { r.forEach(function (x) { o.push(x); }); }); return o.reverse(); },
+          body: '    for (int r = ROWS - 1; r >= 0; r--)\n        for (int c = COLS - 1; c >= 0; c--)\n            result[k++] = arr[r][c];' },
+        { id: 'snake', txt: 'in <b>snake</b> order (row 0 left to right, row 1 right to left, …)', js: function (m) { var o = []; m.forEach(function (r, i) { (i % 2 ? r.slice().reverse() : r).forEach(function (x) { o.push(x); }); }); return o; },
+          body: '    for (int r = 0; r < ROWS; r++)\n        for (int c = 0; c < COLS; c++)\n            result[k++] = (r % 2 == 0) ? arr[r][c] : arr[r][COLS - 1 - c];' },
+      ]);
+      var tests = [];
+      for (var t = 0; t < TESTS; t++) {
+        var m = randGrid(R, rows, cols, 0, 50), v = R.int(10, 40), flat = V.js(m);
+        tests.push({ vars: '    int data[ROWS][COLS] = ' + grid(m) + ';\n    int value = ' + v + ';',
+          expected: 'Flat: ' + line(flat) + '\nAbove ' + v + ': ' + flat.filter(function (x) { return x > v; }).length + '\n' });
+      }
+      return {
+        title: 'Flatten a 2D Array (' + { col: 'column order', rev: 'reverse', snake: 'snake order' }[V.id] + ')',
+        desc: '<p>Write two functions:</p><ul><li><code>flatten</code> creates a <b>dynamic</b> 1D array of size ROWS × COLS, copies the 2D array into it ' + V.txt + ', and returns the pointer.</li>' +
+          '<li><code>countAbove(arr, size, value)</code> returns how many elements are <b>greater than</b> value. Use <b>pointer notation</b> <code>*(arr + i)</code>, not <code>arr[i]</code>.</li></ul>',
+        template: TF({ top: 'const int ROWS = ' + rows + ', COLS = ' + cols + ';\n\nint *flatten(const int [][COLS]);\nint countAbove(const int *, int, int);',
+          main: 'int *flat = flatten(data);\ncout << "Flat:";\nfor (int i = 0; i < ROWS * COLS; i++)\n    cout << " " << *(flat + i);\ncout << endl;\ncout << "Above " << value << ": " << countAbove(flat, ROWS * COLS, value) << endl;\ndelete [] flat;' }),
+        tests: mkTests(tests, 2),
+        solution: 'int *flatten(const int arr[][COLS])\n{\n    int *result = new int[ROWS * COLS];\n    int k = 0;\n' + V.body + '\n    return result;\n}\n\nint countAbove(const int *arr, int size, int value)\n{\n    int count = 0;\n    for (int i = 0; i < size; i++)\n        if (*(arr + i) > value)\n            count++;\n    return count;\n}',
+      };
+    },
+  });
+
   // ───────────────────────── public API ─────────────────────────
   function byKey(k) { return FAMILIES.filter(function (f) { return f.key === k; })[0]; }
   function generate(key, seed) {
@@ -1098,7 +1341,7 @@
     return p;
   }
   function parseId(id) {
-    var m = /^gen~([a-z]+)~(\d+)$/.exec(id || '');
+    var m = /^gen~([a-z0-9]+)~(\d+)$/.exec(id || '');
     return m ? generate(m[1], +m[2]) : null;
   }
   function randomSeed() { return Math.floor(Math.random() * 900000) + 100000; }
