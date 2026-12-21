@@ -1,0 +1,57 @@
+# DESIGN.md
+
+The design rules for the new site. Every page is checked against this file before it is called done (PLAN.md sections 3 and 13).
+
+## Who and what
+USM Year 1 CS students, mostly on phones and often at night, revising for tests.
+The site's job: **what should I study now, and let me practise it.** It is a study desk, not an advert.
+
+Concept: **the lab bench.** Notes read like a well-set textbook page. Practice feels like a precise instrument. Each course has its own instrument colour.
+
+## Tokens
+All values live in `src/styles/tokens.css`. Do not hard-code colours, sizes or radii in components.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--paper` | #fcfcfd | #12161c | background |
+| `--paper-2` | #f2f4f7 | #1a2029 | sunken areas: code, sidebar |
+| `--ink` | #18202b | #e6eaf0 | text |
+| `--graphite` | #5b6573 | #9aa4b2 | secondary text |
+| `--rule` | #d9dee5 | #2c3440 | borders, dividers |
+| `--co` / `--ds` / `--pop` | #0f766e / #4c3fb5 / #b4530b | #2dd4bf / #a5b4fc / #fbbf24 | course accent (`--accent` via `data-course`) |
+| `--ok` / `--bad` | #15803d / #b91c1c | #4ade80 / #f87171 | feedback only |
+
+- **Type:** Atkinson Hyperlegible Next (body, interface and headings) and JetBrains Mono (code). Scale ratio 1.2, fluid. Body line height 1.5, headings 1.2.
+- **Reading column:** `max-width: 66ch` (`.prose`).
+- **Space:** a 4px base (`--s-1` … `--s-8`).
+- **Radius says what a thing is:** 4px for inputs and code, 8px for panels, full for pills. Never the same radius on everything.
+- **Depth:** from borders and the paper/paper-2 tone. No decorative shadows.
+- **Alignment:** left. Never justified.
+
+## The one bold thing
+The Today strip on the home page (next exam, review count, continue). Everything else stays quiet.
+
+## Motion
+Only in answer to an action (open, check, reveal). Nothing animates on page load or on scroll. `prefers-reduced-motion` turns all motion off.
+
+## Banned (the "AI look")
+- A cream or beige background with a terracotta or orange accent; black with acid green or neon.
+- Identical rounded cards with the same soft shadow; gradient blobs or washes as decoration.
+- Purple-to-blue gradients, glassmorphism, glowing borders.
+- ALL-CAPS tracked labels above headings; "A · B · C" meta strings; "→" on every button; emoji as icons in headings.
+- One word coloured or italic inside a headline.
+- 01 / 02 / 03 numbering on things that are not steps.
+- Fade-and-slide-up on every section; hover animation on every card.
+- A marketing hero on a study site.
+- Stock 3D shapes, abstract blobs, AI-generated pictures.
+
+## Review checklist (every page)
+1. Checked against the banned list above and in WRITING.md.
+2. Screenshots: phone (375px) and desktop (1280px), light and dark.
+3. "Could this be any website?" If it would look the same for a random product, it fails.
+4. Keyboard: every control can be reached, and focus is visible.
+5. Contrast: text passes 4.5 : 1.
+6. Notes for next time are written in the log below.
+
+## Log
+- Phase 1: tokens, base layout, top bar, bottom tabs, sidebar, empty pages.

@@ -1,0 +1,38 @@
+---
+// Today: the study desk. Phase 1 has the frame only; phase 2 fills it with real data.
+import Base from '../layouts/Base.astro';
+import Planned from '../components/Planned.astro';
+import { COURSES, COURSE_ORDER, u } from '../lib/site';
+---
+<Base title="cs2627: Year 1 CS study site" description="Notes, practice and exam dates for CCA101, CKC111 and CCA102.">
+  <div class="prose">
+    <h1>Today</h1>
+    <Planned phase={2} what="your next exam, the questions to review today, and where you stopped" live="https://cs2627.dev/" />
+
+    <h2 id="courses">Courses</h2>
+    <ul class="course-list">
+      {COURSE_ORDER.map((id) => (
+        <li data-course={id}>
+          <a href={u(`${id}/`)}>{COURSES[id].name}</a>
+          <span>{COURSES[id].code}</span>
+        </li>
+      ))}
+    </ul>
+
+    <h2 id="feedback">Feedback</h2>
+    <Planned phase={6} what="a short form to report a mistake or suggest something" />
+  </div>
+</Base>
+
+<style>
+  .course-list { list-style: none; padding: 0; }
+  .course-list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4);
+    padding: var(--s-3) 0 var(--s-3) var(--s-4);
+    border-left: 3px solid var(--accent);
+    border-bottom: 1px solid var(--rule);
+  }
+  .course-list li + li { margin-top: 0; }
+  .course-list a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
+  .course-list span { color: var(--graphite); font-size: var(--step--1); }
+</style>

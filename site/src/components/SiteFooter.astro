@@ -1,0 +1,28 @@
+---
+import { u } from '../lib/site';
+---
+<footer class="site-footer">
+  <p>Made by a classmate for our batch. Not an official USM site.</p>
+  <a href={u('#feedback')} data-feedback-link>Send feedback</a>
+</footer>
+
+<script>
+  // remember which page the feedback came from (the form at the bottom of the main page reads it, phase 6)
+  document.querySelectorAll('[data-feedback-link]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try { sessionStorage.setItem('feedback:from', location.pathname); } catch {}
+    }),
+  );
+</script>
+
+<style>
+  .site-footer {
+    display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); align-items: baseline;
+    padding: var(--s-5) var(--s-4);
+    border-top: 1px solid var(--rule);
+    color: var(--graphite); font-size: var(--step--1);
+  }
+  p { margin: 0; }
+  a { color: var(--ink); font-weight: 600; }
+  @media (min-width: 768px) { .site-footer { padding: var(--s-5) var(--s-6); } }
+</style>

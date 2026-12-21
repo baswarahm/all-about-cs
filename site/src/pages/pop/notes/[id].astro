@@ -1,0 +1,11 @@
+---
+import Course from '../../../layouts/Course.astro';
+import Planned from '../../../components/Planned.astro';
+import { POP_NOTES } from '../../../lib/site';
+export function getStaticPaths() { return POP_NOTES.map((v) => ({ params: { id: String(v) } })); }
+const { id } = Astro.params;
+---
+<Course title={`Notes: ${id}`} course="pop">
+  <h1>{`Notes: ${id}`}</h1>
+  <Planned phase={3} what="this notes page" live={`https://cs2627.dev/principles-of-programming/#/material/${id}`} />
+</Course>

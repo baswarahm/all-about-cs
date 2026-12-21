@@ -1,0 +1,82 @@
+---
+import { COURSES, COURSE_ORDER, u, type CourseId } from '../lib/site';
+interface Props { course?: CourseId }
+const { course } = Astro.props;
+const path = Astro.url.pathname;
+---
+<header class="topbar">
+  <a class="brand" href={u()}>cs2627</a>
+  <nav class="courses" aria-label="Courses">
+    {COURSE_ORDER.map((id) => (
+      <a href={u(`${id}/`)} data-c={id} aria-current={course === id ? 'page' : undefined}>
+        <span class="long">{COURSES[id].name}</span><span class="short">{COURSES[id].short}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="tools">
+    <a class="icon-btn" href={u('search/')} aria-label="Search" aria-current={path.endsWith('/search/') ? 'page' : undefined}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+    </a>
+    <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to dark mode">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" /></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('theme-toggle')!;
+  const root = document.documentElement;
+  function label() {
+    btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  label();
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('cs:theme', next); } catch {}
+    label();
+  });
+</script>
+
+<style>
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: var(--s-5);
+    height: var(--topbar-h);
+    padding: 0 var(--s-4);
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+  .brand {
+    font-weight: 700; font-size: var(--step-1); color: var(--ink); text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .courses { display: flex; gap: var(--s-1); height: 100%; }
+  .courses a {
+    display: flex; align-items: center; padding: 0 var(--s-3);
+    color: var(--graphite); text-decoration: none; font-size: var(--step--1); font-weight: 600;
+    border-bottom: 3px solid transparent; margin-bottom: -1px;
+  }
+  .courses a:hover { color: var(--ink); }
+  .courses a[aria-current='page'] { color: var(--ink); }
+  .courses a[data-c='co'][aria-current='page'] { border-bottom-color: var(--co); }
+  .courses a[data-c='ds'][aria-current='page'] { border-bottom-color: var(--ds); }
+  .courses a[data-c='pop'][aria-current='page'] { border-bottom-color: var(--pop); }
+  .short { display: none; }
+  .tools { margin-left: auto; display: flex; gap: var(--s-1); }
+  .icon-btn {
+    display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+    border: 0; background: none; color: var(--ink); border-radius: var(--r-input); cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--paper-2); }
+  .icon-btn svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .sun { display: none; }
+  :global(:root[data-theme='dark']) .sun { display: block; }
+  :global(:root[data-theme='dark']) .moon { display: none; }
+  @media (max-width: 899px) {
+    .long { display: none; }
+    .short { display: inline; }
+    .topbar { gap: var(--s-3); }
+  }
+</style>

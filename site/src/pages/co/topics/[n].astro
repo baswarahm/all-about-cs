@@ -1,0 +1,11 @@
+---
+import Course from '../../../layouts/Course.astro';
+import Planned from '../../../components/Planned.astro';
+import { CO_TOPICS } from '../../../lib/site';
+export function getStaticPaths() { return CO_TOPICS.map((v) => ({ params: { n: String(v) } })); }
+const { n } = Astro.params;
+---
+<Course title={`Topic ${n}`} course="co">
+  <h1>{`Topic ${n}`}</h1>
+  <Planned phase={4} what="the notes for this topic" live={`https://cs2627.dev/computer-organisation/#learn/t${n}`} />
+</Course>

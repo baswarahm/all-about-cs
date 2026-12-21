@@ -1,0 +1,18 @@
+---
+// Stand-in for a page that is not built yet. Says when it comes and links to the same page on the live site.
+interface Props { phase: number; what: string; live?: string }
+const { phase, what, live } = Astro.props;
+---
+<div class="planned">
+  <p>Not built yet (phase {phase}): {what}.</p>
+  {live && <p>Until then, use it on the live site: <a href={live}>open the current page</a>.</p>}
+</div>
+
+<style>
+  .planned {
+    border-left: 3px solid var(--rule);
+    padding: var(--s-1) 0 var(--s-1) var(--s-4);
+    color: var(--graphite);
+  }
+  .planned p:last-child { margin-bottom: 0; }
+</style>

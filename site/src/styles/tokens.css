@@ -1,0 +1,64 @@
+/* Design tokens: the one source of truth for colour, type, space and shape.
+   Rules and banned patterns: see DESIGN.md. Every text/background pair here passes WCAG AA. */
+
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  /* colour: light */
+  --paper: #fcfcfd;
+  --paper-2: #f2f4f7;      /* sunken areas: code, sidebar */
+  --ink: #18202b;
+  --graphite: #5b6573;
+  --rule: #d9dee5;         /* borders and dividers */
+  --co: #0f766e;
+  --ds: #4c3fb5;
+  --pop: #b4530b;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  --accent: var(--ink);    /* set per course with data-course */
+
+  /* type */
+  --font-body: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', Consolas, 'Courier New', monospace;
+  /* scale, ratio 1.2, fluid between 360px and 1200px wide */
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.15rem, 1.1rem + 0.25vw, 1.25rem);
+  --step-2: clamp(1.35rem, 1.27rem + 0.4vw, 1.5rem);
+  --step-3: clamp(1.6rem, 1.47rem + 0.6vw, 1.8rem);
+  --step-4: clamp(1.9rem, 1.7rem + 1vw, 2.2rem);
+  --step-5: clamp(2.2rem, 1.9rem + 1.5vw, 2.65rem);
+  --measure: 66ch;
+
+  /* space, 4px base */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem;
+  --s-5: 1.5rem; --s-6: 2rem; --s-7: 3rem; --s-8: 4rem;
+
+  /* shape: radius says what a thing is */
+  --r-input: 4px;   /* inputs, code */
+  --r-panel: 8px;   /* panels */
+  --r-pill: 999px; /* pills, tags */
+
+  --topbar-h: 3.25rem;
+  --tabbar-h: 3.75rem;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #12161c;
+  --paper-2: #1a2029;
+  --ink: #e6eaf0;
+  --graphite: #9aa4b2;
+  --rule: #2c3440;
+  --co: #2dd4bf;
+  --ds: #a5b4fc;
+  --pop: #fbbf24;
+  --ok: #4ade80;
+  --bad: #f87171;
+  color-scheme: dark;
+}
+
+[data-course='co'] { --accent: var(--co); }
+[data-course='ds'] { --accent: var(--ds); }
+[data-course='pop'] { --accent: var(--pop); }

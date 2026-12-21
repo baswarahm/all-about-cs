@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Planned from '../components/Planned.astro';
+---
+<Base title={"Exams and deadlines"}>
+  <div class="prose">
+  <h1>{"Exams and deadlines"}</h1>
+  <Planned phase={2} what="every test, deadline and final exam for all three courses" live={"https://cs2627.dev/"} />
+  </div>
+</Base>

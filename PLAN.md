@@ -83,7 +83,7 @@ Not built (weak evidence): highlighting tools, "learning styles", rereading stre
 - one word highlighted in a headline
 - fake numbering (01/02/03) on things that aren't a sequence
 
-### 2d. Framework: Astro 5
+### 2d. Framework: Astro (version 7, the current one; the research was on Astro 5, and nothing used here changed)
 - Static HTML at build time; JavaScript only for the interactive "islands". Runs on GitHub Pages, keeps the `CNAME`, deploys with GitHub Actions.
 - **Vanilla TypeScript islands, no React**: today's tools are vanilla JS, so they are moved, not rewritten.
 - **Pagefind** builds a static search index for all notes.
@@ -200,7 +200,7 @@ A small redirect script on the old pages maps every old `#…` link to its new a
 
 ```
 coolyeah/                         (main: the live site, unchanged)
-coolyeah-astro/                   (git worktree, branch astro-redesign)
+coolyeah/.worktrees/astro/site/   (git worktree, branch astro-redesign; the Astro project lives in site/, next to the old site files)
   astro.config.mjs                static output, site + base, Pagefind
   DESIGN.md                       tokens, banned patterns, review checklist
   src/
@@ -490,7 +490,7 @@ This is only about how the **text** is written. There is no audio, no narration 
 **Settled**
 | Topic | Decision |
 |---|---|
-| Framework | Astro 5, static output, vanilla TypeScript islands, no React |
+| Framework | Astro 7 (the current version), static output, vanilla TypeScript islands, no React |
 | Where the work happens | branch `astro-redesign` in a separate worktree; `main` stays live |
 | Progress | same keys and same data format; new features use new keys only |
 | Language | all site text in English; feedback messages may be in any language |

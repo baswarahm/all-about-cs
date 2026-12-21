@@ -1,0 +1,66 @@
+---
+// Every page uses this layout: head, top bar, main content, footer, and the phone tab bar.
+import '../styles/tokens.css';
+import '../styles/base.css';
+import TopBar from '../components/TopBar.astro';
+import BottomTabs from '../components/BottomTabs.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { COURSES, u, type CourseId } from '../lib/site';
+
+interface Props {
+  title: string;
+  course?: CourseId;
+  description?: string;
+}
+const { title, course, description } = Astro.props;
+const fullTitle = course ? `${title} · ${COURSES[course].code}` : title;
+const icon = course ?? 'hub';
+---
+<!doctype html>
+<html lang="en" data-course={course ?? ''}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href={u(`icons/${icon}.svg`)} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={u(`icons/${icon}-180.png`)} />
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)" />
+    <!-- same key as the old site (shared/theme.js), so the light/dark choice carries over -->
+    <script is:inline>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('cs:theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <TopBar course={course} />
+    <div class="page">
+      <slot name="before" />
+      <main id="main" data-pagefind-body>
+        <slot />
+      </main>
+    </div>
+    <SiteFooter />
+    <BottomTabs course={course} />
+  </body>
+</html>
+
+<style>
+  .page {
+    min-height: calc(100dvh - var(--topbar-h));
+  }
+  main { padding: var(--s-6) var(--s-4) var(--s-8); }
+  @media (min-width: 768px) {
+    main { padding: var(--s-7) var(--s-6) var(--s-8); }
+  }
+  @media (max-width: 767px) {
+    /* room for the tab bar */
+    :global(body) { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); }
+  }
+</style>
