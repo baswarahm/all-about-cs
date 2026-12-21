@@ -1,4 +1,5 @@
 ---
+import ReportMistake from '../../../components/ReportMistake.astro';
 // One bank question, CodeRunner style. The statement is built here; the answer area is the problem island.
 // Code, checks and best mark are saved under the old site's key (cca-prog-<id>), so work carries over both ways.
 import Course from '../../../layouts/Course.astro';
@@ -37,6 +38,7 @@ const hidden = p.tests.filter((t) => t.hidden).length;
     {prev ? <a href={u(`pop/practice/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
     {next && <a href={u(`pop/practice/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}
   </nav>
+  <ReportMistake ref={`problem ${Astro.params.id}`} />
 </Course>
 
 <script>

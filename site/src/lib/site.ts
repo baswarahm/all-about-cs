@@ -59,3 +59,11 @@ export const CO_TOPIC_NAMES: Record<number, string> = { 1: 'Introduction', 2: 'N
   5: 'Memory and instructions', 6: 'Addressing modes', 7: 'CPU', 8: 'Control unit', 9: 'I/O and RAID', 10: 'Memory', 11: 'Cache' };
 
 export const DS_WEEKS = Array.from({ length: 13 }, (_, i) => i);
+
+/** Feedback goes to a Google Form (no API key, no server). Fill these in from the form's pre-filled link:
+ *  action = https://docs.google.com/forms/d/e/<FORM_ID>/formResponse, and each entry.<number>.
+ *  While action is empty, the form says it is not connected yet and keeps the text. */
+export const FEEDBACK = {
+  action: '',
+  entry: { type: '', message: '', name: '', page: '', device: '' },
+};

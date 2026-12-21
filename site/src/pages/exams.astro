@@ -1,10 +1,48 @@
 ---
+// Every test, deadline and final exam for the three courses, with how long is left.
 import Base from '../layouts/Base.astro';
-import Planned from '../components/Planned.astro';
+import { deadlines } from '../data/legacy';
+import { whenLabel } from '../lib/dates';
+import { COURSES, u } from '../lib/site';
+const items = deadlines().sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+const NAME = (c: string) => (c === 'all' ? 'All courses' : COURSES[c as 'co'].name);
 ---
-<Base title={"Exams and deadlines"}>
-  <div class="prose">
-  <h1>{"Exams and deadlines"}</h1>
-  <Planned phase={2} what="every test, deadline and final exam for all three courses" live={"https://cs2627.dev/"} />
+<Base title="Exams and deadlines" description="Every test, deadline and final exam for CCA101, CKC111 and CCA102.">
+  <div class="page">
+    <h1>Exams and deadlines</h1>
+    <p class="lede">All three courses, in date order. Times are Malaysia time.</p>
+    <ol class="list" data-list>
+      {items.map((d) => (
+        <li data-start={d.start} data-end={d.end} data-course={d.course === 'all' ? '' : d.course}>
+          <span class="when">{whenLabel(d)}<span class="left" data-left></span></span>
+          <span>
+            <b>{d.course === 'all' ? d.title : <a href={u(`${d.course}/`)}>{d.title}</a>}</b>
+            <span class="dim">{NAME(d.course)}. {d.detail.split(' · ').slice(1).join('. ')}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
   </div>
 </Base>
+<script>
+  const now = Date.now(), day = 86400000;
+  document.querySelectorAll<HTMLLIElement>('[data-list] li').forEach((li) => {
+    const s = Date.parse(li.dataset.start!), e = Date.parse(li.dataset.end!);
+    const el = li.querySelector<HTMLElement>('[data-left]')!;
+    if (e < now) { li.classList.add('past'); el.textContent = 'Done'; return; }
+    const d = Math.ceil((s - now) / day);
+    el.textContent = s <= now ? 'Now' : d <= 1 ? 'Tomorrow or today' : `In ${d} days`;
+  });
+</script>
+<style>
+  .page { max-width: 52rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+  .lede { font-size: var(--step-1); }
+  .list { list-style: none; padding: 0; }
+  .list li { display: grid; grid-template-columns: 11rem 1fr; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .list li[data-course] b a { color: var(--ink); }
+  .list li.past { color: var(--graphite); }
+  .when { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .left { display: block; font-weight: 400; color: var(--graphite); font-size: var(--step--1); }
+  .dim { display: block; color: var(--graphite); font-size: var(--step--1); }
+  @media (max-width: 599px) { .list li { grid-template-columns: 1fr; gap: 0; } }
+</style>

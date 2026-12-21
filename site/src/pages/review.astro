@@ -1,10 +1,61 @@
 ---
+// Today's review: the questions and notes sections that are due, mixed across courses (at most 20).
 import Base from '../layouts/Base.astro';
-import Planned from '../components/Planned.astro';
+import '../styles/problem.css';
 ---
-<Base title={"Review"}>
-  <div class="prose">
-  <h1>{"Review"}</h1>
-  <Planned phase={6} what="spaced review of the questions you missed or were unsure about" live={undefined} />
+<Base title="Review" description="Your review for today: questions and notes sections that are due again.">
+  <div class="page">
+    <h1>Review</h1>
+    <p class="lede" data-summary>Loading your review…</p>
+    <ol class="items" data-items></ol>
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How this works</h2>
+      <p>A question comes here when you get it wrong, or when you say you were unsure or guessed. A notes section comes here when you press "Review later".</p>
+      <p>Each time you know it, it waits longer before it comes back: 1, 3, 7, 16, then 35 days. Get it wrong and it starts again at 1 day. After 35 days and one more "Knew it", it leaves the list.</p>
+      <p class="dim">This list is saved in this browser only.</p>
+    </section>
   </div>
 </Base>
+<script>
+  import { confidence, dueNow, mastered, queue, rate, type RItem } from '../islands/review';
+  const list = document.querySelector<HTMLOListElement>('[data-items]')!;
+  const summary = document.querySelector<HTMLElement>('[data-summary]')!;
+  // mix courses: take one from each course in turn
+  const due = dueNow().sort((a, b) => a.due - b.due);
+  const by: Record<string, RItem[]> = {};
+  due.forEach((x) => (by[x.course] ||= []).push(x));
+  const mixed: RItem[] = [];
+  while (mixed.length < 20 && Object.values(by).some((v) => v.length)) Object.values(by).forEach((v) => { const x = v.shift(); if (x && mixed.length < 20) mixed.push(x); });
+  const total = queue().length;
+  const NAME = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
+  if (!mixed.length) {
+    const next = queue().sort((a, b) => a.due - b.due)[0];
+    summary.textContent = total
+      ? `Nothing is due today. ${total} ${total === 1 ? 'item is' : 'items are'} waiting; the next one is due ${new Date(next.due).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}.`
+      : 'Nothing to review yet. Questions you get wrong, and sections you mark "Review later", will show up here.';
+  } else {
+    summary.textContent = `${mixed.length} to review today${due.length > 20 ? ` (the first 20 of ${due.length})` : ''}.` + (mastered() ? ` You have mastered ${mastered()} so far.` : '');
+  }
+  for (const x of mixed) {
+    const li = document.createElement('li');
+    const task = x.kind === 'section'
+      ? 'Without looking, say or write the main points of this section. Then open it and check.'
+      : x.kind === 'problem' ? 'Solve it again. When you get 100% on Check, it is marked for you.' : 'Answer it again, then say how sure you were.';
+    li.innerHTML = `<p class="meta">${NAME[x.course]}. ${x.topic}. Box ${x.box} of 5</p><p class="t"><a href="${x.url}">${x.title.replace(/</g, '&lt;')}</a></p><p class="dim">${task}</p><div data-c></div>`;
+    list.append(li);
+    if (x.kind === 'section') confidence(li.querySelector('[data-c]')!, (o) => rate(x, o), 'After checking:');
+  }
+</script>
+<style>
+  .page { max-width: 46rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+  .lede { font-size: var(--step-1); }
+  .items { list-style: none; padding: 0; margin: var(--s-5) 0 0; }
+  .items :global(li) { padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .items :global(.meta) { color: var(--graphite); font-size: var(--step--1); margin: 0; }
+  .items :global(.t) { font-size: var(--step-1); font-weight: 700; margin: var(--s-1) 0; }
+  .items :global(.t a) { color: var(--ink); }
+  .items :global(.dim) { color: var(--graphite); margin: 0; }
+  .how { margin-top: var(--s-8); }
+  .how h2 { font-size: var(--step-1); }
+  .dim { color: var(--graphite); }
+</style>

@@ -57,6 +57,9 @@ const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num 
 </Course>
 
 <script>
+  import { remember, sectionButtons } from '../../../islands/review';
+  { const t = document.querySelector('h1')!.textContent!.trim(); const n = location.pathname.match(/topics\/(\d+)/)![1];
+    remember('co', `Topic ${n}: ${t}`); sectionButtons(document.querySelector('.notes')!, 'co', `Topic ${n}`, `Topic ${n}`); }
   const KEY = 'co1:read';
   const read = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
   const mark = () => {

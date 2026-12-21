@@ -180,3 +180,12 @@ export function ds() {
   };
   return dsCache;
 }
+
+// ---------- PoP Test 1 quiz (archived): the Moodle-style question bank ----------
+export interface QuizQ { i: number; t: string; q: string; o: string[]; a: number[]; m: boolean; e: string; why?: string[]; past?: boolean }
+export function popQuiz(): QuizQ[] {
+  const d = 'principles-of-programming/data/';
+  const w = load(['material', 'quiz', 'quiz-more', 'quiz-test1', 'quiz-extra', 'quiz-past', 'quiz-why'].map((f) => `${d}${f}.js`));
+  const why = w.QUIZ_WHY || {};
+  return (w.QUIZ as any[]).map((x, i) => ({ i, t: x.t, q: x.q, o: x.o, a: x.a, m: !!x.m || x.a.length > 1, e: x.e || '', why: x.w || why[x.q + '\u0001' + x.o[0]], past: !!x.p }));
+}

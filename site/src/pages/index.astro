@@ -2,7 +2,7 @@
 // Today: what to study now. The strip at the top is the one bold thing on the site (DESIGN.md).
 // Dates are worked out in the browser, so the page never shows a deadline that has passed.
 import Base from '../layouts/Base.astro';
-import Planned from '../components/Planned.astro';
+import FeedbackForm from '../components/FeedbackForm.astro';
 import { COURSES, COURSE_ORDER, u } from '../lib/site';
 import { deadlines } from '../data/legacy';
 import { whenLabel } from '../lib/dates';
@@ -45,6 +45,12 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
       <p><a href={u('exams/')}>All dates, including past ones</a></p>
     </section>
 
+    <section aria-labelledby="study-h" class="study" data-study hidden>
+      <h2 id="study-h">Study</h2>
+      <p data-review hidden><a href={u('review/')}><span data-review-n></span></a> <span class="dim">Questions and sections that are due again.</span></p>
+      <ul class="cont" data-cont></ul>
+    </section>
+
     <section aria-labelledby="courses-h">
       <h2 id="courses-h">Courses</h2>
       <ul class="course-list" id="courses">
@@ -57,14 +63,25 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
       </ul>
     </section>
 
-    <section aria-labelledby="feedback">
-      <h2 id="feedback">Feedback</h2>
-      <Planned phase={6} what="a short form to report a mistake or suggest something" />
-    </section>
+    <FeedbackForm />
   </div>
 </Base>
 
 <script>
+  import { dueNow, lastRead } from '../islands/review';
+  {
+    const n = dueNow().length, last = lastRead();
+    const NAME: Record<string, string> = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
+    const box = document.querySelector<HTMLElement>('[data-study]')!;
+    if (n) {
+      document.querySelector('[data-review-n]')!.textContent = `${n} ${n === 1 ? 'item' : 'items'} to review today`;
+      document.querySelector<HTMLElement>('[data-review]')!.hidden = false;
+    }
+    const cont = Object.entries(last).sort((a, b) => b[1].at - a[1].at);
+    document.querySelector('[data-cont]')!.innerHTML = cont.map(([c, x]) =>
+      `<li>Continue ${NAME[c]}: <a href="${x.url}">${x.title.replace(/</g, '&lt;')}</a></li>`).join('');
+    box.hidden = !n && !cont.length;
+  }
   import { whenText } from '../lib/dates';
 
   const rows = [...document.querySelectorAll<HTMLLIElement>('[data-soon] li')];
@@ -137,4 +154,9 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   .course-list a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
   .course-list span { color: var(--graphite); font-size: var(--step--1); }
 
+  .study [data-review] a { font-weight: 700; font-size: var(--step-1); color: var(--ink); }
+  .study .dim { color: var(--graphite); }
+  .cont { list-style: none; padding: 0; margin: var(--s-2) 0 0; }
+  .cont :global(li) { margin: var(--s-2) 0 0; }
+  .cont :global(a) { color: var(--ink); font-weight: 600; }
 </style>

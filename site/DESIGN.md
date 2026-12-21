@@ -72,3 +72,9 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
 - Phase 5: all of DS. The old one-page site is split at build time into /ds/weeks/N/ (10 week pages), /ds/practice/ (Exam Lab) and /ds/archive/test-1/.
   - The old script.js runs on each page. copy-legacy.mjs cuts its tab/rail part, shares the logic engine before Week 1's code runs, and runs each week's start-up on its own, so a week that is not on the page cannot stop the others.
   - While it starts, ids from other weeks get a spare element; links to other weeks go to their pages. Saved answers keep the ckc111-* keys.
+- Phase 6: learning features.
+  - Review queue (src/islands/review.ts, key review:v1): wrong, unsure or guessed answers go in; boxes 1, 3, 7, 16, 35 days. Sources: PoP Check (100% asks "Knew it / Unsure / Guessed"), the Test 1 question bank, and "Review later" on every notes section (PoP, CO, DS). /review/ mixes courses, 20 at most.
+  - /progress/ reads the saved keys of all three courses (cca-prog-*, co1:read, ckc111-week*) plus the last 10 results per topic (tries:v1), and lists weak topics.
+  - Continue (continue:v1) on Today; /exams/ lists every date with days left; /search/ uses Pagefind (built site only).
+  - Feedback form at the bottom of Today, the bottom-left note (from the 3rd page; "Not now" = 14 days), and "Report a mistake" on problems, solvers and DS weeks. It posts to a Google Form set in site.ts FEEDBACK; until that is filled in it says "not connected yet" and keeps the text.
+  - PoP archive: the ProgrAss 1 page and the Test 1 question bank (405 questions with the reason for each option).

@@ -1,4 +1,5 @@
 ---
+import ReportMistake from './ReportMistake.astro';
 // One panel of the old DS page (notes, tools, recall, practice, checkpoint), run by the old script.js.
 // Saved answers use the old ckc111-* keys, so progress is shared with the old site.
 import Course from '../layouts/Course.astro';
@@ -31,6 +32,7 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
       </nav>
     )}
   </Fragment>
+  <ReportMistake ref={`${w.name}`} />
 </Course>
 <script is:inline define:vars={{ to, pfx }}>
   // The old script finds every week's elements by id; on this page only one week exists, so missing ids get a
@@ -58,6 +60,13 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
   });
 </script>
 <script is:inline src={u('legacy/ds/script.js')}></script>
+<script>
+  import { remember, sectionButtons } from '../islands/review';
+  const root = document.querySelector<HTMLElement>('.ds-legacy')!;
+  const name = document.title.split(' · ')[0];
+  if (/^Week/.test(name)) remember('ds', name);
+  sectionButtons(root, 'ds', name.split(':')[0], name.split(':')[0]);
+</script>
 <style>
   .meta { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-2); }
   .pager { display: flex; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--rule); }

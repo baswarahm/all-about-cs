@@ -60,3 +60,8 @@ select, input.field {
   color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input);
 }
 input.field[aria-invalid='true'] { border-color: var(--bad); }
+
+/* confidence buttons (review queue) */
+.conf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: var(--s-3) 0; }
+.conf > span { font-weight: 700; margin-right: var(--s-2); }
+.conf-done { color: var(--graphite); font-size: var(--step--1); margin: var(--s-3) 0; }

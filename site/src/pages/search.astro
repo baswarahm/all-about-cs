@@ -1,10 +1,33 @@
 ---
+// Search across every page (Pagefind index, built after astro build). It does not work in dev mode.
 import Base from '../layouts/Base.astro';
-import Planned from '../components/Planned.astro';
+import { u } from '../lib/site';
 ---
-<Base title={"Search"}>
-  <div class="prose">
-  <h1>{"Search"}</h1>
-  <Planned phase={7} what="search across all notes" live={undefined} />
+<Base title="Search" description="Search all notes, questions and tools.">
+  <div class="page" data-pagefind-ignore>
+    <h1>Search</h1>
+    <div id="search" data-bundle={u('pagefind/')}></div>
+    <noscript><p>Search needs JavaScript.</p></noscript>
   </div>
+  <link slot="head" rel="stylesheet" href={u('pagefind/pagefind-ui.css')} />
 </Base>
+<script>
+  const host = document.querySelector<HTMLElement>('#search')!;
+  const base = host.dataset.bundle!;
+  const s = document.createElement('script');
+  s.src = base + 'pagefind-ui.js';
+  s.onload = () => {
+    const ui = new (window as any).PagefindUI({ element: '#search', bundlePath: base, showSubResults: true, resetStyles: false,
+      translations: { placeholder: 'Search notes, questions and tools', zero_results: 'Nothing found for [SEARCH_TERM].' } });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) ui.triggerSearch(q);
+    host.querySelector('input')?.focus();
+  };
+  s.onerror = () => { host.innerHTML = '<p>Search is not ready here. It works on the built site (npm run build).</p>'; };
+  document.head.append(s);
+</script>
+<style>
+  .page { max-width: 46rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+  #search { --pagefind-ui-primary: var(--ink); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--paper); --pagefind-ui-border: var(--graphite);
+    --pagefind-ui-tag: var(--paper-2); --pagefind-ui-border-radius: 4px; --pagefind-ui-font: var(--font-body); }
+</style>

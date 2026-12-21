@@ -5,6 +5,7 @@ import '../styles/base.css';
 import TopBar from '../components/TopBar.astro';
 import BottomTabs from '../components/BottomTabs.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import FeedbackNote from '../components/FeedbackNote.astro';
 import { COURSES, u, type CourseId } from '../lib/site';
 
 interface Props {
@@ -54,6 +55,7 @@ const icon = course ?? 'hub';
       </main>
     </div>
     <SiteFooter />
+    <FeedbackNote />
     <BottomTabs course={course} />
   </body>
 </html>

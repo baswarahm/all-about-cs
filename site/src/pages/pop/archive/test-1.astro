@@ -1,8 +1,78 @@
 ---
+// Test 1 is over. Its question bank stays here for revision: pick a topic, answer, check, read why.
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import '../../../styles/problem.css';
+import { popNotes, popQuiz } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const qs = popQuiz();
+const notes = popNotes();
+const topics = [...new Set(qs.map((q) => q.t))].map((t) => ({ t, title: notes.find((n: { id: string }) => n.id === t)?.title || t, n: qs.filter((q) => q.t === t).length }));
 ---
-<Course title={"Test 1 mock (archived)"} course="pop">
-  <h1>{"Test 1 mock (archived)"}</h1>
-  <Planned phase={3} what="the archived Test 1 mock" live={"https://cs2627.dev/principles-of-programming/#/quiz"} />
+<Course title="Test 1 archive" course="pop" description="CCA101 Test 1 question bank for revision.">
+  <p class="meta"><a href={u('pop/archive/')}>Archive</a></p>
+  <h1>Test 1 question bank</h1>
+  <p class="lede">Test 1 is over. These {qs.length} questions are still good revision for the final exam. Some have one answer; others say "select one or more".</p>
+  <p><label for="topic">Topic</label>
+    <select id="topic" class="field" data-topic>
+      <option value="">All topics ({qs.length})</option>
+      <option value="past">Only the real past paper</option>
+      {topics.map((t) => <option value={t.t}>{t.title} ({t.n})</option>)}
+    </select></p>
+  <ol class="quiz" data-quiz>
+    {qs.map((q) => (
+      <li data-t={q.t} data-past={q.past ? '1' : undefined} data-i={q.i}>
+        <fieldset>
+          <legend><span set:html={q.q} />{q.m && <span class="dim"> Select one or more.</span>}</legend>
+          {q.o.map((o, k) => <label class="opt"><input type={q.m ? 'checkbox' : 'radio'} name={`q${q.i}`} value={k} /> <span set:html={o} /></label>)}
+        </fieldset>
+        <button type="button" class="btn" data-check>Check</button>
+        <div class="out" data-out hidden>
+          <div data-res></div>
+          <div class="conf-host" data-conf></div>
+          <div class="why"><p set:html={q.e} />{q.why && <ol type="a">{q.why.map((w) => <li set:html={w} />)}</ol>}</div>
+        </div>
+        <script type="application/json" set:html={JSON.stringify({ a: q.a, t: q.t, title: q.q.replace(/<[^>]+>/g, '').slice(0, 90) })} />
+      </li>
+    ))}
+  </ol>
 </Course>
+<script>
+  import { confidence, rate } from '../../../islands/review';
+  const sel = document.querySelector<HTMLSelectElement>('[data-topic]')!;
+  const items = [...document.querySelectorAll<HTMLLIElement>('[data-quiz] > li')];
+  const filter = () => items.forEach((li) => { li.hidden = sel.value === 'past' ? !li.dataset.past : !!sel.value && li.dataset.t !== sel.value; });
+  sel.addEventListener('change', filter);
+  const want = new URLSearchParams(location.search).get('q');
+  items.forEach((li) => {
+    const d = JSON.parse(li.querySelector('script')!.textContent!) as { a: number[]; t: string; title: string };
+    const btn = li.querySelector<HTMLButtonElement>('[data-check]')!;
+    btn.addEventListener('click', () => {
+      const picked = [...li.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => +x.value).sort();
+      if (!picked.length) { li.querySelector('[data-res]')!.innerHTML = '<p class="banner info">Choose an answer first.</p>'; li.querySelector<HTMLElement>('[data-out]')!.hidden = false; return; }
+      const ok = picked.join() === [...d.a].sort().join();
+      const letters = d.a.map((k) => String.fromCharCode(97 + k)).join(', ');
+      li.querySelector('[data-res]')!.innerHTML = ok ? '<p class="banner ok">Correct.</p>' : `<p class="banner bad">Not quite. The answer is ${letters}.</p>`;
+      li.querySelectorAll<HTMLLabelElement>('.opt').forEach((l, k) => l.classList.toggle('right', d.a.includes(k)));
+      li.querySelector<HTMLElement>('[data-out]')!.hidden = false;
+      const item = { id: `pop:quiz:${li.dataset.i}`, course: 'pop' as const, topic: 'Test 1', title: d.title, url: `${location.pathname}?q=${li.dataset.i}#q${li.dataset.i}`, kind: 'quiz' as const };
+      if (!ok) rate(item, 'wrong'); else confidence(li.querySelector('[data-conf]')!, (o) => rate(item, o));
+    });
+    li.id = `q${li.dataset.i}`;
+  });
+  if (want) { items.forEach((li) => (li.hidden = li.dataset.i !== want)); }
+</script>
+<style>
+  .meta { font-weight: 600; margin-bottom: var(--s-2); }
+  .lede { font-size: var(--step-1); }
+  .quiz { padding: 0; list-style: none; counter-reset: q; }
+  .quiz > li { padding: var(--s-5) 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  label[for="topic"] { display: block; font-weight: 700; }
+  fieldset { border: 0; padding: 0; margin: 0 0 var(--s-3); min-width: 0; }
+  legend { font-weight: 600; margin-bottom: var(--s-3); padding: 0; }
+  legend :global(pre) { font-weight: 400; }
+  .opt { display: flex; gap: var(--s-2); align-items: baseline; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); border-radius: var(--r-input); margin-top: var(--s-2); cursor: pointer; }
+  .opt.right { border-color: var(--ok); }
+  .why { color: var(--ink); }
+  .why ol { padding-left: 1.4em; }
+  .dim { color: var(--graphite); font-weight: 400; }
+</style>

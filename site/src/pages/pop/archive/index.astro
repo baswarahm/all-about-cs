@@ -1,8 +1,33 @@
 ---
+// ProgrAss 1 and Test 1 are over. This page is the way in to what is left of them (not in the menus, like the old site).
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import { popAllProblems } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const n = popAllProblems().length;
 ---
-<Course title={"Archive"} course="pop">
-  <h1>{"Archive"}</h1>
-  <Planned phase={3} what="ProgrAss 1 and Test 1 pages" live={"https://cs2627.dev/principles-of-programming/#/archive"} />
+<Course title="Archive" course="pop" description="CCA101 archive: ProgrAss 1 and Test 1.">
+  <h1>Archive</h1>
+  <p class="lede">These assessments are done. Everything from them still works, with your progress saved, and it is still good practice for the final exam.</p>
+  <dl class="parts">
+    <dt><a href={u('pop/practice/')}>ProgrAss 1 practice</a></dt>
+    <dd>All {n} coding problems with hidden tests and the same penalties. <span data-solved></span></dd>
+    <dt><a href={u('pop/mock/?result')}>Last mock ProgrAss result</a></dt>
+    <dd>Your marks and the warnings recorded in your last timed mock.</dd>
+    <dt><a href={u('pop/archive/test-1/')}>Test 1 question bank</a></dt>
+    <dd>The Moodle-style multiple choice questions, with the reason for every option.</dd>
+  </dl>
 </Course>
+<script>
+  let s = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)!;
+    if (k.startsWith('cca-prog-')) { try { if (JSON.parse(localStorage.getItem(k)!).best > 0) s++; } catch {} }
+  }
+  if (s) document.querySelector('[data-solved]')!.textContent = `You have solved ${s}.`;
+</script>
+<style>
+  .lede { font-size: var(--step-1); }
+  .parts dt { margin-top: var(--s-4); font-size: var(--step-1); font-weight: 700; }
+  .parts dt a { color: var(--ink); }
+  .parts dd { margin: var(--s-1) 0 0; color: var(--graphite); }
+</style>

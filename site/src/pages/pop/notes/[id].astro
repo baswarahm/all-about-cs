@@ -70,6 +70,8 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
 </Course>
 
 <script>
+  import { remember, sectionButtons } from '../../../islands/review';
+  { const t = document.querySelector('h1')!.textContent!.trim(); remember('pop', t); sectionButtons(document.querySelector('.notes')!, 'pop', t, t); }
   // mark the section you are reading in "On this page"
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
   const io = new IntersectionObserver((entries) => {

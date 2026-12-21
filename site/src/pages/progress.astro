@@ -1,10 +1,118 @@
 ---
+// Progress: how far you are in each course, read from what this browser has saved (old keys included).
 import Base from '../layouts/Base.astro';
-import Planned from '../components/Planned.astro';
+import { co, ds, popAllProblems, groupOf, GROUPS } from '../data/legacy';
+import { u } from '../lib/site';
+const probs = popAllProblems().map((p) => ({ id: p.id, g: groupOf(p) }));
+const groups = GROUPS.filter((g) => probs.some((p) => p.g === g)).map((g) => ({ g, ids: probs.filter((p) => p.g === g).map((p) => p.id) }));
+const topics = co().topics.map((t) => ({ n: t.num, title: t.title, keys: t.sections.map((s) => `${t.id}/${s.id}`) }));
+const weeks = ds().weeks.map((w) => ({ slug: w.slug, name: w.name, title: w.title }));
 ---
-<Base title={"Progress"}>
-  <div class="prose">
-  <h1>{"Progress"}</h1>
-  <Planned phase={6} what="how well you know each topic, and your weak topics" live={undefined} />
+<Base title="Progress" description="Your progress in each course, saved in this browser.">
+  <div class="page">
+    <h1>Progress</h1>
+    <p class="lede">Saved in this browser only. Bars show how much you have done; "last 10" shows how many of your last 10 answers in that topic were right.</p>
+
+    <section aria-labelledby="weak-h" data-weak-box hidden>
+      <h2 id="weak-h">Weak topics</h2>
+      <ul class="weak" data-weak></ul>
+    </section>
+
+    <section aria-labelledby="pop-h">
+      <h2 id="pop-h">Principles of Programming</h2>
+      <ul class="bars">
+        {groups.map((x) => (
+          <li data-ids={x.ids.join(' ')} data-topic={`pop:${x.g}`}>
+            <a href={u(`pop/practice/?topic=${encodeURIComponent(x.g)}`)}>{x.g}</a>
+            <span class="bar" aria-hidden="true"><i></i></span><span class="num" data-num>0 of {x.ids.length} solved</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="co-h">
+      <h2 id="co-h">Computer Organisation</h2>
+      <ul class="bars">
+        {topics.map((t) => (
+          <li data-read={t.keys.join(' ')} data-topic={`co:Topic ${t.n}`}>
+            <a href={u(`co/topics/${t.n}/`)}>Topic {t.n}: {t.title}</a>
+            <span class="bar" aria-hidden="true"><i></i></span><span class="num" data-num>0 of {t.keys.length} sections</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="ds-h">
+      <h2 id="ds-h">Discrete Structures</h2>
+      <ul class="bars">
+        {weeks.map((w) => (
+          <li data-ds={`ckc111-week${w.slug}`} data-topic={`ds:${w.name}`}>
+            <a href={u(`ds/weeks/${w.slug}/`)}>{w.name}: {w.title}</a>
+            <span class="bar" aria-hidden="true"><i></i></span><span class="num" data-num>0 of 10 practice tried</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="rv-h">
+      <h2 id="rv-h">Review</h2>
+      <p data-rv>Nothing in your review yet.</p>
+      <p><a href={u('review/')}>Open today's review</a></p>
+    </section>
   </div>
 </Base>
+<script>
+  import { mastered, queue, tries } from '../islands/review';
+  const j = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+  const set = (li: HTMLElement, done: number, total: number, text: string) => {
+    li.querySelector<HTMLElement>('.bar i')!.style.width = `${total ? Math.round((100 * done) / total) : 0}%`;
+    li.querySelector('[data-num]')!.textContent = text;
+  };
+  const t = tries();
+  const last10 = (li: HTMLElement) => {
+    const r = t[li.dataset.topic!];
+    return r?.length ? `. Last 10: ${r.filter(Boolean).length} of ${r.length} right` : '';
+  };
+  document.querySelectorAll<HTMLElement>('[data-ids]').forEach((li) => {
+    const ids = li.dataset.ids!.split(' ');
+    const n = ids.filter((id) => (j('cca-prog-' + id)?.best || 0) > 0).length;
+    set(li, n, ids.length, `${n} of ${ids.length} solved` + last10(li));
+  });
+  const read = j('co1:read') || {};
+  document.querySelectorAll<HTMLElement>('[data-read]').forEach((li) => {
+    const ks = li.dataset.read!.split(' '), n = ks.filter((k) => read[k]).length;
+    set(li, n, ks.length, `${n} of ${ks.length} sections` + last10(li));
+  });
+  document.querySelectorAll<HTMLElement>('[data-ds]').forEach((li) => {
+    const s = j(li.dataset.ds!);
+    let n = 0; for (let i = 0; i < 10; i++) if (String(s?.attempts?.['p' + i] || '').trim().length >= 4) n++;
+    set(li, n, 10, `${n} of 10 practice tried` + last10(li));
+  });
+  const weak = Object.entries(t).filter(([, r]) => r.length >= 3 && r.filter(Boolean).length / r.length < 0.6);
+  if (weak.length) {
+    document.querySelector<HTMLElement>('[data-weak-box]')!.hidden = false;
+    const NAME: Record<string, string> = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
+    document.querySelector('[data-weak]')!.innerHTML = weak.map(([k, r]) => {
+      const [c, topic] = k.split(/:(.*)/);
+      const link = document.querySelector<HTMLAnchorElement>(`[data-topic="${CSS.escape(k)}"] a`);
+      return `<li>${NAME[c]}: ${link ? `<a href="${link.href}">${topic}</a>` : topic}. ${r.filter(Boolean).length} of ${r.length} right</li>`;
+    }).join('');
+  }
+  const q = queue();
+  if (q.length || mastered()) {
+    const boxes = [1, 2, 3, 4, 5].map((b) => q.filter((x) => x.box === b).length);
+    document.querySelector('[data-rv]')!.textContent = `${q.length} in your review (box 1 to 5: ${boxes.join(', ')}). Mastered: ${mastered()}.`;
+  }
+</script>
+<style>
+  .page { max-width: 52rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+  .lede { font-size: var(--step-1); }
+  section { margin-top: var(--s-7); }
+  .bars { list-style: none; padding: 0; margin: 0; }
+  .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: var(--s-1) var(--s-4); align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); margin: 0; }
+  .bars a { color: var(--ink); font-weight: 600; }
+  .bar { height: .5rem; background: var(--paper-2); border-radius: var(--r-pill); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+  .num { grid-column: 1 / -1; color: var(--graphite); font-size: var(--step--1); }
+  .weak { padding-left: 1.2em; }
+</style>

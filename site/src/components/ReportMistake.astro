@@ -1,0 +1,15 @@
+---
+// "Report a mistake": opens the feedback form on the main page, set to "wrong answer", with this item named.
+import { u } from '../lib/site';
+interface Props { ref: string }
+---
+<p class="report"><a href={u('#feedback')} data-report={Astro.props.ref}>Report a mistake</a></p>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-report]').forEach((a) => a.addEventListener('click', () => {
+    try { sessionStorage.setItem('feedback:from', location.pathname); sessionStorage.setItem('feedback:pre', JSON.stringify({ ref: a.dataset.report })); } catch {}
+  }));
+</script>
+<style>
+  .report { margin-top: var(--s-6); font-size: var(--step--1); }
+  .report a { color: var(--graphite); }
+</style>

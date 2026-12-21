@@ -2,6 +2,7 @@
 // penalty regime, model answer. Same rules and saved data as the old site (app.js viewProblem).
 import type { LegacyProblem, LegacyTest, RunResult } from './legacy';
 import { esc, pop, progState, saveProg, type PaMock } from './store';
+import { confidence, rate } from './review';
 import { codeEditor } from './editor';
 
 export const FREE_CHECKS = 20;
@@ -154,6 +155,11 @@ export function mountProblem(host: HTMLElement, p: LegacyProblem, opts: Opts = {
           : `<p class="banner bad">Precheck: ${res.compileError ? 'it did not compile.' : `${passed} of ${idxs.length} example tests pass.`}</p>`;
       }
       results.innerHTML = banner + (res.note ? `<p class="small dim">${esc(res.note)}</p>` : '') + renderResults(p, idxs, res, all && allPass);
+      if (all && !inMock) {
+        const item = { id: `pop:${p.id}`, course: 'pop' as const, topic: ['Sequence', 'Selection', 'Repetition', 'Files', 'Functions', 'Arrays', 'Pointers'].find((g) => (p.topic || '').startsWith(g)) || 'Other', title: p.title, url: location.pathname + location.search, kind: 'problem' as const };
+        if (!allPass) rate(item, 'wrong');
+        else { const c = document.createElement('div'); results.prepend(c); confidence(c, (o) => rate(item, o)); }
+      }
     } catch (err) {
       results.innerHTML = `<p class="banner bad">Couldn't run your code: ${esc((err as Error).message || err)}. Check your internet, then try again.</p>`;
     } finally {

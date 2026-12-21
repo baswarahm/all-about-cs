@@ -1,4 +1,5 @@
 ---
+import ReportMistake from '../../../components/ReportMistake.astro';
 // One CO solver: type your own numbers and see the working in the lecture-slide steps.
 import Course from '../../../layouts/Course.astro';
 import CoScripts from '../../../components/CoScripts.astro';
@@ -25,6 +26,7 @@ const prev = all[i - 1], next = all[i + 1];
     {prev ? <a href={u(`co/tools/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
     {next && <a href={u(`co/tools/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}
   </nav>
+  <ReportMistake ref={`solver ${Astro.params.id}`} />
 </Course>
 <script>
   import { mountTool } from '../../../islands/co-tools';

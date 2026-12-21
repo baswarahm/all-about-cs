@@ -1,0 +1,69 @@
+---
+// The feedback form at the bottom of the Today page (PLAN.md section 12). Sends straight to a Google Form.
+import { FEEDBACK } from '../lib/site';
+---
+<section aria-labelledby="feedback" class="fb">
+  <h2 id="feedback">Feedback</h2>
+  <p>Found a mistake, something confusing, or an idea? Tell me here. Any language is fine.</p>
+  <form data-fb data-action={FEEDBACK.action} data-entry={JSON.stringify(FEEDBACK.entry)}>
+    <p><label for="fb-type">What is this about?</label>
+      <select id="fb-type" name="type" class="field">
+        <option>Bug: something does not work</option>
+        <option value="Wrong answer">Wrong answer in notes or questions</option>
+        <option value="Design">Design, or hard to use</option>
+        <option value="Idea">Idea for a new feature</option>
+        <option>Other</option>
+      </select></p>
+    <p><label for="fb-msg">Your message</label>
+      <textarea id="fb-msg" name="message" rows="5" required class="field"></textarea></p>
+    <p><label for="fb-name">Name <span class="dim">(optional)</span></label>
+      <input id="fb-name" name="name" class="field" autocomplete="nickname" /></p>
+    <p class="dim small" data-about>The page you came from, your device type (phone or computer) and light or dark mode are sent too. Nothing else: no email, no student ID, no tracking.</p>
+    <p><button type="submit" class="send">Send feedback</button></p>
+    <p data-status role="status"></p>
+  </form>
+</section>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-fb]')!;
+  const status = f.querySelector<HTMLElement>('[data-status]')!;
+  const msg = f.querySelector<HTMLTextAreaElement>('#fb-msg')!;
+  let from = '';
+  try {
+    from = sessionStorage.getItem('feedback:from') || '';
+    const pre = JSON.parse(sessionStorage.getItem('feedback:pre') || 'null');
+    if (pre) { f.querySelector<HTMLSelectElement>('#fb-type')!.value = 'Wrong answer'; if (!msg.value) msg.value = `About ${pre.ref}: `; }
+    msg.value ||= localStorage.getItem('feedback:draft') || '';
+  } catch {}
+  if (from) f.querySelector('[data-about]')!.textContent = `Sent with it: the page you came from (${from}), your device type and light or dark mode. Nothing else: no email, no student ID, no tracking.`;
+  msg.addEventListener('input', () => { try { localStorage.setItem('feedback:draft', msg.value); } catch {} });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const action = f.dataset.action!, entry = JSON.parse(f.dataset.entry!) as Record<string, string>;
+    if (!action) { status.textContent = 'Not sent: the feedback form is not connected yet. Your text is kept here.'; return; }
+    const body = new URLSearchParams();
+    const val: Record<string, string> = {
+      type: f.querySelector<HTMLSelectElement>('#fb-type')!.value, message: msg.value,
+      name: f.querySelector<HTMLInputElement>('#fb-name')!.value, page: from || location.pathname,
+      device: `${matchMedia('(max-width: 767px)').matches ? 'phone' : 'computer'}, ${document.documentElement.dataset.theme || 'light'}`,
+    };
+    for (const k in entry) if (entry[k]) body.append(entry[k], val[k]);
+    status.textContent = 'Sending…';
+    try {
+      await fetch(action, { method: 'POST', mode: 'no-cors', body });
+      status.textContent = 'Thanks, your feedback was sent.';
+      f.reset();
+      try { localStorage.removeItem('feedback:draft'); sessionStorage.removeItem('feedback:pre'); localStorage.setItem('feedback:note', 'sent'); } catch {}
+    } catch {
+      status.textContent = 'Not sent. Check your internet and try again. Your text is kept.';
+    }
+  });
+</script>
+<style>
+  .fb { max-width: 38rem; }
+  label { display: block; font-weight: 700; margin-bottom: var(--s-1); }
+  .field { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input); padding: var(--s-2) var(--s-3); min-height: 2.75rem; }
+  .dim { color: var(--graphite); font-weight: 400; }
+  .small { font-size: var(--step--1); }
+  .send { font: inherit; font-weight: 700; color: var(--paper); background: var(--ink); border: 0; border-radius: var(--r-input); min-height: 2.75rem; padding: 0 var(--s-5); cursor: pointer; }
+  [data-status] { font-weight: 600; min-height: 1.5em; }
+</style>
