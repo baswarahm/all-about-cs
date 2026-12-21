@@ -5,12 +5,12 @@ import Base from '../layouts/Base.astro';
 import Planned from '../components/Planned.astro';
 import { COURSES, COURSE_ORDER, u } from '../lib/site';
 import { deadlines } from '../data/legacy';
-import { shortDate } from '../lib/dates';
+import { whenLabel } from '../lib/dates';
 
 const items = deadlines().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((d) => {
   const parts = d.detail.split(' · ');
   const rest = parts.slice(1);   // first part: the date or the week, shown in its own column
-  return { ...d, when: d.exact ? shortDate(d.start) : parts[0], rest, facts: parts };
+  return { ...d, when: whenLabel(d), rest, facts: parts };
 });
 const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Programming', all: 'All courses' } as const;
 ---
@@ -112,7 +112,7 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   /* coming up: a timetable, not cards */
   .timetable { list-style: none; padding: 0; margin: 0 0 var(--s-4); }
   .timetable li {
-    display: grid; grid-template-columns: 7.5rem 1fr 11rem; gap: var(--s-1) var(--s-4); align-items: baseline;
+    display: grid; grid-template-columns: 9.5rem 1fr 11rem; gap: var(--s-1) var(--s-4); align-items: baseline;
     padding: var(--s-3) 0; border-bottom: 1px solid var(--rule);
   }
   .timetable li + li { margin-top: 0; }

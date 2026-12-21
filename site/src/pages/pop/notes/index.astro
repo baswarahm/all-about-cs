@@ -1,8 +1,27 @@
 ---
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import { popNotes } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const notes = popNotes();
 ---
-<Course title={"Notes"} course="pop">
-  <h1>{"Notes"}</h1>
-  <Planned phase={3} what="all notes with Try it code" live={"https://cs2627.dev/principles-of-programming/#/material"} />
+<Course title="Notes" course="pop" description="CCA101 Principles of Programming notes, week by week.">
+  <h1>Notes</h1>
+  <p class="lede">Written from the lecture slides and labs, in the order of the course.</p>
+  <ol class="nlist">
+    {notes.map((n) => (
+      <li>
+        <a href={u(`pop/notes/${n.id}/`)}>{n.title}</a>
+        <span class="dim">{n.week}{n.test?.length ? `. In ${n.test.join(' and ')}.` : ''}</span>
+      </li>
+    ))}
+  </ol>
 </Course>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .dim { color: var(--graphite); font-size: var(--step--1); }
+  .nlist { list-style: none; padding: 0; margin: var(--s-5) 0 0; }
+  .nlist li { display: flex; flex-direction: column; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .nlist li + li { margin-top: 0; }
+  .nlist a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
+</style>

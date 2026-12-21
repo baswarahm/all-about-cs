@@ -28,12 +28,18 @@ const icon = course ?? 'hub';
     <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#12161c" media="(prefers-color-scheme: dark)" />
     <!-- same key as the old site (shared/theme.js), so the light/dark choice carries over -->
-    <script is:inline>
+    <script is:inline data-mock={u('pop/mock/')}>
       (function () {
         var t = null;
         try { t = localStorage.getItem('cs:theme'); } catch (e) {}
         if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
+        // a mock ProgrAss is running: like the old site, only the mock page may be open
+        try {
+          var m = JSON.parse(localStorage.getItem('cca-pa-mock') || 'null');
+          var mock = document.currentScript.dataset.mock;
+          if (m && !m.finished && location.pathname !== mock) location.replace(mock);
+        } catch (e) {}
       })();
     </script>
   </head>

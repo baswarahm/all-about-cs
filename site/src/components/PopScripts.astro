@@ -1,0 +1,16 @@
+---
+// The old site's PoP scripts (copied into public/legacy/pop/ by scripts/copy-legacy.mjs).
+// They are classic scripts, so they run before the page's own module scripts.
+import { u } from '../lib/site';
+interface Props { generator?: boolean; lockdown?: boolean }
+const { generator = false, lockdown = true } = Astro.props;
+---
+<script is:inline src={u('legacy/pop/jscpp.bundle.js')} defer></script>
+<script is:inline src={u('legacy/pop/build-source.js')}></script>
+<script is:inline src={u('legacy/pop/runner.js')}></script>
+{generator && <script is:inline src={u('legacy/pop/generator.js')}></script>}
+{lockdown && <script is:inline src={u('legacy/pop/lockdown.js')}></script>}
+<style is:global>
+  /* the old lockdown.js draws its boxes with the old site's colour names */
+  :root { --sheet: var(--paper); --pen: var(--bad); --sans: var(--font-body); --serif: var(--font-body); }
+</style>

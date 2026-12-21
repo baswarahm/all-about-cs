@@ -1,0 +1,44 @@
+---
+// A generated question: /pop/practice/gen/?id=gen~<type>~<seed>. Built in the browser by the old generator.js.
+import Course from '../../../../layouts/Course.astro';
+import PopScripts from '../../../../components/PopScripts.astro';
+import '../../../../styles/notes.css';
+import '../../../../styles/problem.css';
+import { u } from '../../../../lib/site';
+---
+<Course title="Generated question" course="pop">
+  <PopScripts generator />
+  <nav class="crumbs" aria-label="Generator" data-base={u('pop/practice/gen/')}>
+    <a href={u('pop/generator/')}>Back to the generator</a>
+    <span>
+      <button type="button" class="btn quiet" data-same>Another of this type</button>
+      <button type="button" class="btn quiet" data-any>Random type</button>
+    </span>
+  </nav>
+  <div data-head><p class="dim">Making the question…</p></div>
+  <div data-problem></div>
+</Course>
+
+<script>
+  import { mountProblem, problemHead } from '../../../../islands/problem';
+  import { openGenerated } from '../../../../islands/gen';
+  const base = document.querySelector<HTMLElement>('[data-base]')!.dataset.base!;
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const p = window.Generator.parseId(id);
+  const head = document.querySelector<HTMLElement>('[data-head]')!;
+  if (!p) {
+    head.innerHTML = `<h1>Question not found</h1><p>This address has no valid question code. <a href="${base}../../generator/">Make a new question</a>.</p>`;
+    document.querySelector<HTMLElement>('[data-same]')!.hidden = true;
+  } else {
+    head.innerHTML = problemHead(p);
+    document.title = `${p.title} · CCA101`;
+    mountProblem(document.querySelector<HTMLElement>('[data-problem]')!, p);
+    document.querySelector('[data-same]')!.addEventListener('click', () => openGenerated(id.split('~')[1], base));
+  }
+  document.querySelector('[data-any]')!.addEventListener('click', () => openGenerated(window.Generator.randomKey('Any'), base));
+</script>
+
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2); margin-bottom: var(--s-4); font-size: var(--step--1); }
+  .crumbs .btn { min-height: 2.25rem; padding: 0 var(--s-2); font-size: var(--step--1); }
+</style>

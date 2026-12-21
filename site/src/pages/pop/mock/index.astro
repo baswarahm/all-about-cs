@@ -1,0 +1,221 @@
+---
+// Mock ProgrAss 2: 6 questions in 2 hours with exam lockdown. Same rules and saved data as the old site
+// (cca-pa-mock, cca-pa-warnings, cca-mock-src). All questions open on this one page, so lockdown never has
+// to stop you from leaving: while a mock runs, every other page sends you back here (see Base.astro).
+import Course from '../../../layouts/Course.astro';
+import PopScripts from '../../../components/PopScripts.astro';
+import '../../../styles/notes.css';
+import '../../../styles/problem.css';
+import { popAllProblems } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+
+const POOL_SETS = ['week9', 'week10', 'week11', 'week12', 'pointers', 'pa2past'];
+const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
+---
+<Course title="Mock ProgrAss 2" course="pop" description="A 2-hour mock of the CCA101 ProgrAss 2, with exam lockdown.">
+  <PopScripts generator />
+
+  <div data-intro hidden>
+    <h1>Mock ProgrAss 2</h1>
+    <p class="lede">6 questions in 2 hours: 1 easy, 2 medium and 3 hard, on functions, arrays, 2D arrays, pointers and dynamic arrays, with past-paper style questions. It is a little harder than the real ProgrAss 2.</p>
+    <ul>
+      <li>It runs in locked mode, like the real one. Copy, paste, right-click and some shortcuts are blocked. Leaving the window or full screen is recorded.</li>
+      <li>Same marking as CodeRunner: 20 free checks per question, then a penalty.</li>
+      <li>Model answers stay locked until you finish.</li>
+    </ul>
+    <div class="start">
+      <label for="src">Questions from</label>
+      <select id="src">
+        <option value="gen">the generator (new every time)</option>
+        <option value="bank">the question bank</option>
+        <option value="mix">a mix of both</option>
+      </select>
+      <button type="button" class="btn primary" data-start>Start the mock (2 hours)</button>
+    </div>
+    <p data-last hidden><a href="?result">See your last result</a></p>
+  </div>
+
+  <div data-run hidden>
+    <div class="mock-bar">
+      <nav aria-label="Questions" data-qs></nav>
+      <p class="timer"><span class="dim small">Time left</span> <b data-timer>--:--</b></p>
+      <button type="button" class="btn" data-finish>Finish attempt</button>
+    </div>
+    <div data-head></div>
+    <div data-problem></div>
+  </div>
+
+  <div data-result hidden></div>
+
+  <script type="application/json" data-pool set:html={JSON.stringify(pool).replace(/</g, '\\u003c')} />
+  <span data-urls data-practice={u('pop/practice/')} data-gen={u('pop/practice/gen/')} hidden></span>
+</Course>
+
+<script>
+  import type { LegacyProblem } from '../../../islands/legacy';
+  import { activeMock, esc, pop, progState, saveProg, type PaMock } from '../../../islands/store';
+  import { mountProblem, problemHead } from '../../../islands/problem';
+
+  const MINUTES = 120, SHAPE = [1, 2, 2, 3, 3, 3];
+  const GEN_GROUPS = ['Functions', 'Arrays', 'Mixed', 'PA2 style'];
+  const POOL: LegacyProblem[] = JSON.parse(document.querySelector('[data-pool]')!.textContent!);
+  const urls = document.querySelector<HTMLElement>('[data-urls]')!.dataset;
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const shuffle = <T,>(a: T[]) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const byId = (id: string): LegacyProblem | null => (id.startsWith('gen~') ? window.Generator.parseId(id) : POOL.find((p) => p.id === id) ?? null);
+  const link = (id: string) => (id.startsWith('gen~') ? `${urls.gen}?id=${encodeURIComponent(id)}` : `${urls.practice}${id}/`);
+  const clock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+
+  // same picking rules as the old site: one question per slot, from the bank, the generator, or a mix
+  function pick(src: string): string[] {
+    const taken: Record<string, boolean> = {};
+    const fromBank = (level: number) => {
+      let pool = POOL.filter((p) => p.level === level && !taken[p.id]);
+      const past = pool.filter((p) => p.set === 'pa2past');
+      if (past.length && Math.random() < 0.4) pool = past;
+      if (!pool.length) return null;
+      const p = shuffle(pool)[0]; taken[p.id] = true; return p.id;
+    };
+    const fromGen = (level: number) => {
+      const fams = shuffle(window.Generator.families.filter((f) => f.level === level && GEN_GROUPS.includes(f.group) && !taken[f.key]));
+      if (!fams.length) return null;
+      taken[fams[0].key] = true;
+      return `gen~${fams[0].key}~${window.Generator.randomSeed()}`;
+    };
+    return SHAPE.map((level, i) => {
+      const useGen = src === 'gen' || (src === 'mix' && i % 2 === 0);
+      return (useGen && fromGen(level)) || fromBank(level) || fromGen(level)!;
+    });
+  }
+
+  function show(which: 'intro' | 'run' | 'result') {
+    for (const k of ['intro', 'run', 'result']) $(`[data-${k}]`).hidden = k !== which;
+  }
+
+  // ---- before a mock ----
+  function intro() {
+    show('intro');
+    const src = $<HTMLSelectElement>('#src');
+    src.value = pop.get('mock-src', 'gen');
+    const last = pop.get<PaMock | null>('pa-mock', null);
+    $('[data-last]').hidden = !(last && last.finished);
+    $('[data-start]').onclick = () => {
+      pop.set('mock-src', src.value);
+      const ids = pick(src.value);
+      pop.set('pa-mock', { ids, start: Date.now(), end: Date.now() + MINUTES * 60000, finished: false, codes: {}, checks: {}, best: {} });
+      pop.set('pa-warnings', []);
+      window.Lockdown.enterFullscreen();
+      run(0);
+    };
+  }
+
+  // ---- during a mock ----
+  let timer: number | undefined;
+  function run(q: number) {
+    const m = activeMock()!;
+    q = Math.min(Math.max(0, q), m.ids.length - 1);
+    show('run');
+    history.replaceState(null, '', `?q=${q + 1}`);
+    window.Lockdown.start({
+      count: pop.get<unknown[]>('pa-warnings', []).length,
+      onViolation: (type) => { const w = pop.get<{ type: string; at: number }[]>('pa-warnings', []); w.push({ type, at: Date.now() }); pop.set('pa-warnings', w); },
+    });
+    const drawNav = (mm: PaMock) => {
+      $('[data-qs]').innerHTML = mm.ids.map((id, i) =>
+        `<button type="button" class="q${i === q ? ' on' : ''}${(mm.best[id] || 0) > 0 ? ' done' : ''}" data-q="${i}" ${i === q ? 'aria-current="step"' : ''}>` +
+        `Q${i + 1}<span class="visually-hidden">${(mm.best[id] || 0) > 0 ? ', passed' : ''}</span></button>`).join('');
+      document.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) => (b.onclick = () => run(+b.dataset.q!)));
+    };
+    drawNav(m);
+    const p = byId(m.ids[q]);
+    if (!p) { $('[data-head]').innerHTML = '<p>This question could not be loaded.</p>'; return; }
+    $('[data-head]').innerHTML = `<p class="dim">Question ${q + 1} of ${m.ids.length}</p>` + problemHead({ ...p, generated: false });
+    mountProblem($('[data-problem]'), p, { mock: { onChange: drawNav } });
+    window.scrollTo(0, 0);
+
+    clearInterval(timer);
+    const tick = () => {
+      const mm = activeMock();
+      if (!mm) return;
+      const left = mm.end - Date.now();
+      if (left <= 0) { clearInterval(timer); finish(); return; }
+      const t = $('[data-timer]');
+      t.textContent = clock(left);
+      t.classList.toggle('low', left < 10 * 60000);
+    };
+    tick();
+    timer = window.setInterval(tick, 1000);
+    $('[data-finish]').onclick = () => window.Lockdown.ask('Finish the mock attempt? Questions you never passed get 0.', finish, 'Finish attempt');
+  }
+
+  function finish() {
+    clearInterval(timer);
+    const m = pop.get<PaMock | null>('pa-mock', null);
+    if (!m) return;
+    m.finished = true; m.finishedAt = Date.now();
+    pop.set('pa-mock', m);
+    window.Lockdown.stop();
+    result();
+  }
+
+  // ---- after a mock ----
+  const NAMES: Record<string, string> = { copy: 'copy', cut: 'cut', paste: 'paste', shortcut: 'blocked shortcut', contextmenu: 'right-click', drop: 'drag and drop',
+    leave: 'left the window', fullscreen: 'left full screen', navigate: 'tried to open another page', printscreen: 'screenshot' };
+  function result() {
+    const m = pop.get<PaMock | null>('pa-mock', null);
+    if (!m) { intro(); return; }
+    show('result');
+    history.replaceState(null, '', '?result');
+    const total = Math.round(m.ids.reduce((a, id) => a + (m.best[id] || 0), 0) / m.ids.length);
+    const w = pop.get<{ type: string }[]>('pa-warnings', []);
+    const counts: Record<string, number> = {};
+    w.forEach((x) => (counts[x.type] = (counts[x.type] || 0) + 1));
+    $('[data-result]').innerHTML = `
+      <h1>Your mock result: ${total}%</h1>
+      <p class="lede">Time used: ${clock((m.finishedAt || Date.now()) - m.start)}. ${w.length ? `${w.length} lockdown ${w.length === 1 ? 'warning' : 'warnings'}: ${Object.keys(counts).map((k) => `${NAMES[k] || k} ${counts[k]}×`).join(', ')}.` : 'No lockdown warnings.'}</p>
+      <div class="table-wrap"><table class="tests"><thead><tr><th scope="col">Question</th><th scope="col">Checks</th><th scope="col">Mark</th></tr></thead><tbody>
+      ${m.ids.map((id, i) => { const p = byId(id); return `<tr><td>${i + 1}. <a href="${link(id)}">${esc(p ? p.title : id)}</a></td><td>${m.checks[id] || 0}</td><td><b>${m.best[id] || 0}%</b></td></tr>`; }).join('')}
+      </tbody></table></div>
+      <h2>Your code in this mock</h2>
+      <p class="dim">Open a question to see its model answer and keep practising. Mock answers were kept apart from normal practice.</p>
+      ${m.ids.map((id, i) => { const p = byId(id), code = m.codes[id] || ''; return `<details class="mock-code"${i === 0 ? ' open' : ''}><summary>${i + 1}. ${esc(p ? p.title : id)}: ${m.best[id] || 0}%</summary>` +
+        (code.trim() ? `<pre>${esc(code)}</pre><button type="button" class="btn" data-carry="${esc(id)}">Practise this question with my mock code</button>` : '<p class="dim">You did not write anything for this question.</p>') + '</details>'; }).join('')}
+      <p class="again"><button type="button" class="btn primary" data-again>Start a new mock</button></p>`;
+    document.querySelectorAll<HTMLButtonElement>('[data-carry]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.carry!, s = progState(id);
+      if (s.code?.trim() && s.code !== m.codes[id] && !confirm('Replace your saved practice code for this question with your mock code?')) return;
+      s.code = m.codes[id]; saveProg(id, s);
+      location.href = link(id);
+    }));
+    $('[data-again]').addEventListener('click', intro);
+  }
+
+  const qs = new URLSearchParams(location.search);
+  if (activeMock()) run((parseInt(qs.get('q') || '1', 10) || 1) - 1);
+  else if (qs.has('result')) result();
+  else intro();
+</script>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .start { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-6) 0 var(--s-4); padding: var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
+  .start label { font-weight: 700; }
+  .mock-bar {
+    position: sticky; top: var(--topbar-h); z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3);
+    margin: 0 0 var(--s-5); padding: var(--s-3) 0; background: var(--paper); border-bottom: 2px solid var(--ink);
+  }
+  [data-qs] { display: flex; gap: var(--s-1); flex-wrap: wrap; }
+  [data-qs] :global(.q) {
+    min-width: 2.75rem; min-height: 2.75rem; font: inherit; font-weight: 700; cursor: pointer;
+    color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input);
+  }
+  [data-qs] :global(.q.done) { border-color: var(--ok); color: var(--ok); }
+  [data-qs] :global(.q.on) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .timer { margin: 0 0 0 auto; font-variant-numeric: tabular-nums; }
+  .timer b { font-size: var(--step-2); }
+  .timer :global(.low) { color: var(--bad); }
+  :global(.mock-code) { border-top: 1px solid var(--rule); padding: var(--s-3) 0; }
+  :global(.mock-code summary) { cursor: pointer; font-weight: 700; }
+  :global(.again) { margin-top: var(--s-6); }
+</style>

@@ -1,8 +1,69 @@
 ---
+// PoP home: what's next for this course and where everything is.
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import { deadlines, popNotes, popAllProblems } from '../../data/legacy';
+import { whenLabel } from '../../lib/dates';
+import { u } from '../../lib/site';
+
+const items = deadlines().filter((d) => d.course === 'pop').sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+const notes = popNotes();
+const nProblems = popAllProblems().length;
+const latest = notes[notes.length - 1];
 ---
-<Course title={"Principles of Programming"} course="pop">
-  <h1>{"Principles of Programming"}</h1>
-  <Planned phase={3} what="the course overview" live={"https://cs2627.dev/principles-of-programming/"} />
+<Course title="Principles of Programming" course="pop" description="CCA101 Principles of Programming: notes, practice questions checked with g++, a question generator and a 2-hour mock.">
+  <p class="code">CCA101</p>
+  <h1>Principles of Programming</h1>
+
+  <section aria-labelledby="dates-h">
+    <h2 id="dates-h">Coming up</h2>
+    <ol class="dates" data-dates>
+      {items.map((d) => {
+        const parts = d.detail.split(' · ');
+        return (
+          <li data-end={d.end}>
+            <span class="when">{whenLabel(d)}</span>
+            <span><b>{d.title}</b><span class="dim">{parts.slice(1).join('. ')}</span></span>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="dim" data-none hidden>No tests or deadlines left for this course.</p>
+  </section>
+
+  <section aria-labelledby="study-h">
+    <h2 id="study-h">Study</h2>
+    <dl class="parts">
+      <dt><a href={u('pop/notes/')}>Notes</a></dt>
+      <dd>{notes.length} topics from the slides and labs. Newest: <a href={u(`pop/notes/${latest.id}/`)}>{latest.title}</a>.</dd>
+      <dt><a href={u('pop/practice/')}>Practice</a></dt>
+      <dd>{nProblems} CodeRunner-style questions, checked with real g++. Includes the <a href={u(`pop/practice/?topic=${encodeURIComponent('Past ProgrAss 2')}`)}>past ProgrAss 2 paper</a>.</dd>
+      <dt><a href={u('pop/generator/')}>Question generator</a></dt>
+      <dd>Endless new questions. Choose "PA2 style" for the hardest ones.</dd>
+      <dt><a href={u('pop/mock/')}>Mock ProgrAss 2</a></dt>
+      <dd>6 questions in 2 hours, with lockdown like the real one.</dd>
+      <dt><a href={u('pop/code/')}>Code</a></dt>
+      <dd>Write and run any C++ program.</dd>
+    </dl>
+  </section>
 </Course>
+
+<script>
+  const rows = [...document.querySelectorAll<HTMLLIElement>('[data-dates] li')];
+  let n = 0;
+  for (const li of rows) { li.hidden = Date.parse(li.dataset.end!) < Date.now(); if (!li.hidden) n++; }
+  document.querySelector<HTMLElement>('[data-none]')!.hidden = n > 0;
+</script>
+
+<style>
+  .code { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-1); }
+  .dim { color: var(--graphite); font-size: var(--step--1); display: block; }
+  .dates { list-style: none; padding: 0; margin: 0; }
+  .dates li { display: grid; grid-template-columns: 9.5rem 1fr; gap: var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .dates li + li { margin-top: 0; }
+  .dates li[hidden] { display: none; }
+  .when { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .parts dt { margin-top: var(--s-4); font-size: var(--step-1); font-weight: 700; }
+  .parts dt a { color: var(--ink); }
+  .parts dd { margin: var(--s-1) 0 0; color: var(--graphite); }
+  @media (max-width: 599px) { .dates li { grid-template-columns: 1fr; gap: 0; } }
+</style>

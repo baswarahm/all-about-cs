@@ -19,3 +19,11 @@ export function whenText(startIso: string, exact: boolean, now = Date.now()): st
   if (n === 1) return 'tomorrow';
   return exact ? `in ${n} days` : `in about ${n} days`;
 }
+
+/** The date column for a deadline: "Mon 18 Jan, 2.15 pm" for exact items (keeps the time), or "Week 14". */
+export function whenLabel(d: { exact: boolean; start: string; detail: string }): string {
+  const first = d.detail.split(' · ')[0];
+  if (!d.exact) return first;
+  const time = /,\s*(\d{1,2}(?:[.:]\d{2})?\s*[ap]m)/i.exec(first);
+  return shortDate(d.start) + (time ? ', ' + time[1] : '');
+}

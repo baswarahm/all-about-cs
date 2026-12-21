@@ -60,3 +60,8 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
   - B: Today's bold thing is a six-week calendar with planner week numbers. Notes are numbered like a textbook chapter. Practice puts the question and the editor side by side on wide screens.
   - Code font has ligatures off, so `<<` and `!=` look like what students type.
   - Notes for next time: the deadline details from shared/deadlines.js use " · " joins; on the new site they are split into lines or sentences.
+- Phase 3: all of PoP. 204 bank questions (one page each), the problem bank with filters, the generator, generated questions, the 2-hour mock with lockdown, the code page, the notes list and the course home.
+  - The g++ runner, program builder, generator, lockdown and offline interpreter are the old site's own scripts, copied at build time (scripts/copy-legacy.mjs), so main stays the one place to change them.
+  - Every saved key is the old one (cca-prog-*, cca-pa-mock, cca-pa-warnings, cca-gen-history, cca-gen-pref, cca-pa-filter, cca-mock-src, cca-playground).
+  - The answer box is a plain textarea with Tab, auto-indent and Ctrl + Enter. No CodeMirror from a CDN.
+  - The PoP archive (ProgrAss 1, Test 1 quiz) still links to the old site.

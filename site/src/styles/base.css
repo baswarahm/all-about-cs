@@ -48,3 +48,4 @@ pre { background: var(--paper-2); padding: var(--s-4); border-radius: var(--r-in
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+[hidden] { display: none !important; }

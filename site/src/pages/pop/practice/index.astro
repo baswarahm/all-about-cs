@@ -1,8 +1,111 @@
 ---
+// The problem bank: every question, with filters. The filter is saved under the old key (cca-pa-filter),
+// and notes pages link here with ?topic=… to open one filter.
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
+import '../../../styles/problem.css';
+import { popAllProblems, groupOf, GROUPS } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+
+const all = popAllProblems();
+const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
+// filter name → which sets it shows (groups match by topic instead)
+const SETS: Record<string, string[]> = {
+  'Past ProgrAss 2': ['pa2past'], 'Step by step': ['steps'], Hard: ['hard'], Extreme: ['extreme'],
+  'Week 6 lab': ['week6', 'files'], 'Week 7 lab': ['week7'], 'Week 9 functions': ['week9'], 'Week 10 functions': ['week10'],
+  'Week 11 arrays': ['week11'], 'Week 12 2D arrays': ['week12'],
+};
+const FILTERS = ['All', 'Past ProgrAss 2', ...GROUPS, 'Step by step', 'Hard', 'Extreme', 'Week 6 lab', 'Week 7 lab',
+  'Week 9 functions', 'Week 10 functions', 'Week 11 arrays', 'Week 12 2D arrays'];
+const counts = Object.fromEntries(FILTERS.map((f) => [f, all.filter((p) => f === 'All' || groupOf(p) === f || SETS[f]?.includes(p.set)).length]));
 ---
-<Course title={"Practice"} course="pop">
-  <h1>{"Practice"}</h1>
-  <Planned phase={3} what="the problem bank, checked by real g++" live={"https://cs2627.dev/principles-of-programming/#/progass"} />
+<Course title="Practice" course="pop" description="CCA101 problem bank: CodeRunner-style questions checked with real g++.">
+  <h1>Practice</h1>
+  <p class="lede">These work like CodeRunner on Moodle. Each question gives you a partial program, and you type only your part. Your code is compiled with real g++. <span data-solved></span></p>
+
+  <section class="mock-box" aria-labelledby="mock-h">
+    <h2 id="mock-h">Mock ProgrAss 2</h2>
+    <p>6 questions in 2 hours: 1 easy, 2 medium and 3 hard, on functions, arrays, 2D arrays, pointers and dynamic arrays. A little harder than the real one.</p>
+    <a class="btn primary" href={u('pop/mock/')}>Go to the mock</a>
+    <a class="btn quiet" href={u('pop/generator/')}>Make a new question</a>
+  </section>
+
+  <div class="filter">
+    <label for="filter">Show</label>
+    <select id="filter">
+      {FILTERS.map((f) => <option value={f}>{f} ({counts[f]})</option>)}
+    </select>
+    <span class="dim small" data-count aria-live="polite"></span>
+  </div>
+
+  <ol class="plist">
+    {all.map((p, i) => (
+      <li data-set={p.set} data-group={groupOf(p)} data-id={p.id}>
+        <span class="num dim">{i + 1}</span>
+        <span class="what">
+          <a href={u(`pop/practice/${p.id}/`)}>{p.title}</a>
+          <span class="dim small">{p.topic}</span>
+        </span>
+        <span class="status small" data-status></span>
+        <span class="lvl small">{LEVEL[p.level]}</span>
+      </li>
+    ))}
+  </ol>
+  <script type="application/json" data-sets set:html={JSON.stringify(SETS)} />
 </Course>
+
+<script>
+  import { pop, progState } from '../../../islands/store';
+  const SETS: Record<string, string[]> = JSON.parse(document.querySelector('[data-sets]')!.textContent!);
+  const sel = document.getElementById('filter') as HTMLSelectElement;
+  const rows = [...document.querySelectorAll<HTMLLIElement>('.plist li')];
+
+  // progress, from the same saved data as the old site
+  let solved = 0;
+  for (const li of rows) {
+    const s = progState(li.dataset.id!);
+    const el = li.querySelector('[data-status]')!;
+    if (s.best > 0) { solved++; el.textContent = `Solved, ${s.best}%`; el.classList.add('ok'); }
+    else if (s.checks) el.textContent = 'Tried';
+  }
+  document.querySelector('[data-solved]')!.textContent = `You have solved ${solved} of ${rows.length}.`;
+
+  const topic = new URLSearchParams(location.search).get('topic');
+  if (topic) { pop.set('pa-filter', topic); history.replaceState(null, '', location.pathname); }
+  const want = pop.get('pa-filter', 'All');
+  sel.value = [...sel.options].some((o) => o.value === want) ? want : 'All';
+
+  function apply() {
+    const f = sel.value;
+    let n = 0;
+    for (const li of rows) {
+      const show = f === 'All' || li.dataset.group === f || (SETS[f] || []).includes(li.dataset.set!);
+      li.hidden = !show;
+      if (show) n++;
+    }
+    document.querySelector('[data-count]')!.textContent = `${n} ${n === 1 ? 'question' : 'questions'}`;
+  }
+  sel.addEventListener('change', () => { pop.set('pa-filter', sel.value); apply(); });
+  apply();
+</script>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .mock-box { margin: var(--s-6) 0; padding: var(--s-4) var(--s-5) var(--s-5); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 var(--r-panel) var(--r-panel) 0; }
+  .mock-box h2 { margin: 0 0 var(--s-2); font-size: var(--step-2); }
+  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin: var(--s-6) 0 var(--s-3); }
+  .filter label { font-weight: 700; }
+  .plist { list-style: none; padding: 0; margin: 0; }
+  .plist li { display: grid; grid-template-columns: 2.25rem 1fr auto 4.5rem; gap: var(--s-1) var(--s-3); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+  .plist li + li { margin-top: 0; }
+  .plist li[hidden] { display: none; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  .what { display: flex; flex-direction: column; min-width: 0; }
+  .what a { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .status.ok { color: var(--ok); font-weight: 700; }
+  .lvl { color: var(--graphite); text-align: right; }
+  @media (max-width: 599px) {
+    .plist li { grid-template-columns: 2rem 1fr auto; }
+    .status { grid-column: 2; grid-row: 2; }
+    .lvl { grid-column: 3; grid-row: 1; }
+  }
+</style>

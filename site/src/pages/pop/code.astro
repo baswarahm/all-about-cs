@@ -1,8 +1,82 @@
 ---
+// Scratchpad: write any C++ program and run it with g++. Saved under the old key (cca-playground).
 import Course from '../../layouts/Course.astro';
-import Planned from '../../components/Planned.astro';
+import PopScripts from '../../components/PopScripts.astro';
+import '../../styles/problem.css';
 ---
-<Course title={"Code"} course="pop">
-  <h1>{"Code"}</h1>
-  <Planned phase={3} what="a C++ scratchpad" live={"https://cs2627.dev/principles-of-programming/#/playground"} />
+<Course title="Code" course="pop" description="Write and run C++ with real g++.">
+  <PopScripts lockdown={false} />
+  <h1>Code</h1>
+  <p class="lede">Write any C++ program and run it with g++. Type the keyboard input for <code>cin</code> before you press Run.</p>
+
+  <label class="answer-label" for="code">Program</label>
+  <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="18"></textarea>
+  <div class="actions">
+    <button type="button" class="btn primary" data-run>Run</button>
+    <button type="button" class="btn quiet" data-reset>Reset to the sample</button>
+    <span class="dim small">Ctrl + Enter runs it.</span>
+  </div>
+
+  <label class="answer-label" for="stdin">Keyboard input</label>
+  <p class="dim small" id="stdin-hint">Values separated by spaces or new lines.</p>
+  <textarea id="stdin" class="code stdin" spellcheck="false" rows="3" aria-describedby="stdin-hint"></textarea>
+
+  <h2 class="p-h">Output</h2>
+  <pre class="console" data-out aria-live="polite"><span class="dim">Press Run to compile and run your program.</span></pre>
+  <div data-hints></div>
 </Course>
+
+<script>
+  import { esc, pop } from '../../islands/store';
+  import { codeEditor } from '../../islands/editor';
+  import { errorHints } from '../../islands/problem';
+
+  const SAMPLE = '#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cout << "Enter a number: ";\n    cin >> n;\n    for (int i = 1; i <= n; i++)\n        cout << i << " ";\n    cout << endl;\n    return 0;\n}\n';
+  const saved = pop.get('playground', { code: SAMPLE, stdin: '5' });
+  const codeEl = document.getElementById('code') as HTMLTextAreaElement;
+  const stdinEl = document.getElementById('stdin') as HTMLTextAreaElement;
+  const out = document.querySelector<HTMLElement>('[data-out]')!;
+  const runBtn = document.querySelector<HTMLButtonElement>('[data-run]')!;
+  const persist = () => pop.set('playground', { code: ed.get(), stdin: stdinEl.value });
+  const ed = codeEditor(codeEl, persist, { 'Ctrl-Enter': go });
+  codeEl.value = saved.code || SAMPLE;
+  stdinEl.value = saved.stdin || '';
+  stdinEl.addEventListener('input', persist);
+
+  async function go() {
+    if (runBtn.disabled) return;
+    runBtn.disabled = true;
+    document.querySelector('[data-hints]')!.innerHTML = '';
+    out.innerHTML = '<span class="dim">Compiling with g++…</span>';
+    try {
+      const r = await window.Runner.run(ed.get(), stdinEl.value);
+      let h = r.note ? `<span class="dim">${esc(r.note)}\n\n</span>` : '';
+      if (!r.ok) {
+        out.innerHTML = h + `<span class="bad">${esc(r.compileOutput || 'Compilation failed')}</span>`;
+        document.querySelector('[data-hints]')!.innerHTML = errorHints(r.compileOutput || '');
+        return;
+      }
+      h += esc(r.stdout || '');
+      if (r.stderr) h += `<span class="bad">${esc('\n' + r.stderr)}</span>`;
+      if (r.timedOut) h += '<span class="bad">\n[time limit exceeded: an infinite loop, or the program is waiting for more input]</span>';
+      h += `<span class="dim">\n[${r.exitCode != null ? 'exit code ' + r.exitCode : 'finished'}]</span>`;
+      out.innerHTML = h;
+    } catch (err) {
+      out.innerHTML = `<span class="bad">Couldn't run it: ${esc((err as Error).message || err)}. Check your internet, then press Run again.</span>`;
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+  runBtn.addEventListener('click', go);
+  document.querySelector('[data-reset]')!.addEventListener('click', () => {
+    if (confirm('Replace your program with the sample program?')) { ed.set(SAMPLE); persist(); }
+  });
+</script>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .answer-label { font-size: var(--step-1); margin-top: var(--s-5); }
+  textarea.stdin { min-height: 4.5rem; }
+  .console { min-height: 6rem; white-space: pre-wrap; }
+  .console :global(.bad) { color: var(--bad); }
+</style>

@@ -1,135 +1,58 @@
 ---
-// One PoP practice problem (CodeRunner style). Phase 2 prototype: the pointer set.
-// Your code is saved under the old site's key (cca-prog-<id>), so work carries over both ways.
+// One bank question, CodeRunner style. The statement is built here; the answer area is the problem island.
+// Code, checks and best mark are saved under the old site's key (cca-prog-<id>), so work carries over both ways.
 import Course from '../../../layouts/Course.astro';
+import PopScripts from '../../../components/PopScripts.astro';
 import '../../../styles/notes.css';
-import { popProblems } from '../../../data/legacy';
+import '../../../styles/problem.css';
+import { popAllProblems } from '../../../data/legacy';
 import { u } from '../../../lib/site';
 
 export function getStaticPaths() {
-  return popProblems('pointers').map((p) => ({ params: { id: p.id } }));
+  return popAllProblems().map((p) => ({ params: { id: p.id } }));
 }
-const all = popProblems('pointers');
+const all = popAllProblems();
 const p = all.find((x) => x.id === Astro.params.id)!;
 const i = all.indexOf(p);
-const next = all[i + 1];
+const prev = all[i - 1], next = all[i + 1];
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
-const shown = p.tests.filter((t) => !t.hidden);
-const hidden = p.tests.length - shown.length;
-const dedent = (s: string) => s.replace(/^ {4}/gm, '');
+const hidden = p.tests.filter((t) => t.hidden).length;
 ---
-<Course title={p.title} course="pop" description={`CCA101 practice: ${p.title}`}>
-  <div class="problem">
-    <div class="task">
-      <p class="meta"><a href={u('pop/notes/pointers/')}>Pointers</a>, question {i + 1} of {all.length}. {LEVEL[p.level]}.</p>
-      <h1>{p.title}</h1>
-      <div class="notes statement" set:html={p.desc} />
+<Course title={p.title} course="pop" description={`CCA101 practice question: ${p.title}`}>
+  <PopScripts />
+  <nav class="crumbs" aria-label="Question">
+    <a href={u('pop/practice/')}>All questions</a>
+    <span class="dim">Question {i + 1} of {all.length}</span>
+  </nav>
+  <p class="p-meta">{p.topic}. {LEVEL[p.level]}. {p.tests.length} tests, {hidden} hidden. <span data-best></span></p>
+  <h1 class="p-title">{p.title}</h1>
+  <div class="notes p-desc" set:html={p.desc} />
 
-      <h2>Tests</h2>
-      <p class="hint">Each test puts these lines inside <code>main()</code>, under your code.</p>
-      <div class="table-wrap">
-        <table class="tests">
-          <thead><tr><th scope="col">Test</th><th scope="col">Expected output</th></tr></thead>
-          <tbody>
-            {shown.map((t) => (
-              <tr><td data-label="Test"><pre>{dedent(t.vars)}</pre></td><td data-label="Expected output"><pre>{t.expected}</pre></td></tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {hidden > 0 && <p class="hint">Plus {hidden} hidden {hidden === 1 ? 'test' : 'tests'}, like in CodeRunner.</p>}
-    </div>
-
-    <div class="work">
-      <label for="answer" class="answer-label">Your answer</label>
-      <p class="hint" id="answer-hint">Write only the function. The <code>#include</code> lines and <code>main()</code> are added for you.</p>
-      <textarea id="answer" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="14"
-                aria-describedby="answer-hint" data-id={p.id}></textarea>
-      <div class="actions">
-        <button type="button" class="btn primary" disabled aria-describedby="check-note">Check answer</button>
-        <a class="btn" href={`https://cs2627.dev/principles-of-programming/#/progass/${p.id}`}>Check on the current site</a>
-      </div>
-      <p class="hint" id="check-note">Checking with real g++ output comes in phase 3. Your code is saved on this device, so it is still there on the current site.</p>
-
-      <details class="model">
-        <summary>Show the model answer</summary>
-        <p class="hint">Try first. Looking too early makes it feel easier than it is.</p>
-        <pre><code>{p.solution}</code></pre>
-      </details>
-
-      {next && <p class="next"><a href={u(`pop/practice/${next.id}/`)}>Next question: {next.title}</a></p>}
-    </div>
+  <div data-problem>
+    <p class="dim">Loading the answer box…</p>
   </div>
+  <script type="application/json" data-problem-json set:html={JSON.stringify(p).replace(/</g, '\\u003c')} />
+
+  <nav class="pager" aria-label="Other questions">
+    {prev ? <a href={u(`pop/practice/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
+    {next && <a href={u(`pop/practice/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}
+  </nav>
 </Course>
 
 <script>
-  const ta = document.getElementById('answer') as HTMLTextAreaElement;
-  const key = 'cca-prog-' + ta.dataset.id;
-  const read = () => { try { return JSON.parse(localStorage.getItem(key) || 'null') ?? { code: '', checks: 0, best: 0 }; } catch { return { code: '', checks: 0, best: 0 }; } };
-  ta.value = read().code || '';
-  let t: number | undefined;
-  ta.addEventListener('input', () => {
-    clearTimeout(t);
-    t = window.setTimeout(() => {
-      try { localStorage.setItem(key, JSON.stringify({ ...read(), code: ta.value })); } catch {}
-    }, 300);
-  });
-  // Tab types 4 spaces (Esc then Tab leaves the box, for keyboard users)
-  let escaped = false;
-  ta.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { escaped = true; return; }
-    if (e.key === 'Tab' && !e.shiftKey && !escaped) {
-      e.preventDefault();
-      ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end');
-      ta.dispatchEvent(new Event('input'));
-    }
-    escaped = false;
-  });
+  import { mountProblem } from '../../../islands/problem';
+  import { progState } from '../../../islands/store';
+  const p = JSON.parse(document.querySelector('[data-problem-json]')!.textContent!);
+  mountProblem(document.querySelector<HTMLElement>('[data-problem]')!, p);
+  const s = progState(p.id);
+  if (s.best) document.querySelector('[data-best]')!.textContent = `Your best mark: ${s.best}%.`;
 </script>
 
 <style>
-  .meta { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-2); }
-  .meta a { color: inherit; }
-  h1 { font-size: var(--step-4); }
-  h2 { font-size: var(--step-1); margin-top: var(--s-6); }
-  .hint { color: var(--graphite); font-size: var(--step--1); }
-
-  .tests { width: 100%; border-collapse: collapse; font-size: var(--step--1); margin-bottom: var(--s-3); }
-  .tests th { text-align: left; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 2px solid var(--ink); }
-  .tests td { vertical-align: top; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); }
-  .tests pre { margin: 0; padding: var(--s-2); background: var(--paper-2); font-size: 0.8rem; }
-
-  @media (max-width: 599px) {
-    /* phone: each test is a block, expected output under the code */
-    .tests thead { display: none; }
-    .tests tr, .tests td { display: block; }
-    .tests tr { padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
-    .tests td { border: 0; padding: var(--s-1) 0; }
-    .tests td::before { content: attr(data-label); display: block; font-weight: 700; margin-bottom: var(--s-1); }
-  }
-  .tests td:last-child { min-width: 7rem; }
-
-  .work { margin-top: var(--s-6); }
-  .answer-label { display: block; font-weight: 700; font-size: var(--step-1); margin-bottom: var(--s-1); }
-  textarea.code {
-    display: block; width: 100%; min-height: 16rem; resize: vertical;
-    padding: var(--s-3); line-height: 1.5; tab-size: 4;
-    color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input);
-  }
-  textarea.code:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-
-  .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 var(--s-2); }
-  .btn {
-    display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--s-4);
-    font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
-    color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input);
-  }
-  .btn:hover { background: var(--paper-2); }
-  .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
-
-  .model { margin-top: var(--s-5); border-top: 1px solid var(--rule); padding-top: var(--s-3); }
-  .model summary { cursor: pointer; font-weight: 700; }
-  .next { margin-top: var(--s-6); font-weight: 600; }
-
+  .crumbs { display: flex; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-5); font-size: var(--step--1); }
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+  .pager a { display: flex; flex-direction: column; color: var(--ink); font-weight: 700; text-decoration: none; max-width: 48%; overflow-wrap: anywhere; }
+  .pager a:hover { text-decoration: underline; }
+  .pager span { font-weight: 400; color: var(--graphite); font-size: var(--step--1); }
+  .pager .next { text-align: right; margin-left: auto; }
 </style>

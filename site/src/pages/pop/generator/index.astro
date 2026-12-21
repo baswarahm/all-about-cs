@@ -1,0 +1,118 @@
+---
+// The question generator: pick a topic, difficulty and type; every press makes a new CodeRunner question.
+import Course from '../../../layouts/Course.astro';
+import PopScripts from '../../../components/PopScripts.astro';
+import '../../../styles/problem.css';
+import { GROUPS } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const topics = ['Any', ...GROUPS.filter((g) => g !== 'Pointers'), 'Mixed', 'PA2 style'];
+---
+<Course title="Question generator" course="pop" description="Endless new CodeRunner-style C++ questions for CCA101.">
+  <PopScripts generator lockdown={false} />
+  <h1>Question generator</h1>
+  <p class="lede">Every press makes a new question: new numbers and new hidden tests, in the same partial-program format as the assessment. Each question has a code, so a friend can open the same one.</p>
+
+  <form class="gen" data-gen data-base={u('pop/practice/gen/')}>
+    <div class="field"><label for="g-topic">Topic</label>
+      <select id="g-topic">{topics.map((t) => <option>{t}</option>)}</select></div>
+    <div class="field"><label for="g-level">Difficulty</label>
+      <select id="g-level"><option value="0">Any</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option></select></div>
+    <div class="field"><label for="g-type">Type</label><select id="g-type"></select></div>
+    <button class="btn primary" type="submit">Generate question</button>
+    <p class="small bad-text" data-none hidden role="alert">No question type has this topic and difficulty. Choose another one.</p>
+  </form>
+
+  <form class="code-form" data-code>
+    <label for="g-code">Have a code?</label>
+    <input id="g-code" class="field mono" placeholder="for example digits-482913" autocomplete="off" spellcheck="false" aria-describedby="g-code-err" />
+    <button class="btn" type="submit">Open</button>
+    <p class="small bad-text" id="g-code-err" data-bad hidden>That code doesn't match a question. Check the spelling: type-number.</p>
+  </form>
+
+  <section aria-labelledby="hist-h">
+    <h2 id="hist-h">Recently generated</h2>
+    <div data-hist><p class="dim">Nothing yet. Press Generate question.</p></div>
+  </section>
+
+  <section aria-labelledby="types-h">
+    <h2 id="types-h">All question types</h2>
+    <div class="table-wrap"><table class="types" data-types><thead><tr><th scope="col">Type</th><th scope="col">Topic</th><th scope="col">Level</th><th scope="col"><span class="visually-hidden">Try</span></th></tr></thead><tbody></tbody></table></div>
+  </section>
+</Course>
+
+<script>
+  import { esc, pop, progState } from '../../../islands/store';
+  import { genPref, openGenerated } from '../../../islands/gen';
+  import { genCode, LEVEL } from '../../../islands/problem';
+
+  const form = document.querySelector<HTMLFormElement>('[data-gen]')!;
+  const base = form.dataset.base!;
+  const fams = window.Generator.families;
+  const topic = document.getElementById('g-topic') as HTMLSelectElement;
+  const level = document.getElementById('g-level') as HTMLSelectElement;
+  const type = document.getElementById('g-type') as HTMLSelectElement;
+  const pref = genPref();
+  topic.value = pref.group; level.value = String(pref.level);
+  const fits = (f: { group: string; level: number }) => (pref.group === 'Any' || f.group === pref.group) && (!pref.level || f.level === pref.level);
+  function fillTypes() {
+    type.innerHTML = '<option value="any">Any type</option>' + fams.filter(fits).map((f) => `<option value="${f.key}">${esc(f.name)}</option>`).join('');
+    type.value = [...type.options].some((o) => o.value === pref.fam) ? pref.fam : 'any';
+  }
+  fillTypes();
+  const save = () => pop.set('gen-pref', pref);
+  topic.addEventListener('change', () => { pref.group = topic.value; pref.fam = 'any'; save(); fillTypes(); });
+  level.addEventListener('change', () => { pref.level = +level.value; pref.fam = 'any'; save(); fillTypes(); });
+  type.addEventListener('change', () => { pref.fam = type.value; save(); });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pool = fams.filter(fits);
+    const none = document.querySelector<HTMLElement>('[data-none]')!;
+    none.hidden = pool.length > 0;
+    if (!pool.length) return;
+    openGenerated(pref.fam !== 'any' ? pref.fam : pool[Math.floor(Math.random() * pool.length)].key, base);
+  });
+
+  const codeForm = document.querySelector<HTMLFormElement>('[data-code]')!;
+  const codeIn = document.getElementById('g-code') as HTMLInputElement;
+  codeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const m = /^\s*([a-z0-9]+)\s*-\s*(\d+)\s*$/i.exec(codeIn.value);
+    const id = m && `gen~${m[1].toLowerCase()}~${m[2]}`;
+    const ok = !!(id && window.Generator.parseId(id));
+    codeIn.setAttribute('aria-invalid', String(!ok));
+    document.querySelector<HTMLElement>('[data-bad]')!.hidden = ok;
+    if (ok) location.href = `${base}?id=${encodeURIComponent(id!)}`;
+  });
+
+  const hist = pop.get<{ id: string; title: string }[]>('gen-history', []);
+  if (hist.length) {
+    document.querySelector('[data-hist]')!.innerHTML = '<div class="table-wrap"><table class="types"><thead><tr><th scope="col">Code</th><th scope="col">Question</th><th scope="col">Result</th></tr></thead><tbody>' +
+      hist.slice(0, 12).map((h) => {
+        const s = progState(h.id);
+        return `<tr><td class="mono"><a href="${base}?id=${encodeURIComponent(h.id)}">${esc(genCode(h.id))}</a></td><td>${esc(h.title)}</td><td>${s.best ? `<b class="ok-text">${s.best}%</b>` : s.checks ? 'Tried' : '<span class="dim">Not tried</span>'}</td></tr>`;
+      }).join('') + '</tbody></table></div>';
+  }
+
+  document.querySelector('[data-types] tbody')!.innerHTML = fams.map((f) =>
+    `<tr><td>${esc(f.name)}</td><td>${esc(f.group)}</td><td>${LEVEL[f.level]}</td><td><button type="button" class="btn quiet" data-try="${f.key}">Try one</button></td></tr>`).join('');
+  document.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) => b.addEventListener('click', () => openGenerated(b.dataset.try!, base)));
+</script>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .gen { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--s-3); align-items: end; margin: var(--s-6) 0 var(--s-5); padding: var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
+  .field { display: flex; flex-direction: column; gap: var(--s-1); }
+  .field label, .code-form label { font-weight: 700; font-size: var(--step--1); }
+  .gen select { width: 100%; }
+  .gen [data-none] { grid-column: 1 / -1; margin: 0; }
+  .code-form { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; margin-bottom: var(--s-6); }
+  .code-form label { flex-basis: 100%; }
+  .code-form input { flex: 1 1 12rem; }
+  .code-form p { flex-basis: 100%; margin: 0; }
+  .bad-text { color: var(--bad); }
+  :global(.ok-text) { color: var(--ok); }
+  .types { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .types :global(th) { text-align: left; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 2px solid var(--ink); }
+  .types :global(td) { padding: var(--s-1) var(--s-3) var(--s-1) 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .types :global(.btn) { min-height: 2.25rem; padding: 0 var(--s-2); }
+</style>

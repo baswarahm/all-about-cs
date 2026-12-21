@@ -12,9 +12,12 @@ const note = popNotes().find((n) => n.id === Astro.params.id)!;
 const all = popNotes();
 const i = all.indexOf(note);
 const prev = all[i - 1], next = all[i + 1];
-// practice set that goes with these notes (more sets come in phase 3)
-const SET: Record<string, string> = { pointers: 'pointers' };
-const practice = SET[note.id] ? popProblems(SET[note.id]) : [];
+// the practice that goes with these notes: the pointer questions are listed; the rest link to a bank filter
+const practice = note.id === 'pointers' ? popProblems('pointers') : [];
+const FILTER: Record<string, string> = { expressions: 'Sequence', selection: 'Selection', loops: 'Repetition', files: 'Files',
+  week6: 'Week 6 lab', week7: 'Week 7 lab', week9: 'Week 9 functions', week10: 'Week 10 functions', week11: 'Week 11 arrays',
+  week12: 'Week 12 2D arrays', 'arrays-fn': 'Arrays', pointers: 'Pointers' };
+const filter = FILTER[note.id];
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
 // wrap tables so a wide one scrolls on its own instead of the page
 const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
@@ -46,6 +49,13 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
         {note.sections.map((s) => <li><a href={`#${slug(s.h)}`}>{s.h}</a></li>)}
       </ol>
     </nav>
+    {filter && practice.length === 0 && (
+      <nav aria-labelledby="pr-h" class="practise">
+        <h2 id="pr-h">Practise this</h2>
+        <p><a href={u(`pop/practice/?topic=${encodeURIComponent(filter)}`)}>{filter} questions</a></p>
+        <p><a href={u('pop/generator/')}>Make a new question</a></p>
+      </nav>
+    )}
     {practice.length > 0 && (
       <nav aria-labelledby="pr-h" class="practise">
         <h2 id="pr-h">Practise this</h2>
@@ -88,6 +98,7 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
   .toc a { display: block; padding: var(--s-1) 0 var(--s-1) var(--s-3); border-left: 2px solid var(--rule); color: var(--graphite); text-decoration: none; }
   .toc a:hover { color: var(--ink); }
   .toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 700; }
+  .practise p { font-size: var(--step--1); margin-bottom: var(--s-2); }
   .practise li { display: flex; justify-content: space-between; gap: var(--s-2); padding: var(--s-1) 0; }
   .practise a { color: var(--ink); }
   .practise span { color: var(--graphite); white-space: nowrap; }

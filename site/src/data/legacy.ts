@@ -37,24 +37,42 @@ export interface NoteSection { h: string; html: string }
 export interface Note { id: string; week: string; title: string; test: string[]; sections: NoteSection[] }
 
 let popCache: Record<string, any> | null = null;
+/** Loads PoP notes and every problem file, in the same order as the old index.html (new files are picked up by themselves). */
 function pop() {
-  return (popCache ??= load(['principles-of-programming/data/material.js', 'principles-of-programming/data/problems-pointers.js']));
+  if (popCache) return popCache;
+  const html = readFileSync(join(ROOT, 'principles-of-programming/index.html'), 'utf8');
+  const files = [...html.matchAll(/src="(data\/(?:material|problems[^"?]*|expected|tests-more)\.js)/g)].map((m) => 'principles-of-programming/' + m[1]);
+  return (popCache = load(files));
 }
 
 export function popNotes(): Note[] { return pop().MATERIAL; }
 
+export interface Test { vars?: string; stdin?: string; files?: Record<string, string>; hidden: boolean; expected: string }
 export interface Problem {
   id: string; title: string; level: number; desc: string; solution: string; set: string; topic: string; template: string;
-  tests: { vars: string; hidden: boolean; expected: string }[];
+  outFiles?: string[]; tests: Test[];
 }
 
-export function popProblems(set: string): Problem[] {
+export const GROUPS = ['Sequence', 'Selection', 'Repetition', 'Files', 'Functions', 'Arrays', 'Pointers'];
+export function groupOf(p: { topic: string }): string { return GROUPS.find((g) => p.topic.startsWith(g)) ?? 'Other'; }
+
+let allCache: Problem[] | null = null;
+/** Every bank problem, sorted like the old site (by topic group, then level), with expected output on each test. */
+export function popAllProblems(): Problem[] {
+  if (allCache) return allCache;
   const w = pop();
-  return (w.PROBLEMS as any[]).filter((p) => p.set === set).map((p) => ({
+  const exp = w.PROBLEM_EXPECTED || {};
+  const list: Problem[] = (w.PROBLEMS as any[]).map((p) => ({
     ...p,
-    tests: p.tests.map((t: any, i: number) => ({ ...t, expected: (w.PROBLEM_EXPECTED[p.id] || [])[i] ?? '' })),
+    tests: p.tests.map((t: any, i: number) => ({ ...t, hidden: !!t.hidden, expected: t.expected ?? (exp[p.id] || [])[i] ?? '' })),
   }));
+  // stable sort, same rule as the old app.js
+  return (allCache = list.map((p, i) => [p, i] as const)
+    .sort((a, b) => GROUPS.indexOf(groupOf(a[0])) - GROUPS.indexOf(groupOf(b[0])) || a[0].level - b[0].level || a[1] - b[1])
+    .map((x) => x[0]));
 }
+
+export function popProblems(set: string): Problem[] { return popAllProblems().filter((p) => p.set === set); }
 
 /** A heading's id: "Pointers as function parameters" → "pointers-as-function-parameters". */
 export function slug(s: string): string {
