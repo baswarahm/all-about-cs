@@ -35,11 +35,11 @@ const icon = course ?? 'hub';
         try { t = localStorage.getItem('cs:theme'); } catch (e) {}
         if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
-        // a mock ProgrAss is running: like the old site, only the mock page may be open
+        // a strict mock ProgrAss is running: like the old site, only the mock page may be open (relaxed mocks allow other pages)
         try {
           var m = JSON.parse(localStorage.getItem('cca-pa-mock') || 'null');
           var mock = document.currentScript.dataset.mock;
-          if (m && !m.finished && location.pathname !== mock) location.replace(mock);
+          if (m && !m.finished && m.strict !== false && location.pathname !== mock) location.replace(mock);
         } catch (e) {}
       })();
     </script>
@@ -56,6 +56,7 @@ const icon = course ?? 'hub';
     </div>
     <SiteFooter />
     <FeedbackNote />
+    <p class="watermark" aria-hidden="true">made by @baswara.hm</p>
     <BottomTabs course={course} />
   </body>
 </html>

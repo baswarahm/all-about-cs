@@ -54,3 +54,10 @@ pre { background: var(--paper-2); padding: var(--s-4); border-radius: var(--r-in
 .rv-later { font: inherit; font-size: var(--step--1); color: var(--graphite); background: none; border: 1px solid var(--rule); border-radius: var(--r-pill); padding: var(--s-1) var(--s-3); min-height: 2rem; cursor: pointer; margin: 0 0 var(--s-3); }
 .rv-later:hover { color: var(--ink); border-color: var(--graphite); }
 .rv-later[aria-pressed='true'] { color: var(--ink); border-color: var(--accent, var(--ink)); font-weight: 700; }
+
+/* small faint name in the bottom-right corner of every page (screenshots show who made the site) */
+.watermark {
+  position: fixed; right: var(--s-3); bottom: calc(var(--tabbar-h) + var(--s-2)); z-index: 15; margin: 0;
+  font-size: 0.75rem; color: var(--graphite); opacity: 0.6; pointer-events: none; user-select: none;
+}
+@media (min-width: 768px) { .watermark { bottom: var(--s-2); } }

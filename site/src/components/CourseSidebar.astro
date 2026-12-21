@@ -47,7 +47,7 @@ const links = [...(sameAsHome ? [] : [{ label: 'Overview', href: home, on: path 
     ul { display: flex; gap: var(--s-1); margin: 0; overflow-x: auto; scrollbar-width: none;
       border-bottom: 1px solid var(--rule); }
     ul::-webkit-scrollbar { display: none; }
-    li { flex: none; }
+    li { flex: none; margin: 0 !important; }
     a { margin: 0; padding: var(--s-3); border-left: 0; border-bottom: 3px solid transparent; border-radius: 0; white-space: nowrap; color: var(--graphite); }
     a[aria-current='page'] { border-bottom-color: var(--accent); color: var(--ink); border-radius: 0; }
   }

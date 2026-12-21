@@ -18,12 +18,17 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
   <div data-intro hidden>
     <h1>Mock ProgrAss 2</h1>
     <p class="lede">6 questions in 2 hours: 1 easy, 2 medium and 3 hard, on functions, arrays, 2D arrays, pointers and dynamic arrays, with past-paper style questions. It is a little harder than the real ProgrAss 2.</p>
+    <p class="practice-note"><b>For practice only.</b> This mock was made by a student, not by the lecturers. It is not the real ProgrAss 2, the mark does not count, and the real test can have different questions.</p>
     <ul>
-      <li>It runs in locked mode, like the real one. Copy, paste, right-click and some shortcuts are blocked. Leaving the window or full screen is recorded.</li>
       <li>Same marking as CodeRunner: 20 free checks per question, then a penalty.</li>
       <li>Model answers stay locked until you finish.</li>
     </ul>
     <div class="start">
+      <fieldset class="mode">
+        <legend>Mode</legend>
+        <label><input type="radio" name="mode" value="strict" checked> <span><b>Strict</b>, like the real test. Full screen; copy, paste, right-click and some shortcuts are blocked; leaving the window is recorded; other pages of this site stay closed until you finish.</span></label>
+        <label><input type="radio" name="mode" value="relaxed"> <span><b>Relaxed</b>. Same questions and timer, with nothing blocked. You can open your notes.</span></label>
+      </fieldset>
       <label for="src">Questions from</label>
       <select id="src">
         <option value="gen">the generator (new every time)</option>
@@ -97,14 +102,18 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
     show('intro');
     const src = $<HTMLSelectElement>('#src');
     src.value = pop.get('mock-src', 'gen');
+    const mode = pop.get('mock-mode', 'strict');
+    document.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach((r) => (r.checked = r.value === mode));
     const last = pop.get<PaMock | null>('pa-mock', null);
     $('[data-last]').hidden = !(last && last.finished);
     $('[data-start]').onclick = () => {
       pop.set('mock-src', src.value);
+      const strict = $<HTMLInputElement>('input[name="mode"]:checked').value !== 'relaxed';
+      pop.set('mock-mode', strict ? 'strict' : 'relaxed');
       const ids = pick(src.value);
-      pop.set('pa-mock', { ids, start: Date.now(), end: Date.now() + MINUTES * 60000, finished: false, codes: {}, checks: {}, best: {} });
+      pop.set('pa-mock', { ids, start: Date.now(), end: Date.now() + MINUTES * 60000, finished: false, codes: {}, checks: {}, best: {}, strict });
       pop.set('pa-warnings', []);
-      window.Lockdown.enterFullscreen();
+      if (strict) window.Lockdown.enterFullscreen();
       run(0);
     };
   }
@@ -116,7 +125,7 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
     q = Math.min(Math.max(0, q), m.ids.length - 1);
     show('run');
     history.replaceState(null, '', `?q=${q + 1}`);
-    window.Lockdown.start({
+    if (m.strict !== false) window.Lockdown.start({
       count: pop.get<unknown[]>('pa-warnings', []).length,
       onViolation: (type) => { const w = pop.get<{ type: string; at: number }[]>('pa-warnings', []); w.push({ type, at: Date.now() }); pop.set('pa-warnings', w); },
     });
@@ -154,7 +163,7 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
     if (!m) return;
     m.finished = true; m.finishedAt = Date.now();
     pop.set('pa-mock', m);
-    window.Lockdown.stop();
+    if (m.strict !== false) window.Lockdown.stop();
     result();
   }
 
@@ -172,7 +181,7 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
     w.forEach((x) => (counts[x.type] = (counts[x.type] || 0) + 1));
     $('[data-result]').innerHTML = `
       <h1>Your mock result: ${total}%</h1>
-      <p class="lede">Time used: ${clock((m.finishedAt || Date.now()) - m.start)}. ${w.length ? `${w.length} lockdown ${w.length === 1 ? 'warning' : 'warnings'}: ${Object.keys(counts).map((k) => `${NAMES[k] || k} ${counts[k]}×`).join(', ')}.` : 'No lockdown warnings.'}</p>
+      <p class="lede">Time used: ${clock((m.finishedAt || Date.now()) - m.start)}. ${m.strict === false ? 'Relaxed mode, nothing was blocked.' : w.length ? `${w.length} lockdown ${w.length === 1 ? 'warning' : 'warnings'}: ${Object.keys(counts).map((k) => `${NAMES[k] || k} ${counts[k]}×`).join(', ')}.` : 'No lockdown warnings.'}</p>
       <div class="table-wrap"><table class="tests"><thead><tr><th scope="col">Question</th><th scope="col">Checks</th><th scope="col">Mark</th></tr></thead><tbody>
       ${m.ids.map((id, i) => { const p = byId(id); return `<tr><td>${i + 1}. <a href="${link(id)}">${esc(p ? p.title : id)}</a></td><td>${m.checks[id] || 0}</td><td><b>${m.best[id] || 0}%</b></td></tr>`; }).join('')}
       </tbody></table></div>
@@ -198,6 +207,11 @@ const pool = popAllProblems().filter((p) => POOL_SETS.includes(p.set));
 
 <style>
   .lede { font-size: var(--step-1); }
+  .practice-note { border-left: 3px solid var(--accent); padding: var(--s-2) var(--s-4); background: var(--paper-2); }
+  .mode { flex-basis: 100%; border: 0; padding: 0; margin: 0 0 var(--s-3); display: grid; gap: var(--s-2); }
+  .mode legend { font-weight: 700; padding: 0; margin-bottom: var(--s-2); }
+  .mode label { font-weight: 400; display: flex; gap: var(--s-2); align-items: baseline; }
+  .mode input { flex: none; }
   .start { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-6) 0 var(--s-4); padding: var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
   .start label { font-weight: 700; }
   .mock-bar {
