@@ -45,9 +45,10 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
       <p><a href={u('exams/')}>All dates, including past ones</a></p>
     </section>
 
-    <section aria-labelledby="study-h" class="study" data-study hidden>
+    <section aria-labelledby="study-h" class="study">
       <h2 id="study-h">Study</h2>
-      <p data-review hidden><a href={u('review/')}><span data-review-n></span></a> <span class="dim">Questions and sections that are due again.</span></p>
+      <p data-review><a href={u('review/')}><span data-review-n>Review</span></a> <span class="dim" data-review-why>Questions you got wrong or were unsure about come back here a few days later.</span></p>
+      <p><a href={u('progress/')}>Your progress</a> <span class="dim">What you have done in each course, and your weak topics.</span></p>
       <ul class="cont" data-cont></ul>
     </section>
 
@@ -72,15 +73,13 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   {
     const n = dueNow().length, last = lastRead();
     const NAME: Record<string, string> = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
-    const box = document.querySelector<HTMLElement>('[data-study]')!;
     if (n) {
       document.querySelector('[data-review-n]')!.textContent = `${n} ${n === 1 ? 'item' : 'items'} to review today`;
-      document.querySelector<HTMLElement>('[data-review]')!.hidden = false;
+      document.querySelector('[data-review-why]')!.textContent = 'Questions and sections that are due again.';
     }
     const cont = Object.entries(last).sort((a, b) => b[1].at - a[1].at);
     document.querySelector('[data-cont]')!.innerHTML = cont.map(([c, x]) =>
       `<li>Continue ${NAME[c]}: <a href="${x.url}">${x.title.replace(/</g, '&lt;')}</a></li>`).join('');
-    box.hidden = !n && !cont.length;
   }
   import { whenText } from '../lib/dates';
 

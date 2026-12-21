@@ -1,9 +1,9 @@
 ---
 // The small note in the bottom-left corner asking for feedback, written as a message from the person who made
-// the site. Shown from the third page you open; "Not now" hides it for 14 days; sending feedback hides it for good.
+// the site. Shown from the third page you open, only on Today and the course home pages (never over notes or a test); "Not now" hides it for 14 days; sending feedback hides it for good.
 import { u } from '../lib/site';
 ---
-<aside class="note" data-note hidden aria-label="A note from the site's maker">
+<aside class="note" data-note data-homes={JSON.stringify([u(''), u('pop/'), u('ds/'), u('co/')])} hidden aria-label="A note from the site's maker">
   <p>Hey, I made this site for our batch. If something is wrong, confusing, or missing, tell me here. I read every message.</p>
   <p class="btns"><a href={u('#feedback')} data-write>Write feedback</a><button type="button" data-later>Not now</button></p>
 </aside>
@@ -14,7 +14,7 @@ import { u } from '../lib/site';
     const views = +(localStorage.getItem('feedback:views') || 0) + 1;
     localStorage.setItem('feedback:views', String(views));
     const later = st && st !== 'sent' ? +st : 0;
-    if (st !== 'sent' && views >= 3 && Date.now() > later && location.hash !== '#feedback' && !/\/(mock|tests|test-1)\//.test(location.pathname)) el.hidden = false;
+    if (st !== 'sent' && views >= 3 && Date.now() > later && location.hash !== '#feedback' && JSON.parse(el.dataset.homes!).includes(location.pathname)) el.hidden = false;
   } catch {}
   el.querySelector('[data-later]')!.addEventListener('click', () => {
     el.hidden = true;

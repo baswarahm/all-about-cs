@@ -1,45 +1,39 @@
 ---
-// Desktop: a sticky list of the course's sections. Tablet and phone: a "Sections" disclosure above the content.
+// The course's sections. Desktop: a sticky list on the left. Tablet and phone: a row of tabs above the content,
+// always visible (a hidden "Sections" menu was easy to miss), scrolled so the current tab is in view.
 import { COURSES, COURSE_SECTIONS, u, type CourseId } from '../lib/site';
 interface Props { course: CourseId }
 const { course } = Astro.props;
 const c = COURSES[course];
 const path = Astro.url.pathname;
 const home = u(`${course}/`);
+// DS "Weeks" lives at ds/ itself: then it replaces "Overview" (two tabs to one page would confuse)
+const sameAsHome = COURSE_SECTIONS[course].some((s) => u(s.path) === home);
+const links = [...(sameAsHome ? [] : [{ label: 'Overview', href: home, on: path === home }]),
+  ...COURSE_SECTIONS[course].map((s) => {
+    const href = u(s.path);
+    const on = href === home ? path === home || path.startsWith(u(`${course}/weeks/`)) : path.startsWith(href);
+    return { label: s.label, href, on };
+  })];
 ---
 <nav class="sidebar" aria-label={`${c.name} sections`}>
-  <details open>
-    <summary>
-      <span class="code">{c.code}</span>
-      <span class="name">{c.name}</span>
-    </summary>
-    <ul>
-      <li><a href={home} aria-current={path === home ? 'page' : undefined}>Overview</a></li>
-      {COURSE_SECTIONS[course].map((s) => {
-        const href = u(s.path);
-        return <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{s.label}</a></li>;
-      })}
-    </ul>
-  </details>
+  <p class="head"><span class="code">{c.code}</span> <span class="name">{c.name}</span></p>
+  <ul>
+    {links.map((l) => <li><a href={l.href} aria-current={l.on ? 'page' : undefined}>{l.label}</a></li>)}
+  </ul>
 </nav>
 
 <script>
-  // open on desktop, closed on smaller screens (the list would push the notes down)
-  const d = document.querySelector('.sidebar details') as HTMLDetailsElement | null;
-  if (d && !matchMedia('(min-width: 1100px)').matches) d.open = false;
+  const cur = document.querySelector<HTMLElement>('.sidebar [aria-current="page"]');
+  if (cur && !matchMedia('(min-width: 1100px)').matches) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
 </script>
 
 <style>
   .sidebar { margin-bottom: var(--s-5); }
-  summary {
-    display: flex; flex-direction: column; gap: 2px; cursor: pointer; list-style: none;
-    padding: var(--s-3) 0; border-bottom: 1px solid var(--rule);
-  }
-  summary::-webkit-details-marker { display: none; }
+  .head { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
   .code { font-size: var(--step--1); color: var(--graphite); font-weight: 600; }
   .name { font-weight: 700; color: var(--ink); }
   ul { list-style: none; padding: 0; margin: var(--s-3) 0 0; }
-  li + li { margin-top: 0; }
   a {
     display: block; padding: var(--s-2) var(--s-3); margin-left: calc(-1 * var(--s-3));
     color: var(--ink); text-decoration: none; border-radius: var(--r-input);
@@ -48,12 +42,16 @@ const home = u(`${course}/`);
   a:hover { background: var(--paper-2); }
   a[aria-current='page'] { border-left-color: var(--accent); font-weight: 700; border-radius: 0 var(--r-input) var(--r-input) 0; }
   @media (max-width: 1099px) {
-    summary { flex-direction: row; align-items: baseline; gap: var(--s-3); }
-    summary::after { content: 'Sections'; margin-left: auto; font-size: var(--step--1); color: var(--graphite); }
-    details[open] summary::after { content: 'Hide'; }
+    /* the top bar already shows which course this is */
+    .head { display: none; }
+    ul { display: flex; gap: var(--s-1); margin: 0; overflow-x: auto; scrollbar-width: none;
+      border-bottom: 1px solid var(--rule); }
+    ul::-webkit-scrollbar { display: none; }
+    li { flex: none; }
+    a { margin: 0; padding: var(--s-3); border-left: 0; border-bottom: 3px solid transparent; border-radius: 0; white-space: nowrap; color: var(--graphite); }
+    a[aria-current='page'] { border-bottom-color: var(--accent); color: var(--ink); border-radius: 0; }
   }
   @media (min-width: 1100px) {
     .sidebar { position: sticky; top: calc(var(--topbar-h) + var(--s-6)); margin-bottom: 0; }
-    summary { pointer-events: none; }
   }
 </style>

@@ -20,10 +20,14 @@ export function whenText(startIso: string, exact: boolean, now = Date.now()): st
   return exact ? `in ${n} days` : `in about ${n} days`;
 }
 
-/** The date column for a deadline: "Mon 18 Jan, 2.15 pm" for exact items (keeps the time), or "Week 14". */
+/** The date column for a deadline: "Mon 18 Jan, 2.15 pm" for exact items (keeps the time), or "28 Dec – 3 Jan (Week 14)" for week-only items. */
 export function whenLabel(d: { exact: boolean; start: string; detail: string }): string {
   const first = d.detail.split(' · ')[0];
-  if (!d.exact) return first;
+  if (!d.exact) {   // "Week 14" -> "28 Dec – 3 Jan (Week 14)": people think in dates, not planner weeks
+    const a = new Date(Date.parse(d.start) + MYT), b = new Date(Date.parse(d.start) + MYT + 6 * 864e5);
+    const left = a.getUTCMonth() === b.getUTCMonth() ? `${a.getUTCDate()}` : `${a.getUTCDate()} ${MON[a.getUTCMonth()]}`;
+    return `${left}–${b.getUTCDate()} ${MON[b.getUTCMonth()]}` + (/^Week \d+$/.test(first) ? ` (${first})` : '');
+  }
   const time = /,\s*(\d{1,2}(?:[.:]\d{2})?\s*[ap]m)/i.exec(first);
   return shortDate(d.start) + (time ? ', ' + time[1] : '');
 }
