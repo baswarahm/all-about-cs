@@ -55,3 +55,8 @@ Only in answer to an action (open, check, reveal). Nothing animates on page load
 
 ## Log
 - Phase 1: tokens, base layout, top bar, bottom tabs, sidebar, empty pages.
+- Phase 2: prototype of Today, the Pointers notes (all 16 PoP notes render) and the 10 pointer practice pages, in two variations.
+  - A: Today's bold thing is the next deadline as a large two-line sentence, then a timetable. Notes are plain sections. Practice is one column.
+  - B: Today's bold thing is a six-week calendar with planner week numbers. Notes are numbered like a textbook chapter. Practice puts the question and the editor side by side on wide screens.
+  - Code font has ligatures off, so `<<` and `!=` look like what students type.
+  - Notes for next time: the deadline details from shared/deadlines.js use " · " joins; on the new site they are split into lines or sentences.

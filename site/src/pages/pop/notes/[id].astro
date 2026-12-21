@@ -1,11 +1,95 @@
 ---
+// One PoP notes page. Content comes from the old site's material.js (lecturer writing).
 import Course from '../../../layouts/Course.astro';
-import Planned from '../../../components/Planned.astro';
-import { POP_NOTES } from '../../../lib/site';
-export function getStaticPaths() { return POP_NOTES.map((v) => ({ params: { id: String(v) } })); }
-const { id } = Astro.params;
+import '../../../styles/notes.css';
+import { popNotes, popProblems, popLinks, slug } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+
+export function getStaticPaths() {
+  return popNotes().map((n) => ({ params: { id: n.id } }));
+}
+const note = popNotes().find((n) => n.id === Astro.params.id)!;
+const all = popNotes();
+const i = all.indexOf(note);
+const prev = all[i - 1], next = all[i + 1];
+// practice set that goes with these notes (more sets come in phase 3)
+const SET: Record<string, string> = { pointers: 'pointers' };
+const practice = SET[note.id] ? popProblems(SET[note.id]) : [];
+const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
+// wrap tables so a wide one scrolls on its own instead of the page
+const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
 ---
-<Course title={`Notes: ${id}`} course="pop">
-  <h1>{`Notes: ${id}`}</h1>
-  <Planned phase={3} what="this notes page" live={`https://cs2627.dev/principles-of-programming/#/material/${id}`} />
+<Course title={note.title} course="pop" description={`${note.title}: notes for CCA101 (${note.week}).`}>
+  <header class="note-head">
+    <p class="meta">{note.week}{note.test?.length ? `. In ${note.test.join(' and ')}.` : ''}</p>
+    <h1>{note.title}</h1>
+  </header>
+
+  <div class="notes">
+    {note.sections.map((s) => (
+      <section aria-labelledby={slug(s.h)}>
+        <h2 id={slug(s.h)}>{s.h}</h2>
+        <Fragment set:html={body(s.html)} />
+      </section>
+    ))}
+  </div>
+
+  <nav class="pager" aria-label="Other notes">
+    {prev ? <a href={u(`pop/notes/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
+    {next && <a href={u(`pop/notes/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}
+  </nav>
+
+  <Fragment slot="aside">
+    <nav aria-labelledby="toc-h" class="toc">
+      <h2 id="toc-h">On this page</h2>
+      <ol>
+        {note.sections.map((s) => <li><a href={`#${slug(s.h)}`}>{s.h}</a></li>)}
+      </ol>
+    </nav>
+    {practice.length > 0 && (
+      <nav aria-labelledby="pr-h" class="practise">
+        <h2 id="pr-h">Practise this</h2>
+        <ul>
+          {practice.map((p) => (
+            <li><a href={u(`pop/practice/${p.id}/`)}>{p.title.replace(/\s*\(.*$/, '')}</a> <span>{LEVEL[p.level]}</span></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </Fragment>
 </Course>
+
+<script>
+  // mark the section you are reading in "On this page"
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      links.get(e.target.id)?.setAttribute('aria-current', 'true');
+    }
+  }, { rootMargin: '0px 0px -70% 0px' });
+  document.querySelectorAll('.notes h2[id]').forEach((h) => io.observe(h));
+</script>
+
+<style>
+  .note-head { margin-bottom: var(--s-6); }
+  .meta { color: var(--graphite); margin-bottom: var(--s-2); font-weight: 600; }
+
+  .pager { display: flex; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--rule); }
+  .pager a { display: flex; flex-direction: column; color: var(--ink); font-weight: 700; text-decoration: none; max-width: 48%; }
+  .pager a:hover { text-decoration: underline; }
+  .pager span { font-weight: 400; color: var(--graphite); font-size: var(--step--1); }
+  .pager .next { text-align: right; margin-left: auto; }
+
+  .toc h2, .practise h2 { font-size: var(--step--1); color: var(--graphite); margin: 0 0 var(--s-2); }
+  .toc ol, .practise ul { list-style: none; padding: 0; margin: 0 0 var(--s-6); font-size: var(--step--1); }
+  .toc li + li, .practise li + li { margin-top: 0; }
+  .toc a { display: block; padding: var(--s-1) 0 var(--s-1) var(--s-3); border-left: 2px solid var(--rule); color: var(--graphite); text-decoration: none; }
+  .toc a:hover { color: var(--ink); }
+  .toc a[aria-current] { color: var(--ink); border-left-color: var(--accent); font-weight: 700; }
+  .practise li { display: flex; justify-content: space-between; gap: var(--s-2); padding: var(--s-1) 0; }
+  .practise a { color: var(--ink); }
+  .practise span { color: var(--graphite); white-space: nowrap; }
+  @media (max-width: 1099px) { .toc { display: none; } }
+</style>

@@ -1,38 +1,200 @@
 ---
-// Today: the study desk. Phase 1 has the frame only; phase 2 fills it with real data.
+// Today: what to study now. The strip at the top is the one bold thing on the site (DESIGN.md).
+// Dates are worked out in the browser, so the page never shows a deadline that has passed.
 import Base from '../layouts/Base.astro';
 import Planned from '../components/Planned.astro';
 import { COURSES, COURSE_ORDER, u } from '../lib/site';
+import { deadlines } from '../data/legacy';
+import { shortDate } from '../lib/dates';
+
+const items = deadlines().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((d) => {
+  const parts = d.detail.split(' · ');
+  const rest = parts.slice(1);   // first part: the date or the week, shown in its own column
+  return { ...d, when: d.exact ? shortDate(d.start) : parts[0], rest, facts: parts };
+});
+const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Programming', all: 'All courses' } as const;
 ---
 <Base title="cs2627: Year 1 CS study site" description="Notes, practice and exam dates for CCA101, CKC111 and CCA102.">
-  <div class="prose">
-    <h1>Today</h1>
-    <Planned phase={2} what="your next exam, the questions to review today, and where you stopped" live="https://cs2627.dev/" />
+  <div class="today">
+    <h1 class="visually-hidden">Today</h1>
 
-    <h2 id="courses">Courses</h2>
-    <ul class="course-list">
-      {COURSE_ORDER.map((id) => (
-        <li data-course={id}>
-          <a href={u(`${id}/`)}>{COURSES[id].name}</a>
-          <span>{COURSES[id].code}</span>
-        </li>
-      ))}
-    </ul>
+    <section class="strip" aria-labelledby="next-h">
+      <h2 id="next-h" class="strip-label">Next up</h2>
+      <p class="lead" data-course="">
+        <a data-next-link href={u('exams/')}><span data-next-title>See all dates</span></a>
+        <span data-next-when></span>
+      </p>
+      <ul class="facts" data-next-facts></ul>
+      <div class="cal" data-cal hidden></div>
+    </section>
 
-    <h2 id="feedback">Feedback</h2>
-    <Planned phase={6} what="a short form to report a mistake or suggest something" />
+    <section aria-labelledby="soon-h" class="soon">
+      <h2 id="soon-h">Coming up</h2>
+      <ol class="timetable" data-soon>
+        {items.map((d) => (
+          <li data-course={d.course === 'all' ? '' : d.course} data-end={d.end} data-start={d.start} data-exact={String(d.exact)}
+              data-title={d.title} data-kind={d.kind} data-facts={JSON.stringify(d.facts)}>
+            <span class="when">{d.when}</span>
+            <span class="what">
+              <a href={d.course === 'all' ? u('exams/') : u(`${d.course}/`)}>{d.title}</a>
+              {d.rest.length > 0 && <span class="rest">{d.rest.join('. ')}</span>}
+            </span>
+            <span class="course">{NAME[d.course]}</span>
+          </li>
+        ))}
+      </ol>
+      <p><a href={u('exams/')}>All dates, including past ones</a></p>
+    </section>
+
+    <section aria-labelledby="courses-h">
+      <h2 id="courses-h">Courses</h2>
+      <ul class="course-list" id="courses">
+        {COURSE_ORDER.map((id) => (
+          <li data-course={id}>
+            <a href={u(`${id}/`)}>{COURSES[id].name}</a>
+            <span>{COURSES[id].code}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="feedback">
+      <h2 id="feedback">Feedback</h2>
+      <Planned phase={6} what="a short form to report a mistake or suggest something" />
+    </section>
   </div>
 </Base>
 
+<script>
+  import { dayNo, shortDate, whenText } from '../lib/dates';
+
+  const SHORT: Record<string, string> = { co: 'CO', ds: 'DS', pop: 'PoP', '': 'All' };
+  const rows = [...document.querySelectorAll<HTMLLIElement>('[data-soon] li')];
+  const now = Date.now();
+
+  // hide what has ended
+  const live = rows.filter((li) => {
+    const ok = Date.parse(li.dataset.end!) >= now;
+    li.hidden = !ok;
+    return ok;
+  });
+
+  // the next real deadline (not a break or a "released" note)
+  const next = live.find((li) => !/Break|Released/.test(li.dataset.kind!)) ?? live[0];
+  const lead = document.querySelector<HTMLElement>('.lead')!;
+  if (next) {
+    lead.querySelector<HTMLAnchorElement>('[data-next-link]')!.href = next.querySelector('a')!.href;
+    lead.querySelector('[data-next-title]')!.textContent = next.dataset.title!;
+    lead.querySelector('[data-next-when]')!.textContent = whenText(next.dataset.start!, next.dataset.exact === 'true');
+    lead.dataset.course = next.dataset.course;
+    const facts = document.querySelector('[data-next-facts]')!;
+    for (const f of JSON.parse(next.dataset.facts!) as string[]) {
+      const li = document.createElement('li');
+      li.textContent = f;
+      facts.append(li);
+    }
+  } else {
+    lead.textContent = 'No tests or deadlines left this semester.';
+  }
+
+  // design B: a calendar of the next six weeks, Monday first, with planner week numbers
+  const cal = document.querySelector<HTMLElement>('[data-cal]')!;
+  const WEEK8 = Date.UTC(2026, 10, 16) / 864e5;   // Mon 16 Nov 2026 = Week 8 (mid-semester break)
+  const today = dayNo(now);
+  const monday = today - ((new Date(today * 864e5).getUTCDay() + 6) % 7);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  let html = '<div class="cal-head" aria-hidden="true"><span></span>' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('') + '</div>';
+  for (let w = 0; w < 6; w++) {
+    const start = monday + w * 7;
+    const wk = 8 + Math.floor((start - WEEK8) / 7);
+    const inWeek = live.filter((li) => li.dataset.exact !== 'true' && dayNo(Date.parse(li.dataset.start!)) === start);
+    html += `<div class="cal-row"><span class="wk">W${wk}</span>`;
+    for (let d = 0; d < 7; d++) {
+      const day = start + d;
+      const here = live.filter((li) => li.dataset.exact === 'true' && dayNo(Date.parse(li.dataset.start!)) === day);
+      const marks = here.map((li) => `<span class="mark" data-course="${li.dataset.course}">${SHORT[li.dataset.course!]} ${esc(li.dataset.kind!)}</span>`).join('');
+      const label = here.length ? `${shortDate(new Date(day * 864e5).toISOString())}: ${here.map((li) => li.dataset.title).join(', ')}` : '';
+      html += `<span class="day${day === today ? ' is-today' : ''}${day < today ? ' is-past' : ''}"${label ? ` role="img" aria-label="${esc(label)}"` : ' aria-hidden="true"'}><b>${new Date(day * 864e5).getUTCDate()}</b>${marks}</span>`;
+    }
+    html += '</div>';
+    if (inWeek.length) html += `<div class="cal-band">${inWeek.map((li) => `<span data-course="${li.dataset.course}">Week ${wk}: ${esc(li.dataset.title!)}</span>`).join('')}</div>`;
+  }
+  cal.innerHTML = html;
+  cal.hidden = false;
+</script>
+
 <style>
+  .today { max-width: 60rem; }
+
+  /* the strip */
+  .strip { padding-bottom: var(--s-6); border-bottom: 1px solid var(--rule); }
+  .strip-label { font-size: var(--step-0); color: var(--graphite); margin: 0 0 var(--s-2); font-weight: 600; }
+  .lead { font-size: var(--step-5); line-height: 1.1; font-weight: 700; margin: 0 0 var(--s-4); max-width: 20ch; letter-spacing: -0.015em; }
+  .lead [data-next-when] { display: block; }
+  .lead a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 0.1em; text-underline-offset: 0.14em; }
+  .facts { list-style: none; padding: 0; margin: 0; color: var(--graphite); }
+  .facts li + li { margin-top: 0; }
+
+  /* coming up: a timetable, not cards */
+  .timetable { list-style: none; padding: 0; margin: 0 0 var(--s-4); }
+  .timetable li {
+    display: grid; grid-template-columns: 7.5rem 1fr 11rem; gap: var(--s-1) var(--s-4); align-items: baseline;
+    padding: var(--s-3) 0; border-bottom: 1px solid var(--rule);
+  }
+  .timetable li + li { margin-top: 0; }
+  .timetable li[hidden] { display: none; }
+  .when { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .what a { color: var(--ink); font-weight: 600; }
+  .rest { display: block; color: var(--graphite); font-size: var(--step--1); }
+  .course { font-size: var(--step--1); color: var(--graphite); padding-left: var(--s-3); border-left: 3px solid var(--accent); }
+  [data-course=''] .course { border-left-color: var(--rule); }
+  @media (max-width: 599px) {
+    .timetable li { grid-template-columns: 1fr; }
+    .course { order: -1; justify-self: start; }
+  }
+
   .course-list { list-style: none; padding: 0; }
   .course-list li {
     display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4);
     padding: var(--s-3) 0 var(--s-3) var(--s-4);
-    border-left: 3px solid var(--accent);
-    border-bottom: 1px solid var(--rule);
+    border-left: 3px solid var(--accent); border-bottom: 1px solid var(--rule);
   }
   .course-list li + li { margin-top: 0; }
   .course-list a { color: var(--ink); font-weight: 700; font-size: var(--step-1); }
   .course-list span { color: var(--graphite); font-size: var(--step--1); }
+
+  /* design A: the sentence is the bold thing, no calendar */
+  :global([data-variant='a']) .cal { display: none; }
+
+  /* design B: a smaller sentence, and the calendar is the bold thing */
+  :global([data-variant='b']) .lead { font-size: var(--step-3); max-width: none; }
+  :global([data-variant='b']) .facts { display: none; }
+  .cal { margin-top: var(--s-5); font-variant-numeric: tabular-nums; }
+  .cal :global(.cal-head), .cal :global(.cal-row) {
+    display: grid; grid-template-columns: 2.5rem repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 2px;
+  }
+  .cal :global(.cal-head span) { font-size: var(--step--1); color: var(--graphite); padding: var(--s-1) var(--s-2); }
+  .cal :global(.wk) { font-size: var(--step--1); color: var(--graphite); padding-top: var(--s-2); }
+  .cal :global(.day) {
+    min-height: 4.25rem; padding: var(--s-1) var(--s-2); background: var(--paper-2);
+    display: flex; flex-direction: column; gap: 2px; border-top: 2px solid transparent;
+  }
+  .cal :global(.day b) { font-weight: 600; font-size: var(--step--1); }
+  .cal :global(.is-past) { color: var(--graphite); background: transparent; }
+  .cal :global(.is-today) { border-top-color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); }
+  .cal :global(.mark) {
+    font-size: 0.75rem; font-weight: 700; line-height: 1.2;
+    padding-left: var(--s-1); border-left: 3px solid var(--accent); color: var(--ink);
+  }
+  .cal :global(.cal-band) { margin: 2px 0 var(--s-1) calc(2.5rem + 2px); display: flex; flex-wrap: wrap; gap: 2px var(--s-4); }
+  .cal :global(.cal-band span) {
+    font-size: var(--step--1); padding: 2px var(--s-2); border-left: 3px solid var(--accent); background: var(--paper-2);
+  }
+  @media (max-width: 599px) {
+    .cal :global(.cal-head), .cal :global(.cal-row) { grid-template-columns: 1.9rem repeat(7, minmax(0, 1fr)); }
+    .cal :global(.cal-band) { margin-left: calc(1.9rem + 2px); }
+    .cal :global(.day) { min-height: 3rem; padding: 2px var(--s-1); }
+    .cal :global(.mark) { font-size: 0; height: 0.4rem; border-left-width: 0; background: var(--accent); padding: 0; }
+    .cal :global(.cal-head span) { padding: 2px var(--s-1); }
+  }
 </style>

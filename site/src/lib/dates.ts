@@ -1,0 +1,21 @@
+// Dates are shown in Malaysia time (UTC+8) for everyone, like the old site.
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MYT = 8 * 36e5;
+
+/** Day number in Malaysia time (days since 1970-01-01), for whole-day differences. */
+export function dayNo(t: number): number { return Math.floor((t + MYT) / 864e5); }
+
+export function shortDate(iso: string): string {
+  const d = new Date(Date.parse(iso) + MYT);
+  return `${DAY[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`;
+}
+
+/** "today", "tomorrow", "in 9 days", "this week" for week-only items. */
+export function whenText(startIso: string, exact: boolean, now = Date.now()): string {
+  const n = dayNo(Date.parse(startIso)) - dayNo(now);
+  if (!exact && n <= 0) return 'this week';
+  if (n <= 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  return exact ? `in ${n} days` : `in about ${n} days`;
+}
