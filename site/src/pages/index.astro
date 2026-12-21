@@ -42,7 +42,8 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
           </li>
         ))}
       </ol>
-      <p><a href={u('exams/')}>All dates, including past ones</a></p>
+      <p class="more"><button type="button" class="btn-more" data-more hidden></button>
+        <a href={u('exams/')}>All dates, including past ones</a></p>
     </section>
 
     <section aria-labelledby="study-h" class="study">
@@ -93,6 +94,21 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
     return ok;
   });
 
+  // show the first 3; the rest behind "Show N more" so the page is not a long list
+  const SHOW = 3, more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  if (live.length > SHOW) {
+    live.slice(SHOW).forEach((li) => { li.hidden = true; });
+    more.textContent = `Show ${live.length - SHOW} more`;
+    more.hidden = false;
+    more.addEventListener('click', () => {
+      const open = more.getAttribute('aria-expanded') === 'true';
+      live.slice(SHOW).forEach((li) => { li.hidden = open; });
+      more.setAttribute('aria-expanded', String(!open));
+      more.textContent = open ? `Show ${live.length - SHOW} more` : 'Show fewer';
+    });
+    more.setAttribute('aria-expanded', 'false');
+  }
+
   // the next real deadline (not a break or a "released" note)
   const next = live.find((li) => !/Break|Released/.test(li.dataset.kind!)) ?? live[0];
   const lead = document.querySelector<HTMLElement>('.lead')!;
@@ -124,6 +140,11 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   .lead a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 0.1em; text-underline-offset: 0.14em; }
   .facts { list-style: none; padding: 0; margin: 0; color: var(--graphite); }
   .facts li + li { margin-top: 0; }
+
+  .more { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
+  .btn-more { font: inherit; font-weight: 700; color: var(--ink); background: none; cursor: pointer;
+    border: 1px solid var(--graphite); border-radius: var(--r-input); padding: var(--s-2) var(--s-4); }
+  .btn-more:hover { background: var(--paper-2); }
 
   /* coming up: a timetable, not cards */
   .timetable { list-style: none; padding: 0; margin: 0 0 var(--s-4); }
