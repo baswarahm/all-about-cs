@@ -29,14 +29,18 @@
       lang: 'c++',
       allowStoreCodeDebug: false,
     };
+    // never wait for ever: give up after 20 seconds
+    var stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 20000);
     return fetch(GODBOLT_URL, {
+      signal: stop ? stop.signal : undefined,
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(body),
     }).then(function (r) {
       if (!r.ok) { var e = new Error('server replied HTTP ' + r.status); e.status = r.status; throw e; }
       return r.json();
-    });
+    }).finally(function () { clearTimeout(timer); });
   }
 
   function runGodbolt(source, stdin) {
@@ -109,11 +113,18 @@
     });
   }
 
+  function why(err) {
+    if (err.status === 429) return 'The online compiler (godbolt.org) is busy.';
+    if (err.status) return 'The online compiler (godbolt.org) has a problem (HTTP ' + err.status + ').';
+    if (err.name === 'AbortError') return 'The online compiler (godbolt.org) took too long to answer.';
+    return 'Could not reach the online compiler (godbolt.org). Check your internet.';
+  }
+
   function run(source, stdin) {
     return runGodbolt(source, stdin).catch(function (err) {
       return runOffline(source, stdin).then(function (r) {
         r.offline = true;
-        r.note = 'Could not reach the online compiler (' + err.message + '), so a simplified offline interpreter was used. Results may differ from real g++.';
+        r.note = why(err) + ' Your code ran in a simple C++ runner in your browser instead, so results may differ from real g++. Try again in a minute.';
         return r;
       });
     });

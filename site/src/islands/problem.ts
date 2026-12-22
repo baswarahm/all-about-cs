@@ -90,6 +90,7 @@ export function mountProblem(host: HTMLElement, p: LegacyProblem, opts: Opts = {
         <button type="button" class="btn quiet" data-clear>Clear</button>
       </div>
       <p class="small dim">Precheck runs the example tests for free. Check runs every test, including hidden ones, and counts for the penalty. Keys: Ctrl + Enter = Precheck, Ctrl + Shift + Enter = Check.</p>
+      <p class="small dim">Your code is sent to Compiler Explorer (godbolt.org) to run. Do not put personal information in it.</p>
       <div class="results" data-results aria-live="polite"></div>
       <details class="full"><summary>Show the full program that gets compiled</summary><pre data-full></pre></details>
     </div>`;
@@ -130,8 +131,12 @@ export function mountProblem(host: HTMLElement, p: LegacyProblem, opts: Opts = {
       const res = await runTests(p, idxs, answer);
       const passed = res.results.filter((r) => r?.pass).length;
       const allPass = !res.compileError && passed === idxs.length;
+      // the backup runner is not real g++: a fail there may not be the student's mistake, so it costs nothing
+      const unsure = !!res.note && !allPass;
       let banner: string;
-      if (all) {
+      if (all && unsure) {
+        banner = '<p class="banner info">This check was not counted: real g++ was not available, and some tests did not pass in the backup runner.</p>';
+      } else if (all) {
         let n: number, mark: number;
         if (inMock) {
           const m = mockState();
@@ -155,7 +160,7 @@ export function mountProblem(host: HTMLElement, p: LegacyProblem, opts: Opts = {
           : `<p class="banner bad">Precheck: ${res.compileError ? 'it did not compile.' : `${passed} of ${idxs.length} example tests pass.`}</p>`;
       }
       results.innerHTML = banner + (res.note ? `<p class="small dim">${esc(res.note)}</p>` : '') + renderResults(p, idxs, res, all && allPass);
-      if (all && !inMock) {
+      if (all && !unsure && !inMock) {
         const item = { id: `pop:${p.id}`, course: 'pop' as const, topic: ['Sequence', 'Selection', 'Repetition', 'Files', 'Functions', 'Arrays', 'Pointers'].find((g) => (p.topic || '').startsWith(g)) || 'Other', title: p.title, url: location.pathname + location.search, kind: 'problem' as const };
         if (!allPass) rate(item, 'wrong');
         else { const c = document.createElement('div'); results.prepend(c); confidence(c, (o) => rate(item, o)); }
@@ -185,7 +190,7 @@ async function runTests(p: LegacyProblem, idxs: number[], answer: string) {
   let pos = 1;
   const worker = async () => { while (pos < idxs.length) await one(pos++); };
   await Promise.all([worker(), worker(), worker()]);
-  return { results, note: first.note || '' };
+  return { results, note: results.find((r) => r?.note)?.note || '' };
 }
 
 function renderResults(p: LegacyProblem, idxs: number[], res: { results: RunResult[]; compileError?: string }, reveal: boolean): string {

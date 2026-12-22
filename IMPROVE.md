@@ -37,12 +37,12 @@ Skills: `design:design-critique`, `ui-ux-pro-max:ui-ux-pro-max`, `design:ux-copy
 
 Skill: `security-review`, then a manual check of each item.
 
-1. **Content Security Policy.** GitHub Pages cannot send security headers, so add a `<meta>` CSP: scripts and
+1. **Content Security Policy.** (Done 22 Dec.) GitHub Pages cannot send security headers, so add a `<meta>` CSP: scripts and
    styles only from this site, network calls only to godbolt.org and docs.google.com. Test every page after,
    because some old scripts may need extra rules.
-2. **Say where code goes.** Add one line under the code editor: "Your code is sent to Compiler Explorer
+2. **Say where code goes.** (Done 22 Dec.) Add one line under the code editor: "Your code is sent to Compiler Explorer
    (godbolt.org) to run." Show a clear message when godbolt.org is busy or down.
-3. **Build guard.** Make the build fail if anything from `private/` or any `.pdf`, `.pptx` or `.docx` file
+3. **Build guard.** (Done 22 Dec.) Make the build fail if anything from `private/` or any `.pdf`, `.pptx` or `.docx` file
    ends up in `dist`. This protects the "never push lecturer files" rule even if someone makes a mistake later.
 4. **Feedback form spam.** Add a hidden trap field and a limit of one message per minute, and cap the message
    length. Never show sent text back as HTML.
@@ -57,6 +57,8 @@ Skill: `security-review`, then a manual check of each item.
 ## Order
 
 1. Part A items 1, 2, 5 (small, most confusing now). Done 22 Dec.
-2. Part B items 1, 2, 3 (before the switch in phase 9).
+2. Part B items 1, 2, 3 (before the switch in phase 9). Done 22 Dec.
+   Limits: 240 pages still allow `eval`, because the Discrete tools, CO solvers and the backup C++ runner need it.
+   A `<meta>` policy cannot stop another site from showing ours in a frame; that needs a real header.
 3. Part A items 3, 4, 6, 8, then Lighthouse.
 4. The rest.

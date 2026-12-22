@@ -36,7 +36,7 @@ export function mountTool(host: HTMLElement, id: string) {
   const [, , , form, fn] = tool;
   try { localStorage.setItem('co1:tool', id); } catch {}
   host.innerHTML = `
-    <form class="tool-form" id="svForm" onsubmit="return false">${form}</form>
+    <form class="tool-form" id="svForm">${form}</form>
     <div class="sv-bar"><span>Working</span><div class="sv-mode" role="group" aria-label="How to show the working">
       <button type="button" data-mode="all" aria-pressed="true">All steps</button><button type="button" data-mode="step" aria-pressed="false">One step at a time</button></div></div>
     <div class="tool-out" id="svOut" aria-live="polite"></div>
@@ -61,6 +61,7 @@ export function mountTool(host: HTMLElement, id: string) {
     q('#svCount').textContent = step ? `Step ${Math.min(shown, st.length)} of ${st.length}` : '';
   };
   const run = () => { try { out.innerHTML = fn(); } catch { out.innerHTML = '<p class="err">Check your input.</p>'; } shown = 1; paint(); };
+  q('#svForm').addEventListener('submit', (e) => e.preventDefault());
   q('#svForm').addEventListener('input', run);
   q('#svForm').addEventListener('change', run);
   run();
