@@ -1,10 +1,23 @@
 ---
+// Question banks for Topics 4 and up. The list, the paper and the results are drawn by islands/co-papers.ts (#test/<id> opens one).
 import Course from '../../layouts/Course.astro';
-import CoApp from '../../components/CoApp.astro';
+import CoScripts from '../../components/CoScripts.astro';
 import '../../styles/co.css';
+import '../../styles/problem.css';
+import '../../styles/co-papers.css';
 import { u } from '../../lib/site';
 ---
-<Course title="Papers" course="co" wide description="CCA102 Computer Organisation: Papers.">
+<Course title="Papers" course="co" wide description="CCA102 question banks with answers and reasons, in study or exam mode.">
   <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
-  <CoApp start="tests" />
+  <div class="papers" data-papers="current">
+    <div data-list>
+      <h1>Papers</h1>
+      <p class="lede">One question bank per topic. Study mode shows the answer after each question. Exam mode has a time limit and shows the answers at the end.</p>
+      <ul class="paper-list" data-rows></ul>
+      <p class="after"><a href={u('co/archive/')}>Test 1 archive</a>: last year's paper, two mock papers and the Topic 1 to 3 banks.</p>
+    </div>
+    <div data-view hidden></div>
+  </div>
 </Course>
+<CoScripts />
+<script>import '../../islands/co-papers';</script>

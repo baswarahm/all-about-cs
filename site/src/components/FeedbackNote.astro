@@ -14,7 +14,7 @@ import { u } from '../lib/site';
     const views = +(localStorage.getItem('feedback:views') || 0) + 1;
     localStorage.setItem('feedback:views', String(views));
     const later = st && st !== 'sent' ? +st : 0;
-    if (st !== 'sent' && views >= 3 && Date.now() > later && location.hash !== '#feedback' && JSON.parse(el.dataset.homes!).includes(location.pathname)) el.hidden = false;
+    if (st !== 'sent' && !document.querySelector('[data-first]:not([hidden])') && views >= 3 && Date.now() > later && location.hash !== '#feedback' && JSON.parse(el.dataset.homes!).includes(location.pathname)) el.hidden = false;
   } catch {}
   el.querySelector('[data-later]')!.addEventListener('click', () => {
     el.hidden = true;

@@ -33,7 +33,7 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
     <h1>{note.title}</h1>
   </header>
 
-  <div class="notes">
+  <div class="notes" data-got={`pop/${note.id}`}>
     {note.sections.map((s) => (
       <section aria-labelledby={slug(s.h)}>
         <h2 id={slug(s.h)}>{s.h}</h2>
@@ -77,8 +77,8 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
 </Course>
 
 <script>
-  import { remember, sectionButtons } from '../../../islands/review';
-  { const t = document.querySelector('h1')!.textContent!.trim(); remember('pop', t); sectionButtons(document.querySelector('.notes')!, 'pop', t, t); }
+  import { gotTicks, remember, sectionButtons } from '../../../islands/review';
+  { const t = document.querySelector('h1')!.textContent!.trim(); remember('pop', t); const n = document.querySelector<HTMLElement>('.notes')!; sectionButtons(n, 'pop', t, t); gotTicks(n, n.dataset.got!); }
   // mark the section you are reading in "On this page"
   const links = new Map([...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [a.hash.slice(1), a]));
   const io = new IntersectionObserver((entries) => {

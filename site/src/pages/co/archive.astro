@@ -1,10 +1,30 @@
 ---
+// Test 1 is over; its papers stay here and still work, with the saved scores.
 import Course from '../../layouts/Course.astro';
-import CoApp from '../../components/CoApp.astro';
+import CoScripts from '../../components/CoScripts.astro';
 import '../../styles/co.css';
+import '../../styles/problem.css';
+import '../../styles/co-papers.css';
 import { u } from '../../lib/site';
 ---
-<Course title="Archive" course="co" wide description="CCA102 Computer Organisation: Archive.">
+<Course title="Test 1 archive" course="co" wide description="CCA102 Test 1 papers and question banks for Topics 1 to 3.">
   <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
-  <CoApp start="archive" />
+  <div class="papers" data-papers="archive">
+    <div data-list>
+      <h1>Test 1 archive</h1>
+      <p class="lede">Test 1 is over. These papers cover Topics 1 to 3 and are still good revision for the final exam. Your scores are kept.</p>
+      <ul class="paper-list" data-rows></ul>
+      <h2>A good order</h2>
+      <ol>
+        <li>Last year's paper in study mode, so you see each answer.</li>
+        <li>Mock 1 in exam mode, then go through every mistake.</li>
+        <li>Read your weakest topic again, then do Mock 2.</li>
+        <li>Random Test 1 for a new paper each time.</li>
+      </ol>
+      <p class="after"><a href={u('co/tests/')}>Papers for Topics 4 and up</a></p>
+    </div>
+    <div data-view hidden></div>
+  </div>
 </Course>
+<CoScripts />
+<script>import '../../islands/co-papers';</script>

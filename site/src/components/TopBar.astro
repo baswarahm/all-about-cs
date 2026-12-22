@@ -18,7 +18,7 @@ const path = Astro.url.pathname;
       <i aria-hidden="true"></i><span aria-hidden="true"><b data-online-n></b><span class="word"> online</span></span>
       <span class="visually-hidden" data-online-text></span>
     </span>
-    <a class="icon-btn" href={u('search/')} aria-label="Search" aria-current={path.endsWith('/search/') ? 'page' : undefined}>
+    <a class="icon-btn" href={u('search/')} aria-label="Search" title="Search (press /)" aria-keyshortcuts="/" data-search aria-current={path.endsWith('/search/') ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
     </a>
     <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to dark mode">
@@ -43,6 +43,17 @@ const path = Astro.url.pathname;
   } catch {}
   const connect = () => { import('../islands/online').catch(() => { online.hidden = true; }); };
   if (document.readyState === 'complete') connect(); else addEventListener('load', connect);
+
+  // press / to search, except while typing, in the calculator, or during a Programming mock (leaving it is a warning there)
+  addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (t.isContentEditable || t.closest?.('input, textarea, select, .cm-editor, .calc')) return;
+    try { const m = JSON.parse(localStorage.getItem('cca-pa-mock') || 'null'); if (m && !m.finished) return; } catch {}
+    e.preventDefault();
+    const field = document.querySelector<HTMLInputElement>('#search input');
+    if (field) field.focus(); else location.href = document.querySelector<HTMLAnchorElement>('[data-search]')!.href;
+  });
 
   btn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -99,4 +110,5 @@ const path = Astro.url.pathname;
     .courses a { padding: 0 var(--s-2); }
     .courses { margin-left: calc(-1 * var(--s-2)); }
   }
+  @media (max-width: 339px) { .courses a { padding: 0 var(--s-1); } .courses { margin-left: calc(-1 * var(--s-1)); } }
 </style>

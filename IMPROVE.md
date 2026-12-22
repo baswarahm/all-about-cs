@@ -21,16 +21,16 @@ Skills: `design:design-critique`, `ui-ux-pro-max:ui-ux-pro-max`, `design:ux-copy
    "Notes" in all three, with the topic or week number in each title. The bottom tabs already say "Notes".
 2. **Practise right after reading.** (Done 22 Dec.) On phones the "Practise this" list sits below the whole page. Add a
    "Practise this topic" button at the end of every notes page and in the topic bar.
-3. **"Got it" in every course.** Only CO has it now. Add it to Programming and Discrete notes so Progress counts
+3. **"Got it" in every course.** (Done 23 Dec.) Only CO has it now. Add it to Programming and Discrete notes so Progress counts
    reading in all three courses.
-4. **First visit.** Show three short lines on Today for new visitors: read notes, practise, review what you got
+4. **First visit.** (Done 23 Dec.) Show three short lines on Today for new visitors: read notes, practise, review what you got
    wrong. Hide them after the first click.
 5. **Empty pages say what to do.** (Done 22 Dec.) Review and Progress with no data should say how to fill them, with a link.
-6. **CO Papers and Practice** still use the old app look. Rebuild them in the new style, like the other pages.
+6. **CO Papers and Practice** (Done 23 Dec.) still use the old app look. Rebuild them in the new style, like the other pages.
 7. **Dev mode from the old site** (timer minutes, fixed generator seed, clipboard in mocks) was not carried over.
    The new Strict / Relaxed choice covers the clipboard part. Decide if the rest is still wanted.
-8. **Search key.** Press `/` on any page to open search.
-9. **Speed and accessibility score.** Run Lighthouse on Today, a notes page, a practice question and the mock.
+8. **Search key.** (Done 23 Dec.) Press `/` on any page to open search.
+9. **Speed and accessibility score.** (Done 23 Dec.) Run Lighthouse on Today, a notes page, a practice question and the mock.
    Skill: `design:accessibility-review`.
 
 ## Part B: safer (security)

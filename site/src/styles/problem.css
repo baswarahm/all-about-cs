@@ -2,6 +2,7 @@
 
 .p-meta { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-2); }
 .p-title { font-size: var(--step-4); overflow-wrap: anywhere; }
+[data-problem] { display: flow-root; min-height: 100vh; }   /* no jump when the answer box appears */
 .p-h { font-size: var(--step-1); margin: var(--s-6) 0 var(--s-2); }
 .dim { color: var(--graphite); }
 .small { font-size: var(--step--1); }

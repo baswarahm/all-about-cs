@@ -5,7 +5,7 @@ import { u } from '../lib/site';
 interface Props { generator?: boolean; lockdown?: boolean }
 const { generator = false, lockdown = true } = Astro.props;
 ---
-<script is:inline src={u('legacy/pop/jscpp.bundle.js')} defer></script>
+<script is:inline define:vars={{ src: u('legacy/pop/jscpp.bundle.js') }}>window.JSCPP_SRC = src;</script>
 <script is:inline src={u('legacy/pop/build-source.js')}></script>
 <script is:inline src={u('legacy/pop/runner.js')}></script>
 {generator && <script is:inline src={u('legacy/pop/generator.js')}></script>}

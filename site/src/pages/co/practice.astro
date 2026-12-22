@@ -1,10 +1,31 @@
 ---
+// Calculation drills, drawn by islands/co-drills.ts (#practice/<type> opens one).
 import Course from '../../layouts/Course.astro';
-import CoApp from '../../components/CoApp.astro';
+import CoScripts from '../../components/CoScripts.astro';
 import '../../styles/co.css';
+import '../../styles/problem.css';
+import '../../styles/co-papers.css';
 import { u } from '../../lib/site';
+import { DRILL_TYPES } from '../../lib/drills';
+const groups = [{ t: 2, name: 'Number systems' }, { t: 3, name: 'Arithmetic' }];
 ---
-<Course title="Practice" course="co" wide description="CCA102 Computer Organisation: Practice.">
+<Course title="Practice" course="co" wide description="CCA102 calculation drills for number systems and arithmetic, with full working.">
   <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
-  <CoApp start="practice" />
+  <div class="papers" data-drills>
+    <h1>Calculation drills</h1>
+    <p class="lede">Pick a type, work it out on paper, then check. You see the full working every time, right or wrong.</p>
+    <div class="types" data-types>
+      {groups.map((g) => (
+        <div role="group" aria-labelledby={`dt${g.t}`}>
+          <h2 id={`dt${g.t}`}>Topic {g.t}, {g.name}</h2>
+          <p>{DRILL_TYPES.filter((d) => d.t === g.t).map((d) => <button type="button" data-d={d.id} aria-pressed="false">{d.label}</button>)}</p>
+        </div>
+      ))}
+    </div>
+    <p class="hint" data-stats>Your score shows here after the first answer.</p>
+    <section class="drill" data-box aria-label="Question"></section>
+    <p class="after">For theory questions, open a <a href={u('co/tests/')}>topic question bank</a>. To check your own numbers, use the <a href={u('co/tools/')}>solvers</a>.</p>
+  </div>
 </Course>
+<CoScripts />
+<script>import '../../islands/co-drills';</script>

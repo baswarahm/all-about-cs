@@ -71,3 +71,27 @@ export function remember(course: RItem['course'], title: string) {
   write('continue:v1', c);
 }
 export const lastRead = () => read<Record<string, { url: string; title: string; at: number }>>('continue:v1', {});
+
+/** "Got it" ticks for Programming and Discrete notes (CO keeps its own old key, co1:read). */
+const GOT = 'got:v1';
+export const gotRead = () => read<Record<string, boolean>>(GOT, {});
+/** Sections that are exercises, not reading, get no tick. The Progress page uses the same rule. */
+export const NOT_READING = /-(recall|practice|checkpoint)$/;
+export function gotTicks(root: ParentNode, page: string) {
+  root.querySelectorAll<HTMLElement>('section').forEach((s) => {
+    const h = s.querySelector<HTMLElement>(':scope > h2');
+    const id = s.id || h?.id;
+    if (!h || !id || NOT_READING.test(id) || s.querySelector('.got-it')) return;
+    const key = `${page}#${id}`;
+    const label = document.createElement('label'), box = document.createElement('input');
+    label.className = 'got-it'; box.type = 'checkbox';
+    box.setAttribute('aria-label', `Got it: ${h.textContent!.trim()}`);
+    label.append(box, ' Got it');
+    const mark = () => document.querySelector(`.toc a[href="#${CSS.escape(id)}"]`)?.classList.toggle('done', box.checked);
+    box.checked = !!gotRead()[key]; mark();
+    box.addEventListener('change', () => { const r = gotRead(); if (box.checked) r[key] = true; else delete r[key]; write(GOT, r); mark(); });
+    const later = s.querySelector('.rv-later');
+    const row = document.createElement('div'); row.className = 'sec-tools';
+    h.after(row); row.append(label); if (later) row.append(later);
+  });
+}

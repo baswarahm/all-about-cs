@@ -20,7 +20,7 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
   <link slot="head" rel="stylesheet" href={u('legacy/ds/ds.css')} />
   {all && <TopicBar noun="Week" count={false} practise={`#w${w.key}-practice`} current={i} items={all.map((x) => ({ label: x.label, href: u(`ds/weeks/${x.slug}/`) }))} />}
   {meta && <p class="meta">{meta}</p>}
-  <div class="ds-legacy" data-week-key={w.key}>
+  <div class="ds-legacy" data-week-key={w.key} data-got={/^\d+$/.test(w.slug) ? `ds/${w.slug}` : undefined}>
     <div class={`week w${w.key}`} data-week={w.key} id={`week${w.key}`}><Fragment set:html={html} /></div>
   </div>
   <PractiseNext href={u('ds/practice/')} label="Open Exam Lab"
@@ -66,11 +66,12 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
 </script>
 <script is:inline src={u('legacy/ds/script.js')}></script>
 <script>
-  import { remember, sectionButtons } from '../islands/review';
+  import { gotTicks, remember, sectionButtons } from '../islands/review';
   const root = document.querySelector<HTMLElement>('.ds-legacy')!;
   const name = document.title.split(' · ')[0];
   if (/^Week/.test(name)) remember('ds', name);
   sectionButtons(root, 'ds', name.split(':')[0], name.split(':')[0]);
+  if (root.dataset.got) gotTicks(root, root.dataset.got);
 </script>
 <style>
   .meta { color: var(--graphite); font-weight: 600; margin-bottom: var(--s-2); }

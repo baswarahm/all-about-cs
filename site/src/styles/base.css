@@ -55,9 +55,15 @@ pre { background: var(--paper-2); padding: var(--s-4); border-radius: var(--r-in
 .rv-later:hover { color: var(--ink); border-color: var(--graphite); }
 .rv-later[aria-pressed='true'] { color: var(--ink); border-color: var(--accent, var(--ink)); font-weight: 700; }
 
+.sec-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-3); }
+.sec-tools .rv-later { margin: 0; }
+.got-it { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 2rem; font-size: var(--step--1); color: var(--graphite); cursor: pointer; }
+.got-it input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent, var(--ink)); }
+.toc a.done::after { content: ' (got it)'; }
+
 /* small faint name in the bottom-right corner of every page (screenshots show who made the site) */
 .watermark {
   position: fixed; right: var(--s-3); bottom: calc(var(--tabbar-h) + var(--s-2)); z-index: 15; margin: 0;
-  font-size: 0.75rem; color: var(--graphite); opacity: 0.6; pointer-events: none; user-select: none;
+  font-size: 0.75rem; color: var(--graphite); pointer-events: none; user-select: none;
 }
 @media (min-width: 768px) { .watermark { bottom: var(--s-2); } }

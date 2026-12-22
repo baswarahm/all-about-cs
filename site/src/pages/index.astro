@@ -5,13 +5,17 @@ import Base from '../layouts/Base.astro';
 import FeedbackForm from '../components/FeedbackForm.astro';
 import { COURSES, COURSE_ORDER, u } from '../lib/site';
 import { deadlines } from '../data/legacy';
-import { whenLabel } from '../lib/dates';
+import { whenLabel, whenText } from '../lib/dates';
 
 const items = deadlines().sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map((d) => {
   const parts = d.detail.split(' · ');
   const rest = parts.slice(1);   // first part: the date or the week, shown in its own column
   return { ...d, when: whenLabel(d), rest, facts: parts };
 });
+// as of the build; the script below works it out again for today, so this only avoids a jump while loading
+const now = Date.now();
+const ahead = items.filter((d) => Date.parse(d.end) >= now);
+const next = ahead.find((d) => !/Break|Released/.test(d.kind)) ?? ahead[0];
 const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Programming', all: 'All courses' } as const;
 ---
 <Base title="Today: Year 1 CS study site" description="Notes, practice and exam dates for CCA101, CKC111 and CCA102.">
@@ -20,18 +24,36 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
 
     <section class="strip" aria-labelledby="next-h">
       <h2 id="next-h" class="strip-label">Next up</h2>
-      <p class="lead" data-course="">
-        <a data-next-link href={u('exams/')}><span data-next-title>See all dates</span></a>
-        <span data-next-when></span>
+      <p class="lead" data-course={next && next.course !== 'all' ? next.course : ''}>
+        <a data-next-link href={next && next.course !== 'all' ? u(`${next.course}/`) : u('exams/')}><span data-next-title>{next?.title ?? 'See all dates'}</span></a>
+        <span data-next-when>{next && whenText(next.start, next.exact)}</span>
       </p>
-      <ul class="facts" data-next-facts></ul>
+      <ul class="facts" data-next-facts>{next?.facts.map((f) => <li>{f}</li>)}</ul>
     </section>
+
+    <section class="first" data-first hidden aria-labelledby="first-h">
+      <h2 id="first-h">New here? Three steps</h2>
+      <ol>
+        <li><a href="#courses">Read the notes</a>. Pick a course and tick "Got it" on the parts you know.</li>
+        <li><a href={u('pop/practice/')}>Practise</a>. Every topic has a Practise button at the top of its notes.</li>
+        <li><a href={u('review/')}>Review</a>. Questions you got wrong come back a few days later.</li>
+      </ol>
+      <button type="button" class="btn-more" data-first-hide>Hide this</button>
+    </section>
+    <script is:inline>
+      // runs before the page is drawn, so nothing jumps: show the steps only if this browser has no saved study yet
+      try {
+        document.querySelector('[data-first]').hidden = Object.keys(localStorage).some(function (k) {
+          return /^(cca-prog-|cca-quiz|co1:(read|hist|run|drill)|ckc111-|continue:v1|review:v1|tries:v1|got:v1|welcome:v1)/.test(k);
+        });
+      } catch (e) {}
+    </script>
 
     <section aria-labelledby="soon-h" class="soon">
       <h2 id="soon-h">Coming up</h2>
       <ol class="timetable" data-soon>
         {items.map((d) => (
-          <li data-course={d.course === 'all' ? '' : d.course} data-end={d.end} data-start={d.start} data-exact={String(d.exact)}
+          <li hidden={!ahead.slice(0, 3).includes(d)} data-course={d.course === 'all' ? '' : d.course} data-end={d.end} data-start={d.start} data-exact={String(d.exact)}
               data-title={d.title} data-kind={d.kind} data-facts={JSON.stringify(d.facts)}>
             <span class="when">{d.when}</span>
             <span class="what">
@@ -42,7 +64,7 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
           </li>
         ))}
       </ol>
-      <p class="more"><button type="button" class="btn-more" data-more hidden></button>
+      <p class="more"><button type="button" class="btn-more" data-more hidden={ahead.length <= 3}>{`Show ${ahead.length - 3} more`}</button>
         <a href={u('exams/')}>All dates, including past ones</a></p>
     </section>
 
@@ -72,6 +94,17 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
 <script>
   import { dueNow, lastRead } from '../islands/review';
   {
+    // three lines for a first visit; gone after any click in them, or once this browser has saved some study
+    const el = document.querySelector<HTMLElement>('[data-first]')!;
+    const done = () => { try { localStorage.setItem('welcome:v1', '1'); } catch {} };
+    el.addEventListener('click', (e) => {
+      const hit = (e.target as HTMLElement).closest('a, button');
+      if (!hit) return;
+      done();
+      if (hit.tagName === 'BUTTON') el.hidden = true;
+    });
+  }
+  {
     const n = dueNow().length, last = lastRead();
     const NAME: Record<string, string> = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
     if (n) {
@@ -96,6 +129,7 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
 
   // show the first 3; the rest behind "Show N more" so the page is not a long list
   const SHOW = 3, more = document.querySelector<HTMLButtonElement>('[data-more]')!;
+  more.hidden = live.length <= SHOW;
   if (live.length > SHOW) {
     live.slice(SHOW).forEach((li) => { li.hidden = true; });
     more.textContent = `Show ${live.length - SHOW} more`;
@@ -118,6 +152,7 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
     lead.querySelector('[data-next-when]')!.textContent = whenText(next.dataset.start!, next.dataset.exact === 'true');
     lead.dataset.course = next.dataset.course;
     const facts = document.querySelector('[data-next-facts]')!;
+    facts.replaceChildren();
     for (const f of JSON.parse(next.dataset.facts!) as string[]) {
       const li = document.createElement('li');
       li.textContent = f;
@@ -140,6 +175,12 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   .lead a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 0.1em; text-underline-offset: 0.14em; }
   .facts { list-style: none; padding: 0; margin: 0; color: var(--graphite); }
   .facts li + li { margin-top: 0; }
+
+  .first { margin-top: var(--s-6); padding: var(--s-4) var(--s-5) var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
+  .first h2 { font-size: var(--step-1); margin: 0 0 var(--s-3); }
+  .first ol { padding-left: 1.3em; }
+  .first li + li { margin-top: var(--s-2); }
+  .first a { font-weight: 700; color: var(--ink); }
 
   .more { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
   .btn-more { font: inherit; font-weight: 700; color: var(--ink); background: none; cursor: pointer;

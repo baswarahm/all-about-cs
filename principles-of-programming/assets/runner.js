@@ -94,8 +94,28 @@
     });
   }
 
+  // The new site sets window.JSCPP_SRC instead of loading the 1.3 MB interpreter with every page.
+  // It is fetched when you start writing (so it is ready if the internet drops later) or when it is needed.
+  var loading = null;
+  function loadJscpp() {
+    if (window.JSCPP || !window.JSCPP_SRC) return Promise.resolve();
+    if (!loading) loading = new Promise(function (done) {
+      var s = document.createElement('script');
+      s.src = window.JSCPP_SRC;
+      s.onload = done;
+      s.onerror = function () { loading = null; s.remove(); done(); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+  document.addEventListener('focusin', function warm(e) {
+    if (!window.JSCPP_SRC || !e.target.closest('textarea, [contenteditable="true"]')) return;
+    document.removeEventListener('focusin', warm);
+    setTimeout(loadJscpp, 2000);
+  });
+
   function runOffline(source, stdin) {
-    return new Promise(function (resolve) {
+    return loadJscpp().then(function () { return new Promise(function (resolve) {
       if (!window.JSCPP) { resolve({ ok: false, compileOutput: 'No internet connection, and the offline runner failed to load.' }); return; }
       var out = '';
       try {
@@ -110,7 +130,7 @@
         else if (/Parsing Failure|cannot find library|not defined|no member|is not/i.test(msg) && !out) resolve({ ok: false, compileOutput: msg });
         else resolve({ ok: true, stdout: out, stderr: msg, runtimeError: true });
       }
-    });
+    }); });
   }
 
   function why(err) {
