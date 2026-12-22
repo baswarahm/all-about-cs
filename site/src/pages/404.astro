@@ -1,0 +1,21 @@
+---
+// Shown by GitHub Pages for any address that does not exist.
+import Base from '../layouts/Base.astro';
+import { COURSES, COURSE_ORDER, u } from '../lib/site';
+---
+<Base title="Page not found" description="This page does not exist.">
+  <div class="nf" data-pagefind-ignore>
+    <h1>This page does not exist</h1>
+    <p>The link may be old, or the address has a typing mistake. Try one of these:</p>
+    <ul>
+      <li><a href={u()}>Today</a></li>
+      {COURSE_ORDER.map((id) => <li><a href={u(`${id}/`)}>{COURSES[id].name}</a></li>)}
+      <li><a href={u('search/')}>Search the site</a></li>
+    </ul>
+  </div>
+</Base>
+<style>
+  .nf { max-width: 46rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
+  .nf li + li { margin-top: var(--s-3); }
+  .nf a { font-weight: 700; color: var(--ink); }
+</style>

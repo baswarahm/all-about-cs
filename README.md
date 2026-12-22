@@ -45,3 +45,10 @@ Then open http://localhost:8130.
 
 Repository **Settings → Pages**: Source = *Deploy from a branch*, Branch = `main`, folder `/ (root)`.
 The site appears at `https://<username>.github.io/<repo>/`.
+
+## How the site is published
+
+- The site is built from `site/` (Astro). It reads the course data in `principles-of-programming/`, `computer-organisation/`, `discrete-structures/` and `shared/`.
+- Every push to `main` runs `.github/workflows/deploy.yml`: check, build, publish. The new site is at `/`, the old site is kept at `/old/`.
+- Work on it: `cd site`, `npm install`, `npm run dev`.
+- Go back to the old site: Settings > Pages > Source > "Deploy from a branch" (`main`, `/ (root)`).

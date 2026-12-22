@@ -4,3 +4,6 @@ private/
 
 # Local tool settings
 .claude/
+
+# Local preview build of the new site
+/next/

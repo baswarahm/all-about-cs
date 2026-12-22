@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist && node scripts/secure.mjs",
+    "build:live": "npm run build && node scripts/add-old.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "predev": "node scripts/copy-legacy.mjs",
