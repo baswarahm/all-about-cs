@@ -80,7 +80,7 @@ for (const f of files.filter((x) => x.endsWith('.html'))) {
     "style-src 'self' 'unsafe-inline'",   // the old notes use style="…"
     "img-src 'self' data:",
     "font-src 'self' data:",   // the build puts one small font inside the CSS
-    "connect-src 'self' https://godbolt.org https://docs.google.com",   // run C++; send feedback
+    "connect-src 'self' https://godbolt.org https://docs.google.com wss://yjqdvdlwmlberfunhgvo.supabase.co",   // run C++; send feedback; people online
     "worker-src 'self'",
     "form-action 'self'",
     "base-uri 'none'",

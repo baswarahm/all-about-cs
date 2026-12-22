@@ -46,7 +46,7 @@ Skill: `security-review`, then a manual check of each item.
    ends up in `dist`. This protects the "never push lecturer files" rule even if someone makes a mistake later.
 4. **Feedback form spam.** Add a hidden trap field and a limit of one message per minute, and cap the message
    length. Never show sent text back as HTML.
-5. **The "people online" counter** (old site): if it moves to the new site, bundle the Supabase library instead
+5. **The "people online" counter** (old site) (Done 22 Dec: built in, 17 KB, no CDN): if it moves to the new site, bundle the Supabase library instead
    of loading it from a CDN, and check that the Supabase project only allows the presence channel.
 6. **Check every `innerHTML`** (32 places) for text that comes from the address bar or localStorage, and escape
    it. The ones I read already escape titles.

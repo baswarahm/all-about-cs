@@ -14,6 +14,10 @@ const path = Astro.url.pathname;
     ))}
   </nav>
   <div class="tools">
+    <span class="online" data-online hidden>
+      <i aria-hidden="true"></i><span aria-hidden="true"><b data-online-n></b><span class="word"> online</span></span>
+      <span class="visually-hidden" data-online-text></span>
+    </span>
     <a class="icon-btn" href={u('search/')} aria-label="Search" aria-current={path.endsWith('/search/') ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
     </a>
@@ -31,6 +35,15 @@ const path = Astro.url.pathname;
     btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   }
   label();
+  // people online: show the last number straight away, then connect once the page is ready
+  const online = document.querySelector<HTMLElement>('[data-online]')!;
+  try {
+    const last = JSON.parse(sessionStorage.getItem('online:last') || 'null');
+    if (last && Date.now() - last.at < 60000) { online.querySelector('[data-online-n]')!.textContent = String(+last.n); online.hidden = false; }
+  } catch {}
+  const connect = () => { import('../islands/online').catch(() => { online.hidden = true; }); };
+  if (document.readyState === 'complete') connect(); else addEventListener('load', connect);
+
   btn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
@@ -62,6 +75,10 @@ const path = Astro.url.pathname;
   .courses a[data-c='pop'][aria-current='page'] { border-bottom-color: var(--pop); }
   .short { display: none; }
   .tools { margin-left: auto; display: flex; gap: var(--s-1); }
+  .online { display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); color: var(--graphite); font-size: var(--step--1); white-space: nowrap; }
+  .online[hidden] { display: none; }
+  .online i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok); }
+  .online b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .icon-btn {
     display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
     border: 0; background: none; color: var(--ink); border-radius: var(--r-input); cursor: pointer;
@@ -75,5 +92,11 @@ const path = Astro.url.pathname;
     .long { display: none; }
     .short { display: inline; }
     .topbar { gap: var(--s-3); }
+    .online .word { display: none; }
+  }
+  @media (max-width: 389px) {   /* small phones: room for the counter */
+    .topbar { gap: var(--s-1); }
+    .courses a { padding: 0 var(--s-2); }
+    .courses { margin-left: calc(-1 * var(--s-2)); }
   }
 </style>

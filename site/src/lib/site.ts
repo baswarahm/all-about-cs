@@ -67,3 +67,9 @@ export const FEEDBACK = {
   action: 'https://docs.google.com/forms/d/e/1FAIpQLSeE4zb5ix-p4hQRKe4-F-mlzvMfKoxQwNchgYiSfUNLE13-ng/formResponse',
   entry: { type: 'entry.1636033906', message: 'entry.1687944948', name: 'entry.544616418', page: 'entry.742274966', device: 'entry.449616572' },
 };
+
+/** The "N online" counter. The publishable key is meant to be public; never put the database password here. */
+export const ONLINE = {
+  url: 'wss://yjqdvdlwmlberfunhgvo.supabase.co/realtime/v1',
+  key: 'sb_publishable_hSMX7EoBC2c2ZTRoRw0ksA_xN-y1XT9',
+};
