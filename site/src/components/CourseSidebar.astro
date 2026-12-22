@@ -7,7 +7,7 @@ const { course } = Astro.props;
 const c = COURSES[course];
 const path = Astro.url.pathname;
 const home = u(`${course}/`);
-// DS "Weeks" lives at ds/ itself: then it replaces "Overview" (two tabs to one page would confuse)
+// DS "Notes" lives at ds/ itself: then it replaces "Overview" (two tabs to one page would confuse)
 const sameAsHome = COURSE_SECTIONS[course].some((s) => u(s.path) === home);
 const links = [...(sameAsHome ? [] : [{ label: 'Overview', href: home, on: path === home }]),
   ...COURSE_SECTIONS[course].map((s) => {

@@ -43,6 +43,9 @@ const topics = [...new Set(qs.map((q) => q.t))].map((t) => ({ t, title: notes.fi
   const filter = () => items.forEach((li) => { li.hidden = sel.value === 'past' ? !li.dataset.past : !!sel.value && li.dataset.t !== sel.value; });
   sel.addEventListener('change', filter);
   const want = new URLSearchParams(location.search).get('q');
+  // ?topic=ct comes from the "Practise this topic" button on a notes page
+  const topic = new URLSearchParams(location.search).get('topic');
+  if (topic && [...sel.options].some((o) => o.value === topic)) { sel.value = topic; filter(); }
   items.forEach((li) => {
     const d = JSON.parse(li.querySelector('script')!.textContent!) as { a: number[]; t: string; title: string };
     const btn = li.querySelector<HTMLButtonElement>('[data-check]')!;

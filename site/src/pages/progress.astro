@@ -13,6 +13,15 @@ const weeks = ds().weeks.map((w) => ({ slug: w.slug, name: w.name, title: w.titl
     <h1>Progress</h1>
     <p class="lede">Saved in this browser only. Bars show how much you have done; "last 10" shows how many of your last 10 answers in that topic were right.</p>
 
+    <section class="start" data-start hidden aria-labelledby="start-h">
+      <h2 id="start-h">Nothing here yet. Start with one of these</h2>
+      <ul>
+        <li><a href={u('pop/practice/')}>Solve a Programming question</a>. Pass a test to move its bar.</li>
+        <li><a href={u('co/topics/')}>Read a Computer Organisation topic</a>. Tick "Got it" on each section you know.</li>
+        <li><a href={u('ds/')}>Open a Discrete week</a>. Write an answer to one of its 10 practice questions.</li>
+      </ul>
+    </section>
+
     <section aria-labelledby="weak-h" data-weak-box hidden>
       <h2 id="weak-h">Weak topics</h2>
       <ul class="weak" data-weak></ul>
@@ -65,9 +74,11 @@ const weeks = ds().weeks.map((w) => ({ slug: w.slug, name: w.name, title: w.titl
   import { mastered, queue, tries } from '../islands/review';
   const j = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
   const set = (li: HTMLElement, done: number, total: number, text: string) => {
+    any += done;
     li.querySelector<HTMLElement>('.bar i')!.style.width = `${total ? Math.round((100 * done) / total) : 0}%`;
     li.querySelector('[data-num]')!.textContent = text;
   };
+  let any = 0;
   const t = tries();
   const last10 = (li: HTMLElement) => {
     const r = t[li.dataset.topic!];
@@ -99,6 +110,7 @@ const weeks = ds().weeks.map((w) => ({ slug: w.slug, name: w.name, title: w.titl
     }).join('');
   }
   const q = queue();
+  document.querySelector<HTMLElement>('[data-start]')!.hidden = any > 0 || q.length > 0 || Object.keys(t).length > 0;
   if (q.length || mastered()) {
     const boxes = [1, 2, 3, 4, 5].map((b) => q.filter((x) => x.box === b).length);
     document.querySelector('[data-rv]')!.textContent = `${q.length} in your review (box 1 to 5: ${boxes.join(', ')}). Mastered: ${mastered()}.`;
@@ -108,6 +120,10 @@ const weeks = ds().weeks.map((w) => ({ slug: w.slug, name: w.name, title: w.titl
   .page { max-width: 52rem; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-8); }
   .lede { font-size: var(--step-1); }
   section { margin-top: var(--s-7); }
+  .start { padding: var(--s-4) var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
+  .start h2 { margin-top: 0; font-size: var(--step-1); }
+  .start li + li { margin-top: var(--s-2); }
+  .start a { font-weight: 700; color: var(--ink); }
   .bars { list-style: none; padding: 0; margin: 0; }
   .bars li { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: var(--s-1) var(--s-4); align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); margin: 0; }
   .bars a { color: var(--ink); font-weight: 600; }

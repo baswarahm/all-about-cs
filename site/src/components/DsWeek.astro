@@ -1,4 +1,5 @@
 ---
+import PractiseNext from './PractiseNext.astro';
 import TopicBar from './TopicBar.astro';
 import ReportMistake from './ReportMistake.astro';
 // One panel of the old DS page (notes, tools, recall, practice, checkpoint), run by the old script.js.
@@ -17,11 +18,13 @@ const pfx: Record<string, string> = Object.fromEntries(Object.keys(to).map((k) =
 ---
 <Course title={`${w.name}: ${w.title}`} course="ds" description={`CKC111 ${w.name}: ${w.title}. ${w.desc}`}>
   <link slot="head" rel="stylesheet" href={u('legacy/ds/ds.css')} />
-  {all && <TopicBar noun="Week" current={i} items={all.map((x) => ({ label: x.label, href: u(`ds/weeks/${x.slug}/`) }))} />}
+  {all && <TopicBar noun="Week" count={false} practise={`#w${w.key}-practice`} current={i} items={all.map((x) => ({ label: x.label, href: u(`ds/weeks/${x.slug}/`) }))} />}
   {meta && <p class="meta">{meta}</p>}
   <div class="ds-legacy" data-week-key={w.key}>
     <div class={`week w${w.key}`} data-week={w.key} id={`week${w.key}`}><Fragment set:html={html} /></div>
   </div>
+  <PractiseNext href={u('ds/practice/')} label="Open Exam Lab"
+    text="Done with this week's practice questions? Exam Lab makes new exam-style ones every time." />
   <nav class="pager" aria-label="Other weeks">
     {prev ? <a href={u(`ds/weeks/${prev.slug}/`)} rel="prev"><span>Previous</span>{prev.name}: {prev.title}</a> : <span />}
     {next && <a href={u(`ds/weeks/${next.slug}/`)} rel="next" class="next"><span>Next</span>{next.name}: {next.title}</a>}

@@ -4,6 +4,7 @@ import Course from '../../../layouts/Course.astro';
 import '../../../styles/notes.css';
 import { popNotes, popProblems, popLinks, slug } from '../../../data/legacy';
 import { u } from '../../../lib/site';
+import PractiseNext from '../../../components/PractiseNext.astro';
 import TopicBar from '../../../components/TopicBar.astro';
 
 export function getStaticPaths() {
@@ -15,16 +16,18 @@ const i = all.indexOf(note);
 const prev = all[i - 1], next = all[i + 1];
 // the practice that goes with these notes: the pointer questions are listed; the rest link to a bank filter
 const practice = note.id === 'pointers' ? popProblems('pointers') : [];
-const FILTER: Record<string, string> = { expressions: 'Sequence', selection: 'Selection', loops: 'Repetition', files: 'Files',
+const FILTER: Record<string, string> = { 'cpp-intro': 'Sequence', expressions: 'Sequence', selection: 'Selection', loops: 'Repetition', files: 'Files',
   week6: 'Week 6 lab', week7: 'Week 7 lab', week9: 'Week 9 functions', week10: 'Week 10 functions', week11: 'Week 11 arrays',
   week12: 'Week 12 2D arrays', 'arrays-fn': 'Arrays', pointers: 'Pointers' };
 const filter = FILTER[note.id];
+// theory topics have no coding questions; their practice is the old Test 1 quiz bank
+const practiseHref = filter ? u(`pop/practice/?topic=${encodeURIComponent(filter)}`) : u(`pop/archive/test-1/?topic=${note.id}`);
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
 // wrap tables so a wide one scrolls on its own instead of the page
 const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class="table-wrap"><table').replace(/<\/table>/g, '</table></div>');
 ---
 <Course title={note.title} course="pop" description={`${note.title}: notes for CCA101 (${note.week}).`}>
-  <TopicBar noun="Topic" current={i} items={all.map((n) => ({ label: n.title, href: u(`pop/notes/${n.id}/`) }))} />
+  <TopicBar noun="Topic" practise={practiseHref} current={i} items={all.map((n) => ({ label: n.title, href: u(`pop/notes/${n.id}/`) }))} />
   <header class="note-head">
     <p class="meta">{note.week}{note.test?.length ? `. In ${note.test.join(' and ')}.` : ''}</p>
     <h1>{note.title}</h1>
@@ -39,6 +42,8 @@ const body = (html: string) => popLinks(html, u).replace(/<table/g, '<div class=
     ))}
   </div>
 
+  <PractiseNext href={practiseHref} label="Practise this topic"
+    text={filter ? 'Finished reading? Write some code on this topic while it is fresh.' : 'Finished reading? Try the quiz questions on this topic.'} />
   <nav class="pager" aria-label="Other notes">
     {prev ? <a href={u(`pop/notes/${prev.id}/`)} rel="prev"><span>Previous</span>{prev.title}</a> : <span />}
     {next && <a href={u(`pop/notes/${next.id}/`)} rel="next" class="next"><span>Next</span>{next.title}</a>}

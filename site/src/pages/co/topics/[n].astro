@@ -5,6 +5,7 @@ import Course from '../../../layouts/Course.astro';
 import '../../../styles/co.css';
 import { co, coLinks } from '../../../data/legacy';
 import { CO_BASE_TOOLS, u } from '../../../lib/site';
+import PractiseNext from '../../../components/PractiseNext.astro';
 import TopicBar from '../../../components/TopicBar.astro';
 
 export function getStaticPaths() {
@@ -14,11 +15,13 @@ const { topics, extraTools } = co();
 const t = topics.find((x) => String(x.num) === Astro.params.n)!;
 const i = topics.indexOf(t);
 const prev = topics[i - 1], next = topics[i + 1];
+// every topic has a question bank; the banks for Test 1 (Topics 1 to 3) moved to the archive page
+const practiseHref = u(t.num <= 3 ? 'co/archive/' : 'co/tests/') + `#test/bank${t.num}`;
 const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num || x.tag.includes(`/${t.num}`));
 ---
 <Course title={`Topic ${t.num}: ${t.title}`} course="co" description={`CCA102 Topic ${t.num}: ${t.title}. ${t.sub}`}>
   <link slot="head" rel="stylesheet" href={u('legacy/co/co.css')} />
-  <TopicBar noun="Topic" current={i} items={topics.map((x) => ({ label: `${x.num}. ${x.title}`, href: u(`co/topics/${x.num}/`) }))} />
+  <TopicBar noun="Topic" practise={practiseHref} current={i} items={topics.map((x) => ({ label: `${x.num}. ${x.title}`, href: u(`co/topics/${x.num}/`) }))} />
   <header class="head">
     <p class="meta">Topic {t.num}. {t.weight}</p>
     <h1>{t.title}</h1>
@@ -37,6 +40,8 @@ const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num 
     ))}
   </div>
 
+  <PractiseNext href={practiseHref} label="Practise this topic"
+    text={`Finished reading? Open the Topic ${t.num} question bank. Study mode explains every answer.`} />
   <nav class="pager" aria-label="Other topics">
     {prev ? <a href={u(`co/topics/${prev.num}/`)} rel="prev"><span>Previous</span>Topic {prev.num}: {prev.title}</a> : <span />}
     {next && <a href={u(`co/topics/${next.num}/`)} rel="next" class="next"><span>Next</span>Topic {next.num}: {next.title}</a>}
@@ -52,7 +57,8 @@ const tools = [...CO_BASE_TOOLS, ...extraTools].filter((x) => x.topic === t.num 
       <ul>
         {tools.map((x) => <li><a href={u(`co/tools/${x.id}/`)}>{x.title}</a></li>)}
         <li><a href={u(`co/tutorials/${t.num}/`)}>Tutorial {t.num} answers</a></li>
-        <li><a href={u('co/practice/')}>Practice questions</a></li>
+        <li><a href={practiseHref}>Topic {t.num} question bank</a></li>
+        <li><a href={u('co/practice/')}>Calculation drills</a></li>
       </ul>
     </nav>
   </Fragment>

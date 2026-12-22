@@ -26,7 +26,7 @@ export const COURSE_SECTIONS: Record<CourseId, { label: string; path: string }[]
     { label: 'Code', path: 'pop/code/' },
   ],
   co: [
-    { label: 'Topics', path: 'co/topics/' },
+    { label: 'Notes', path: 'co/topics/' },
     { label: 'Practice', path: 'co/practice/' },
     { label: 'Papers', path: 'co/tests/' },
     { label: 'Tutorials', path: 'co/tutorials/' },
@@ -34,7 +34,7 @@ export const COURSE_SECTIONS: Record<CourseId, { label: string; path: string }[]
     { label: 'Cheat sheet', path: 'co/cheat-sheet/' },
   ],
   ds: [
-    { label: 'Weeks', path: 'ds/' },
+    { label: 'Notes', path: 'ds/' },
     { label: 'Exam Lab', path: 'ds/practice/' },
   ],
 };

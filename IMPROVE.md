@@ -17,15 +17,15 @@ code and the build. Nothing here is done yet unless it says "Done". Each part sa
 
 Skills: `design:design-critique`, `ui-ux-pro-max:ui-ux-pro-max`, `design:ux-copy`.
 
-1. **Same words in every course.** Programming says "Notes", CO says "Topics", Discrete says "Weeks". Use
+1. **Same words in every course.** (Done 22 Dec.) Programming says "Notes", CO says "Topics", Discrete says "Weeks". Use
    "Notes" in all three, with the topic or week number in each title. The bottom tabs already say "Notes".
-2. **Practise right after reading.** On phones the "Practise this" list sits below the whole page. Add a
+2. **Practise right after reading.** (Done 22 Dec.) On phones the "Practise this" list sits below the whole page. Add a
    "Practise this topic" button at the end of every notes page and in the topic bar.
 3. **"Got it" in every course.** Only CO has it now. Add it to Programming and Discrete notes so Progress counts
    reading in all three courses.
 4. **First visit.** Show three short lines on Today for new visitors: read notes, practise, review what you got
    wrong. Hide them after the first click.
-5. **Empty pages say what to do.** Review and Progress with no data should say how to fill them, with a link.
+5. **Empty pages say what to do.** (Done 22 Dec.) Review and Progress with no data should say how to fill them, with a link.
 6. **CO Papers and Practice** still use the old app look. Rebuild them in the new style, like the other pages.
 7. **Dev mode from the old site** (timer minutes, fixed generator seed, clipboard in mocks) was not carried over.
    The new Strict / Relaxed choice covers the clipboard part. Decide if the rest is still wanted.
@@ -56,7 +56,7 @@ Skill: `security-review`, then a manual check of each item.
 
 ## Order
 
-1. Part A items 1, 2, 5 (small, most confusing now).
+1. Part A items 1, 2, 5 (small, most confusing now). Done 22 Dec.
 2. Part B items 1, 2, 3 (before the switch in phase 9).
 3. Part A items 3, 4, 6, 8, then Lighthouse.
 4. The rest.

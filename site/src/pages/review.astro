@@ -2,15 +2,24 @@
 // Today's review: the questions and notes sections that are due, mixed across courses (at most 20).
 import Base from '../layouts/Base.astro';
 import '../styles/problem.css';
+import { u } from '../lib/site';
 ---
 <Base title="Review" description="Your review for today: questions and notes sections that are due again.">
   <div class="page">
     <h1>Review</h1>
     <p class="lede" data-summary>Loading your review…</p>
     <ol class="items" data-items></ol>
+    <section data-empty hidden aria-labelledby="start-h">
+      <h2 id="start-h" data-empty-h>How to fill this list</h2>
+      <ul class="starts">
+        <li><a href={u('pop/practice/')}>Programming practice</a>. A question you get wrong comes back here.</li>
+        <li><a href={u('co/topics/')}>Computer Organisation notes</a>. Press "Review later" on a section you find hard.</li>
+        <li><a href={u('ds/')}>Discrete Structures notes</a>. The same "Review later" button is on every week.</li>
+      </ul>
+    </section>
     <section class="how" aria-labelledby="how-h">
       <h2 id="how-h">How this works</h2>
-      <p>A question comes here when you get it wrong, or when you say you were unsure or guessed. A notes section comes here when you press "Review later".</p>
+      <p>A Programming question comes here when you get it wrong, or when you say you were unsure or guessed. A notes section from any course comes here when you press "Review later".</p>
       <p>Each time you know it, it waits longer before it comes back: 1, 3, 7, 16, then 35 days. Get it wrong and it starts again at 1 day. After 35 days and one more "Knew it", it leaves the list.</p>
       <p class="dim">This list is saved in this browser only.</p>
     </section>
@@ -29,10 +38,12 @@ import '../styles/problem.css';
   const total = queue().length;
   const NAME = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
   if (!mixed.length) {
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden = false;
+    if (total) document.querySelector('[data-empty-h]')!.textContent = 'Add more while you wait';
     const next = queue().sort((a, b) => a.due - b.due)[0];
     summary.textContent = total
       ? `Nothing is due today. ${total} ${total === 1 ? 'item is' : 'items are'} waiting; the next one is due ${new Date(next.due).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}.`
-      : 'Nothing to review yet. Questions you get wrong, and sections you mark "Review later", will show up here.';
+      : 'Nothing to review yet.';
   } else {
     summary.textContent = `${mixed.length} to review today${due.length > 20 ? ` (the first 20 of ${due.length})` : ''}.` + (mastered() ? ` You have mastered ${mastered()} so far.` : '');
   }
@@ -55,6 +66,8 @@ import '../styles/problem.css';
   .items :global(.t) { font-size: var(--step-1); font-weight: 700; margin: var(--s-1) 0; }
   .items :global(.t a) { color: var(--ink); }
   .items :global(.dim) { color: var(--graphite); margin: 0; }
+  .starts li + li { margin-top: var(--s-3); }
+  .starts a { font-weight: 700; color: var(--ink); }
   .how { margin-top: var(--s-8); }
   .how h2 { font-size: var(--step-1); }
   .dim { color: var(--graphite); }
