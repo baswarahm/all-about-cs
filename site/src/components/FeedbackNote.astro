@@ -24,6 +24,9 @@ import { u } from '../lib/site';
     el.hidden = true;
     try { sessionStorage.setItem('feedback:from', location.pathname); localStorage.setItem('feedback:note', String(Date.now() + 14 * 86400000)); } catch {}
   });
+  // the form itself is on screen: the note has done its job and would only cover it
+  const form = document.querySelector('.fb');
+  if (form) new IntersectionObserver((es) => { if (es[0].isIntersecting) el.hidden = true; }).observe(form);
 </script>
 <style>
   .note { position: fixed; left: var(--s-4); bottom: calc(var(--tabbar-h) + var(--s-3)); z-index: 20; max-width: 20rem;

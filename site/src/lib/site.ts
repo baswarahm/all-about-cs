@@ -64,6 +64,6 @@ export const DS_WEEKS = Array.from({ length: 13 }, (_, i) => i);
  *  action = https://docs.google.com/forms/d/e/<FORM_ID>/formResponse, and each entry.<number>.
  *  While action is empty, the form says it is not connected yet and keeps the text. */
 export const FEEDBACK = {
-  action: '',
-  entry: { type: '', message: '', name: '', page: '', device: '' },
+  action: 'https://docs.google.com/forms/d/e/1FAIpQLSeE4zb5ix-p4hQRKe4-F-mlzvMfKoxQwNchgYiSfUNLE13-ng/formResponse',
+  entry: { type: 'entry.1636033906', message: 'entry.1687944948', name: 'entry.544616418', page: 'entry.742274966', device: 'entry.449616572' },
 };
