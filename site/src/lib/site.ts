@@ -23,6 +23,7 @@ export const COURSE_SECTIONS: Record<CourseId, { label: string; path: string }[]
     { label: 'Practice', path: 'pop/practice/' },
     { label: 'Question generator', path: 'pop/generator/' },
     { label: 'Mock ProgrAss 2', path: 'pop/mock/' },
+    { label: 'Past final exam', path: 'pop/final/' },
     { label: 'Code', path: 'pop/code/' },
   ],
   co: [

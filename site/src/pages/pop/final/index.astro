@@ -1,0 +1,138 @@
+---
+// Last year's final exam: try each part, open the answer, read why, then say how sure you were (feeds the review queue).
+import Course from '../../../layouts/Course.astro';
+import PopScripts from '../../../components/PopScripts.astro';
+import ReportMistake from '../../../components/ReportMistake.astro';
+import '../../../styles/notes.css';
+import '../../../styles/problem.css';
+import { FINAL } from '../../../data/pop-final';
+import { popNotes } from '../../../data/legacy';
+import { u } from '../../../lib/site';
+const total = FINAL.flatMap((q) => q.parts).length;
+const noteTitle = (id: string) => popNotes().find((n) => n.id === id)!.title;
+const wrap = (h: string) => h.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
+---
+<Course title="Past final exam" course="pop" description="CCA101 past final exam, 2025/2026 semester 1: every question with the answer and a full explanation.">
+  <PopScripts lockdown={false} />
+  <h1>Past final exam</h1>
+  <p class="lede">CCA101 Programming Fundamentals, first semester 2025/2026. 4 questions, 25 marks each, 2 hours. Answer all of them.</p>
+  <p>Try each part on paper first, like in the exam hall. Then open the answer and read the reason. The questions are reworded, and the answers here are ours, not the official marking scheme.</p>
+  <p class="dim" data-done>0 of {total} parts checked.</p>
+
+  <div class="notes final">
+    {FINAL.map((q) => (
+      <section aria-labelledby={`question-${q.n}`}>
+        <h2 id={`question-${q.n}`}>Question {q.n}: {q.title}</h2>
+        {q.parts.map((p) => (
+          <article id={p.id} data-part={p.id} data-label={p.label}>
+            <h3>{p.label} <span>{p.marks} {p.marks === 1 ? 'mark' : 'marks'}</span></h3>
+            <Fragment set:html={p.q} />
+            {p.code && <pre class="code"><code>{p.code}</code></pre>}
+            {p.data?.map((d) => <figure><figcaption>{d.name}</figcaption><pre class="code">{d.text}</pre></figure>)}
+            <label class="yours" for={`a-${p.id}`}>Your answer (optional, saved in this browser)</label>
+            <textarea id={`a-${p.id}`} class="field" rows="2" spellcheck="false" data-mine></textarea>
+            <details data-answer>
+              <summary>Show the answer</summary>
+              <div class="ans">
+                {p.answer && <Fragment set:html={wrap(p.answer)} />}
+                {p.sol && <pre class="code"><code>{p.sol}</code></pre>}
+                {p.run && (
+                  <div data-runner data-code={p.run.code} data-stdin={p.run.stdin ?? ''}>
+                    <button type="button" class="btn" data-run>{p.run.stdin ? `Run it with input ${p.run.stdin}` : 'Run it'}</button>
+                    <pre class="console" data-out hidden aria-live="polite"></pre>
+                  </div>
+                )}
+                <h4>Why</h4>
+                <Fragment set:html={wrap(p.why)} />
+                <p class="links">Notes: <a href={u(`pop/notes/${p.notes}/`)}>{noteTitle(p.notes)}</a>{p.more && <>. <a href={u(p.more.href)}>{p.more.label}</a></>}</p>
+                <div data-conf></div>
+              </div>
+            </details>
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+  <p class="dim small">"Run it" sends the program to Compiler Explorer (godbolt.org).</p>
+  <ReportMistake ref="past final exam" />
+
+  <nav slot="aside" class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">Questions</h2>
+    {FINAL.map((q) => (
+      <><p><a href={`#question-${q.n}`}>Question {q.n}</a></p>
+      <ul>{q.parts.map((p) => <li><a href={`#${p.id}`}>{p.label}</a></li>)}</ul></>
+    ))}
+  </nav>
+</Course>
+
+<script>
+  import { esc, pop } from '../../../islands/store';
+  import { confidence, rate } from '../../../islands/review';
+  type Saved = { text: Record<string, string>; seen: string[] };
+  const KEY = 'final-251';
+  const get = () => pop.get<Saved>(KEY, { text: {}, seen: [] });
+  const line = document.querySelector<HTMLElement>('[data-done]')!;
+  const parts = [...document.querySelectorAll<HTMLElement>('[data-part]')];
+  const count = () => { line.textContent = `${get().seen.length} of ${parts.length} parts checked.`; };
+
+  parts.forEach((el) => {
+    const id = el.dataset.part!, mine = el.querySelector<HTMLTextAreaElement>('[data-mine]')!;
+    mine.value = get().text[id] || '';
+    mine.addEventListener('input', () => { const s = get(); s.text[id] = mine.value; pop.set(KEY, s); });
+
+    const conf = el.querySelector<HTMLElement>('[data-conf]')!;
+    el.querySelector<HTMLDetailsElement>('[data-answer]')!.addEventListener('toggle', (e) => {
+      if (!(e.target as HTMLDetailsElement).open || conf.childElementCount) return;
+      const s = get();
+      if (!s.seen.includes(id)) { s.seen.push(id); pop.set(KEY, s); count(); }
+      confidence(conf, (o) => rate({ id: `pop:final:${id}`, course: 'pop', topic: 'Past final exam', title: `Past final exam ${el.dataset.label}`,
+        url: `${location.pathname}#${id}`, kind: 'section' }, o), 'Before you opened it:');
+    });
+
+    const box = el.querySelector<HTMLElement>('[data-runner]');
+    if (!box) return;
+    const btn = box.querySelector<HTMLButtonElement>('[data-run]')!, out = box.querySelector<HTMLElement>('[data-out]')!;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; out.hidden = false; out.textContent = 'Compiling with g++…';
+      try {
+        const r = await window.Runner.run(box.dataset.code!, box.dataset.stdin!);
+        out.innerHTML = (r.note ? `<span class="dim">${esc(r.note)}\n\n</span>` : '') + esc(r.ok ? r.stdout : r.compileOutput || 'It did not compile.');
+      } catch { out.textContent = 'Could not run it. Check your internet, then try again.'; }
+      btn.disabled = false;
+    });
+  });
+  count();
+</script>
+
+<style>
+  .lede { font-size: var(--step-1); }
+  .dim { color: var(--graphite); }
+  .small { font-size: var(--step--1); }
+  article { padding: var(--s-5) 0; border-bottom: 1px solid var(--rule); scroll-margin-top: var(--topbar-h); }
+  h3 { margin: 0 0 var(--s-3); font-size: var(--step-1); }
+  h3 span { font-weight: 400; color: var(--graphite); margin-left: var(--s-2); }
+  .ans h4 { margin-top: var(--s-5); font-size: var(--step-0); }
+  .yours { display: block; font-size: var(--step--1); color: var(--graphite); margin-bottom: var(--s-1); }
+  textarea.field { display: block; width: 100%; font: inherit; padding: var(--s-2) var(--s-3); resize: vertical; color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input); }
+  details { margin-top: var(--s-4); }
+  summary { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--s-4); font-weight: 700; cursor: pointer; border: 1px solid var(--graphite); border-radius: var(--r-input); }
+  summary:hover { background: var(--paper-2); }
+  .ans { margin-top: var(--s-4); }
+  .ans :global(:not(pre) > code), article > :global(p code) { overflow-wrap: anywhere; }
+  figure { margin: 0; }
+  figcaption { font-weight: 700; font-size: var(--step--1); margin-bottom: calc(-1 * var(--s-2)); }
+  .links a { color: var(--ink); }
+  .toc h2 { font-size: var(--step--1); color: var(--graphite); margin: 0 0 var(--s-2); }
+  .toc p { margin: 0 0 var(--s-1); font-size: var(--step--1); font-weight: 700; }
+  .toc ul { display: flex; flex-wrap: wrap; gap: 0 var(--s-3); list-style: none; padding: 0; margin: 0 0 var(--s-4); font-size: var(--step--1); }
+  .toc li { margin: 0; }
+  .toc a { color: var(--ink); }
+  @media (max-width: 1099px) { .toc { display: none; } }
+
+  .final :global(.flow) { width: 100%; min-width: 34rem; max-width: 40rem; height: auto; display: block; }
+  .final :global(.flow rect), .final :global(.flow path) { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+  .final :global(.flow .head) { fill: var(--ink); stroke: none; }
+  .final :global(.flow text) { fill: var(--ink); font-family: var(--font-body); font-size: 15px; text-anchor: middle; }
+  .final :global(.flow .lab) { fill: var(--graphite); font-size: 13px; }
+  @media print { textarea, .yours, summary { display: none; } }
+</style>
