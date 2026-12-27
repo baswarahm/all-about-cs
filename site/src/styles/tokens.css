@@ -8,6 +8,8 @@
   /* colour: light */
   --paper: #fcfcfd;
   --paper-2: #f2f4f7;      /* sunken areas: code, sidebar */
+  --chrome: var(--paper); /* top and bottom navigation */
+  --code-bg: var(--paper-2);
   --ink: #18202b;
   --graphite: #5b6573;
   --rule: #d9dee5;         /* borders and dividers */
@@ -46,16 +48,19 @@
 }
 
 :root[data-theme='dark'] {
-  --paper: #12161c;
-  --paper-2: #1a2029;
-  --ink: #e6eaf0;
-  --graphite: #9aa4b2;
-  --rule: #2c3440;
-  --co: #2dd4bf;
-  --ds: #a5b4fc;
-  --pop: #fbbf24;
-  --ok: #4ade80;
-  --bad: #f87171;
+  --paper: #191b1d;
+  --paper-2: #24272a;
+  --chrome: #111315;
+  --code-bg: #111416;
+  --ink: #eeede9;
+  --graphite: #adb3b6;
+  --rule: #3b4145;
+  --control-rule: #687479;
+  --co: #91d1c1;
+  --ds: #c7b9f1;
+  --pop: #eec691;
+  --ok: #9bd6ab;
+  --bad: #f4aaa5;
   color-scheme: dark;
 }
 

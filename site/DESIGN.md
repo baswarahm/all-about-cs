@@ -13,13 +13,16 @@ All values live in `src/styles/tokens.css`. Do not hard-code colours, sizes or r
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | #fcfcfd | #12161c | background |
-| `--paper-2` | #f2f4f7 | #1a2029 | sunken areas: code, sidebar |
-| `--ink` | #18202b | #e6eaf0 | text |
-| `--graphite` | #5b6573 | #9aa4b2 | secondary text |
-| `--rule` | #d9dee5 | #2c3440 | borders, dividers |
-| `--co` / `--ds` / `--pop` | #0f766e / #4c3fb5 / #b4530b | #2dd4bf / #a5b4fc / #fbbf24 | course accent (`--accent` via `data-course`) |
-| `--ok` / `--bad` | #15803d / #b91c1c | #4ade80 / #f87171 | feedback only |
+| `--paper` | #fcfcfd | #191b1d | reading background |
+| `--paper-2` | #f2f4f7 | #24272a | panels and hover surfaces |
+| `--chrome` | #fcfcfd | #111315 | top and bottom navigation |
+| `--code-bg` | #f2f4f7 | #111416 | code blocks and dark editor |
+| `--ink` | #18202b | #eeede9 | text |
+| `--graphite` | #5b6573 | #adb3b6 | secondary text |
+| `--rule` | #d9dee5 | #3b4145 | borders, dividers |
+| `--control-rule` | — | #687479 | dark control borders |
+| `--co` / `--ds` / `--pop` | #0f766e / #4c3fb5 / #b4530b | #91d1c1 / #c7b9f1 / #eec691 | course accent (`--accent` via `data-course`) |
+| `--ok` / `--bad` | #15803d / #b91c1c | #9bd6ab / #f4aaa5 | feedback only |
 
 - **Type:** Atkinson Hyperlegible Next (body, interface and headings) and JetBrains Mono (code). Scale ratio 1.2, fluid. Body line height 1.5, headings 1.2.
 - **Reading column:** `max-width: 66ch` (`.prose`).

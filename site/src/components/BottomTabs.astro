@@ -31,7 +31,7 @@ const tabs = [
       display: grid; grid-template-columns: repeat(4, 1fr);
       height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: var(--paper);
+      background: var(--chrome);
       border-top: 1px solid var(--rule);
     }
     a {
@@ -40,6 +40,9 @@ const tabs = [
     }
     a[aria-current='page'] { color: var(--ink); }
     a[aria-current='page'] svg { stroke: var(--accent); }
+    :global(:root[data-theme='dark']) a[aria-current='page'] {
+      background: color-mix(in srgb, var(--accent) 9%, var(--chrome));
+    }
     svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   }
 </style>

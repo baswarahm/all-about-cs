@@ -22,9 +22,9 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   <div class="today">
     <h1 class="visually-hidden">Today</h1>
 
-    <section class="strip" aria-labelledby="next-h">
+    <section class="strip" aria-labelledby="next-h" data-course={next && next.course !== 'all' ? next.course : ''}>
       <h2 id="next-h" class="strip-label">Next up</h2>
-      <p class="lead" data-course={next && next.course !== 'all' ? next.course : ''}>
+      <p class="lead">
         <a data-next-link href={next && next.course !== 'all' ? u(`${next.course}/`) : u('exams/')}><span data-next-title>{next?.title ?? 'See all dates'}</span></a>
         <span data-next-when>{next && whenText(next.start, next.exact)}</span>
       </p>
@@ -150,7 +150,7 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
     lead.querySelector<HTMLAnchorElement>('[data-next-link]')!.href = next.querySelector('a')!.href;
     lead.querySelector('[data-next-title]')!.textContent = next.dataset.title!;
     lead.querySelector('[data-next-when]')!.textContent = whenText(next.dataset.start!, next.dataset.exact === 'true');
-    lead.dataset.course = next.dataset.course;
+    lead.closest<HTMLElement>('.strip')!.dataset.course = next.dataset.course;
     const facts = document.querySelector('[data-next-facts]')!;
     facts.replaceChildren();
     for (const f of JSON.parse(next.dataset.facts!) as string[]) {
@@ -175,12 +175,34 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
   .lead a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 0.1em; text-underline-offset: 0.14em; }
   .facts { list-style: none; padding: 0; margin: 0; color: var(--graphite); }
   .facts li + li { margin-top: 0; }
+  :global(:root[data-theme='dark']) .strip {
+    padding: var(--s-5) var(--s-6);
+    background: color-mix(in srgb, var(--accent) 7%, var(--paper-2));
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r-panel);
+  }
+  :global(:root[data-theme='dark']) .strip-label { color: var(--accent); }
+  :global(:root[data-theme='dark']) .facts { color: var(--ink); }
+  @media (min-width: 768px) {
+    :global(:root[data-theme='dark']) .strip:has(.facts li) {
+      display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      grid-template-areas: 'label label' 'deadline facts'; align-items: center;
+      column-gap: var(--s-5);
+    }
+    :global(:root[data-theme='dark']) .strip-label { grid-area: label; }
+    :global(:root[data-theme='dark']) .lead { grid-area: deadline; margin-bottom: 0; }
+    :global(:root[data-theme='dark']) .facts {
+      grid-area: facts; padding-left: var(--s-5); border-left: 1px solid var(--control-rule);
+    }
+  }
 
   .first { margin-top: var(--s-6); padding: var(--s-4) var(--s-5) var(--s-5); background: var(--paper-2); border-radius: var(--r-panel); }
   .first h2 { font-size: var(--step-1); margin: 0 0 var(--s-3); }
   .first ol { padding-left: 1.3em; }
   .first li + li { margin-top: var(--s-2); }
   .first a { font-weight: 700; color: var(--ink); }
+  :global(:root[data-theme='dark']) .first { border: 1px solid var(--rule); }
 
   .more { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
   .btn-more { font: inherit; font-weight: 700; color: var(--ink); background: none; cursor: pointer;

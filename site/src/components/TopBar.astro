@@ -31,6 +31,7 @@ const path = Astro.url.pathname;
 <script>
   const btn = document.getElementById('theme-toggle')!;
   const root = document.documentElement;
+  const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
   function label() {
     btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
   }
@@ -58,6 +59,7 @@ const path = Astro.url.pathname;
   btn.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
+    themeColor.content = themeColor.dataset[next]!;
     try { localStorage.setItem('cs:theme', next); } catch {}
     label();
   });
@@ -69,7 +71,7 @@ const path = Astro.url.pathname;
     display: flex; align-items: center; gap: var(--s-5);
     height: var(--topbar-h);
     padding: 0 var(--s-4);
-    background: var(--paper);
+    background: var(--chrome);
     border-bottom: 1px solid var(--rule);
   }
   .courses { display: flex; gap: var(--s-1); height: 100%; margin-left: calc(-1 * var(--s-3)); }
@@ -84,6 +86,7 @@ const path = Astro.url.pathname;
   .courses a[data-c='co'][aria-current='page'] { border-bottom-color: var(--co); }
   .courses a[data-c='ds'][aria-current='page'] { border-bottom-color: var(--ds); }
   .courses a[data-c='pop'][aria-current='page'] { border-bottom-color: var(--pop); }
+  :global(:root[data-theme='dark']) .courses a[aria-current='page'] { background: var(--paper-2); }
   .short { display: none; }
   .tools { margin-left: auto; display: flex; gap: var(--s-1); }
   .online { display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-2); color: var(--graphite); font-size: var(--step--1); white-space: nowrap; }

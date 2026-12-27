@@ -38,6 +38,7 @@ textarea.code {
   color: var(--ink); background: var(--paper); border: 1px solid var(--graphite); border-radius: var(--r-input);
 }
 textarea.code:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+:root[data-theme='dark'] textarea.code { background: var(--code-bg); border-color: var(--control-rule); }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 var(--s-2); }
 .btn {

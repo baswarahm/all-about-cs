@@ -41,6 +41,7 @@ const links = [...(sameAsHome ? [] : [{ label: 'Overview', href: home, on: path 
   }
   a:hover { background: var(--paper-2); }
   a[aria-current='page'] { border-left-color: var(--accent); font-weight: 700; border-radius: 0 var(--r-input) var(--r-input) 0; }
+  :global(:root[data-theme='dark']) a[aria-current='page'] { background: color-mix(in srgb, var(--accent) 9%, var(--paper)); }
   @media (max-width: 1099px) {
     /* the top bar already shows which course this is */
     .head { display: none; }
