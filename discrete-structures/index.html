@@ -31,6 +31,7 @@
       <button type="button" role="tab" class="wtab" id="tab10" data-weekbtn="10" aria-selected="false" tabindex="-1"><b>Week 9</b><span>Sets, functions</span><i></i></button>
       <button type="button" role="tab" class="wtab" id="tab11" data-weekbtn="11" aria-selected="false" tabindex="-1"><b>Week 10</b><span>Sequences, matrices</span><i></i></button>
       <button type="button" role="tab" class="wtab" id="tab12" data-weekbtn="12" aria-selected="false" tabindex="-1"><b>Week 11–12</b><span>Induction, recursion</span><i></i></button>
+      <button type="button" role="tab" class="wtab" id="tab13" data-weekbtn="13" aria-selected="false" tabindex="-1"><b>Week 13</b><span>Counting</span><i></i></button>
       <button type="button" role="tab" class="wtab exam" id="tab6" data-weekbtn="6" aria-selected="false" tabindex="-1"><b>Exam Lab</b><span>Practice</span><i></i></button>
     </nav>
     <a class="coursesbtn" href="../" title="Back to all CS courses"><span aria-hidden="true">&larr;</span> CS courses</a>
@@ -180,6 +181,13 @@
     <a href="#w12-checkpoint">Weekly checkpoint</a>
     <div class="prog"><span id="w12-prog-txt">Practice: 0 of 10 attempted</span><div class="bar"><i id="w12-prog-bar"></i></div></div>
   </div>
+  <div class="navgroup" data-week="13" hidden>
+    <a href="#w13-top">Start here</a>
+    <a href="#w13-rules">The four counting rules</a>
+    <a href="#w13-pigeonhole">The pigeonhole principle</a>
+    <a href="#w13-selection">Permutation or combination</a>
+    <a href="#w13-practice">Worked practice</a>
+  </div>
   <div class="navgroup" data-week="6" hidden>
     <a href="#w6-top">Start here</a>
     <a href="#w6-patterns">Question methods</a>
@@ -224,6 +232,7 @@
     <button type="button" class="wcard" data-open-week="10"><span class="wnum">Week 9</span><b>Sets and Functions</b><span class="wdesc">Set notation, subsets, power sets, Cartesian products, set operations and identities; functions, one-to-one, onto, inverse, composition, floor and ceiling.</span><span class="wtools">Try: the set calculator with Venn diagrams and the function checker</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
     <button type="button" class="wcard" data-open-week="11"><span class="wnum">Week 10</span><b>Sequences, Sums and Matrices</b><span class="wdesc">Arithmetic and geometric progressions, recurrence relations, summations, countable sets, matrix arithmetic and zero-one matrices.</span><span class="wtools">Try: the recurrence explorer and the matrix lab</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
     <button type="button" class="wcard" data-open-week="12"><span class="wnum">Weeks 11–12</span><b>Induction and Recursion</b><span class="wdesc">Mathematical and strong induction, recursive definitions, structural induction, recursive algorithms and merge sort.</span><span class="wtools">Try: the induction checker and the recursion tracer</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
+    <button type="button" class="wcard" data-open-week="13"><span class="wnum">Week 13</span><b>Counting</b><span class="wdesc">Counting rules, pigeonholes, permutations and combinations with and without repetition.</span><span class="wtools">Try: seven worked examples with paired questions</span></button>
     <button type="button" class="wcard exam" data-open-week="6"><span class="wnum">Exam Lab</span><b>Practice for the exam</b><span class="wdesc">Fresh exam-style questions with instant checking, a mock exam, graph tools and a cheat sheet.</span><span class="wtools">Try: a mock exam on all four topics</span><span class="wprog"><i></i></span><span class="wptxt"></span></button>
   </div>
 </section>
@@ -2131,6 +2140,186 @@ else return gcd(a, x)</pre>The two inputs are put back in order so that the firs
     <button class="btn" type="button" id="w12-cp-reset">Clear all my work</button>
     <div id="w12-cp-out" aria-live="polite"></div>
   </div>
+</section>
+</div>
+
+<div class="week w13" data-week="13" id="week13" role="tabpanel" hidden>
+<section class="hero" id="w13-top">
+  <h1>Week 13: Counting</h1>
+  <p class="lead">Learn how to count outcomes without listing them all. Start by deciding what one outcome looks like and when two outcomes count as the same.</p>
+  <p>For the lecture slides, open Week 13 in CKC111 on <a href="https://elearning.usm.my/">USM e-Learn</a>.</p>
+  <p><a class="btn primary" href="#w13-practice">Jump to worked practice</a></p>
+</section>
+
+<section id="w13-rules">
+  <h2>The four counting rules</h2>
+  <dl>
+    <dt><b>Product rule</b></dt>
+    <dd>Multiply the number of choices at each stage when the number available at that stage is constant. For a code with two letter positions and one digit position, with 4 possible letters, 10 digits, and repeats allowed, the count is 4 · 4 · 10 = 160.</dd>
+    <dt><b>Sum rule</b></dt>
+    <dd>Add the counts of disjoint cases. If there are 4 options in one group and 6 in another, and each option belongs to exactly one group, there are 10 options in total. In a tree diagram, each leaf represents one outcome.</dd>
+    <dt><b>Subtraction rule</b></dt>
+    <dd>When two cases overlap, subtract the intersection once. If 22 students chose A, 17 chose B, and 8 chose both, then 22 + 17 − 8 = 31 chose at least one. You can also count all outcomes and subtract the ones that fail a condition.</dd>
+    <dt><b>Division rule</b></dt>
+    <dd>If every distinct result appears exactly <var>d</var> times in your initial count, divide by <var>d</var>. When rotations of a round table count as the same, each circular order of <var>n</var> people appears <var>n</var> times in the list of linear orders.</dd>
+  </dl>
+</section>
+
+<section id="w13-pigeonhole">
+  <h2>The pigeonhole principle</h2>
+  <p>Putting more than <var>k</var> objects into <var>k</var> boxes guarantees at least two in one box. More generally, <var>N</var> objects in <var>k</var> boxes guarantee at least ⌈<var>N</var>/<var>k</var>⌉ in one box. Round the quotient up.</p>
+  <p>For example, 46 students and 5 possible grades force at least ⌈46/5⌉ = 10 students with the same grade. To find the minimum needed to guarantee <var>r</var> in one box, fit <var>r</var> − 1 in each box, then add one more. The minimum is <var>k</var>(<var>r</var> − 1) + 1.</p>
+</section>
+
+<section id="w13-selection">
+  <h2>Permutation or combination?</h2>
+  <p>Ask whether swapping two selected items changes the result. Then ask whether the same item or type can be picked again. For <var>r</var> selections from <var>n</var> items or types, use this table.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th scope="col">Does order matter?</th><th scope="col">Without repetition</th><th scope="col">With repetition</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Yes</th><td>P(n,r) = n!/(n−r)!</td><td>n<sup>r</sup></td></tr>
+        <tr><th scope="row">No</th><td>C(n,r) = n!/[r!(n−r)!]</td><td>C(n+r−1,r)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>For unordered selection with repetition, write one star per selected item and use <var>n</var> − 1 bars to separate the types. For arrangements made from a fixed set of repeated letters, divide the factorial of the total number of letters by the factorial of each letter’s multiplicity.</p>
+</section>
+
+<section id="w13-practice">
+  <h2>Worked practice</h2>
+  <p>Read the example and its working. Then solve the paired question on paper before opening its solution.</p>
+  <article>
+    <h3>Multiply choices within a case, then add the cases</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> A café offers 3 rice meals, each with a choice of 2 sides, or 2 noodle meals, each with a choice of 4 sides. How many meal-and-side orders are possible?</p>
+      <ol>
+        <li>A rice order is one meal and one side, so multiply: 3 × 2 = 6.</li>
+        <li>A noodle order is one meal and one side from its own list: 2 × 4 = 8.</li>
+        <li>Every order is either a rice order or a noodle order. These cases are disjoint, so add: 6 + 8 = 14.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> A shop has 4 drinks that each come in 3 bottle sizes and 2 other drinks that each come in 2 bottle sizes. Draw a tree or write separate cases. How many drink-and-size products are available?</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>The first four drink branches have three size leaves each, giving 4 × 3 = 12 products.</li>
+        <li>The other two branches have two leaves each, giving 2 × 2 = 4 products. The branches do not overlap, so the total is 12 + 4 = 16.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Subtract the outcomes that break a rule</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> How many four-digit codes can you form from 0–9 if digits can repeat and a code may not begin with 0?</p>
+      <ol>
+        <li>Count all four-position codes first: 10 × 10 × 10 × 10 = 10,000.</li>
+        <li>In a code that begins with 0, the first digit is fixed. The other three each have 10 options, giving 1 × 10³ = 1,000 invalid codes.</li>
+        <li>Subtract: 10,000 − 1,000 = 9,000 valid codes. You can check by counting directly: 9 × 10³ = 9,000.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> A five-character code uses A, B, C, D, or E in each position. Repeats are allowed, but the code may not begin with A or B. Find the count by subtraction and check it with the product rule.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>There are 5⁵ = 3,125 unrestricted codes. The invalid ones have 2 options for the first position and 5 for each remaining position, giving 2·5⁴ = 1,250.</li>
+        <li>Subtract to get 3,125 − 1,250 = 1,875. Directly, there are 3 allowed first characters, so 3·5⁴ = 1,875.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Count seating arrangements around a round table</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> Five distinct people sit around a round table. Rotations count as the same arrangement. Clockwise and anticlockwise orders count separately. How many arrangements are there?</p>
+      <ol>
+        <li>Start by listing the people in a line. There are 5! = 120 orders.</li>
+        <li>The same circular order appears in five lists, one for each choice of where to start reading clockwise.</li>
+        <li>Divide by the number of copies: 120/5 = 24. Equivalently, fix one person and arrange the other four.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> Seven distinct people sit around a round table under the same rules. How many arrangements are possible? Explain the divisor.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>Seven people have 7! linear orders. Rotating a circular arrangement gives seven equivalent lists because any one of the seven people can be listed first.</li>
+        <li>There are 7!/7 = 6! = 720 circular arrangements.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Choose between a permutation and a combination</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> From 8 students, count the ways to choose three unlabelled representatives, then count the ways to assign chair, deputy, and secretary.</p>
+      <ol>
+        <li>Assigning roles gives 8 choices for chair, 7 for deputy, and 6 for secretary. Multiply to get 336.</li>
+        <li>For unlabelled representatives, all 3! = 6 orders of the same group count once. Divide 336 by 6 to get 56 groups.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> From 10 students, count the ways to choose three unlabelled representatives. Then count the ways to assign president, secretary, and treasurer, with at most one role per person.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>Distinct roles give P(10,3) = 10·9·8 = 720 assignments.</li>
+        <li>Unlabelled groups give C(10,3) = 720/3! = 120.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Show a pigeonhole guarantee and why it is minimal</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> What is the minimum number of people needed to guarantee at least three share a birth month?</p>
+      <ol>
+        <li>The 12 months are the boxes. A group can avoid a triple by putting at most 2 people in each month.</li>
+        <li>That arrangement holds 12·2 = 24 people. With one more, at least one month has 3. Thus 25 is the minimum.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> What is the minimum number of people needed to guarantee at least five share a birth month? Show an arrangement that avoids the guarantee with one fewer person.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>With 48 people you can put exactly 4 in each of 12 months. This avoids any group of five.</li>
+        <li>A 49th person forces one month above 4. The minimum is 49.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Choose several items when types can repeat</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> A shop has three doughnut flavours with at least six of each. How many ways can you choose six doughnuts if order does not matter?</p>
+      <ol>
+        <li>Describe one selection by three totals x₁, x₂, x₃, with x₁ + x₂ + x₃ = 6 and each total at least zero.</li>
+        <li>Use six stars for the doughnuts and two bars to divide them into three flavours. Adjacent bars or a bar at an end allow zero of a flavour.</li>
+        <li>Choose two bar positions among eight symbols: C(8,2) = 28.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> Choose seven pastries from four types with at least seven of each. Order does not matter. Write the equation for the four counts and find the number of selections.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>Use x₁ + x₂ + x₃ + x₄ = 7 with each xᵢ a nonnegative integer.</li>
+        <li>There are seven stars and three bars. Choose the three bar positions among ten symbols: C(10,3) = 120.</li>
+      </ol>
+    </details>
+  </article>
+  <article>
+    <h3>Arrange letters when some are identical</h3>
+    <div class="tip">
+      <p><b>Worked example.</b> How many distinct strings come from reordering all the letters of BALLOON?</p>
+      <ol>
+        <li>There are seven letters. If all copies had labels, there would be 7! orders.</li>
+        <li>The word has two Ls and two Os. Swapping the two L labels or the two O labels leaves the same visible string. Each string was counted 2!·2! times.</li>
+        <li>Divide: 7!/(2!·2!) = 1,260.</li>
+      </ol>
+    </div>
+    <p><b>Your turn.</b> How many distinct strings come from reordering all the letters of BANANA? Identify the repeated letters and their multiplicities.</p>
+    <details class="tut">
+      <summary>Check your working</summary>
+      <ol class="sol">
+        <li>The six letters include three As, two Ns and one B.</li>
+        <li>Divide by the rearrangements of the identical copies: 6!/(3!·2!·1!) = 60.</li>
+      </ol>
+    </details>
+  </article>
 </section>
 </div>
 

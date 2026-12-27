@@ -3608,10 +3608,10 @@ if(typeof module!=="undefined"&&module.exports){module.exports.data={W4:W4,W5:W5
 if(typeof document==="undefined"||!document.getElementById){return;}
 var AKEY="ckc111-active-week";
 /* Week 6 (Graphs) is panel 8, so the Exam Lab (6) and Test 1 (7) keep their ids; ORDER is the order of the tabs */
-var ORDER=[0,1,2,3,4,5,8,9,10,11,12,6];   /* Test 1 (7) is archived: it has no tab, and is opened from the Home archive card */
-var NAMES={0:"Home",1:"Week 1",2:"Week 2",3:"Week 3",4:"Week 4",5:"Week 5",8:"Week 6",9:"Week 7",10:"Week 9",11:"Week 10",12:"Weeks 11–12",6:"Exam Lab",7:"Test 1 archive"};
-var SUBS={0:"Overview",1:"Logic I",2:"Equivalences",3:"Algorithms",4:"Relations I",5:"Relations II",8:"Graphs",9:"Trees",10:"Sets, functions",11:"Sequences, matrices",12:"Induction, recursion",6:"Practice",7:"Mock paper"};
-var TITLES={0:"CKC111 Discrete Structures: Study Guide",1:"Week 1: Propositional Logic",2:"Week 2: Logical Equivalences",3:"Week 3: Basic Algorithms",4:"Week 4: Relations I",5:"Week 5: Relations II",8:"Week 6: Graphs",9:"Week 7: Trees",10:"Week 9: Sets and Functions",11:"Week 10: Sequences, Sums and Matrices",12:"Weeks 11–12: Induction and Recursion",6:"Exam Lab: Practice",7:"Test 1 archive: Mock Paper"};
+var ORDER=[0,1,2,3,4,5,8,9,10,11,12,13,6];   /* Test 1 (7) is archived: it has no tab, and is opened from the Home archive card */
+var NAMES={0:"Home",1:"Week 1",2:"Week 2",3:"Week 3",4:"Week 4",5:"Week 5",8:"Week 6",9:"Week 7",10:"Week 9",11:"Week 10",12:"Weeks 11–12",13:"Week 13",6:"Exam Lab",7:"Test 1 archive"};
+var SUBS={0:"Overview",1:"Logic I",2:"Equivalences",3:"Algorithms",4:"Relations I",5:"Relations II",8:"Graphs",9:"Trees",10:"Sets, functions",11:"Sequences, matrices",12:"Induction, recursion",13:"Counting",6:"Practice",7:"Mock paper"};
+var TITLES={0:"CKC111 Discrete Structures: Study Guide",1:"Week 1: Propositional Logic",2:"Week 2: Logical Equivalences",3:"Week 3: Basic Algorithms",4:"Week 4: Relations I",5:"Week 5: Relations II",8:"Week 6: Graphs",9:"Week 7: Trees",10:"Week 9: Sets and Functions",11:"Week 10: Sequences, Sums and Matrices",12:"Weeks 11–12: Induction and Recursion",13:"Week 13: Counting",6:"Exam Lab: Practice",7:"Test 1 archive: Mock Paper"};
 function qa(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
 function $(id){return document.getElementById(id);}
 var panels=qa(".week"),groups=qa(".navgroup"),tabs=qa("[data-weekbtn]"),rail=$("nav"),fab=$("fab"),backdrop=$("backdrop");
@@ -3639,15 +3639,16 @@ function paint(){
   tabs.forEach(function(b){var n=+b.getAttribute("data-weekbtn");if(n>=1)b.style.setProperty("--p",progress(n).frac);});
   qa(".wcard").forEach(function(c){
     var n=+c.getAttribute("data-open-week"),p=progress(n);
-    c.querySelector(".wprog i").style.width=Math.round(p.frac*100)+"%";
-    c.querySelector(".wptxt").textContent=p.text;
+    var bar=c.querySelector(".wprog i"),label=c.querySelector(".wptxt");
+    if(bar)bar.style.width=Math.round(p.frac*100)+"%";
+    if(label)label.textContent=p.text;
   });
   var rp=$("w7-prog-txt");
   if(rp){var p7=progress(7);rp.textContent=p7.text==="Not tried yet"?"Mock paper: not tried yet":p7.text;$("w7-prog-bar").style.width=Math.round(p7.frac*100)+"%";}
   var last=lastWeek(),btn=$("w0-continue");
   if(btn)btn.textContent=last?("Continue: "+NAMES[last]+" · "+SUBS[last]):"Start Week 1";
 }
-function lastWeek(){try{var s=parseInt(localStorage.getItem(AKEY),10);return s>=1&&s<=11?s:0;}catch(e){return 0;}}
+function lastWeek(){try{var s=parseInt(localStorage.getItem(AKEY),10);return (s>=1&&s<=11)||s===13?s:0;}catch(e){return 0;}}
 
 /* ---- tabs ---- */
 function show(n,keepScroll,focus){

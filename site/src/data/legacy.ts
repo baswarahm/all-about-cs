@@ -147,7 +147,7 @@ export function coLinks(html: string, u: (p: string) => string): string {
 // ---------- DS: the old site is one page with a panel per week; each panel becomes its own page ----------
 export interface DsWeek { key: number; slug: string; name: string; title: string; desc: string; html: string; sections: { id: string; title: string }[] }
 /** Old panel number → new address. 6 is the Exam Lab, 7 the archived Test 1 paper, 0 the old home. */
-export const DS_SLUG: Record<number, string> = { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 8: '6', 9: '7', 10: '9', 11: '10', 12: '11' };
+export const DS_SLUG: Record<number, string> = { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5', 8: '6', 9: '7', 10: '9', 11: '10', 12: '11', 13: '13' };
 let dsCache: { weeks: DsWeek[]; lab: DsWeek; test1: DsWeek; how: string } | null = null;
 export function ds() {
   if (dsCache) return dsCache;
