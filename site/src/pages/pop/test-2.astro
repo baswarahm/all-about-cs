@@ -1,0 +1,72 @@
+---
+import Course from '../../layouts/Course.astro';
+---
+<Course course="pop" title="Programming Test 2 mock papers" description="Six CCA101 C++ practice papers with a one-hour timer and worked answers.">
+  <div id="paper" data-pagefind-ignore>
+    <p class="meta">CCA101 / CPT111 · 30 December 2026</p>
+    <h1>Programming Test 2</h1>
+    <p id="storage-warning" hidden>Storage is unavailable. Keep this page open to retain your answers.</p>
+    <section id="intro">
+      <p>Six practice papers based on the Week 12–14 tutorials and lab. Each uses the same format with different inputs and coding tasks. Some methods repeat so you can check your progress.</p>
+      <div class="split">
+        <div><b>Part A · 20 marks</b><p>10 pointers, 8 two-dimensional arrays and 2 functions with arrays. Allow 20 minutes.</p></div>
+        <div><b>Part B · 30 marks</b><p>Two C++ questions with two parts each. Allow 40 minutes. Practise on paper or type your answers.</p></div>
+      </div>
+      <p>The timer runs for 60 minutes, including time away from this page. Answers save in this browser. When time runs out, Part A is marked automatically. Compare your code with the solutions to mark Part B.</p>
+      <label for="variant">Choose your paper</label>
+      <select id="variant">
+        {['Patterns and averages','Parallel arrays and borders','Sign counts and diagonals','Averages and rankings','Histograms and matrices','Even numbers and borders'].map((name,i)=><option value={i}>Paper {i+1} · {name}</option>)}
+      </select>
+      <button id="start" class="go">Start 60-minute mock</button>
+      <p class="meta">Student practice. Topics follow the announcement. The exact tasks, suggested timing and 7 + 8 mark split are for revision only.</p>
+    </section>
+    <section id="exam" hidden>
+      <div class="tools">
+        <strong id="clock" role="timer"></strong>
+        <span id="count"></span>
+        <a href="#part-a">Part A</a><a href="#part-b">Part B</a>
+        <button id="finish">Submit</button>
+      </div>
+      <div id="summary" hidden></div>
+      <h2 id="part-a">Part A · 20 marks</h2>
+      <p>Choose one answer per question. Assume C++17, required headers and <code>using namespace std;</code>. Treat each snippet independently.</p>
+      <div id="mcqs"></div>
+      <h2 id="part-b">Part B · 30 marks</h2>
+      <p>Write each question as a separate program. Assume the standard headers and namespace are supplied. Use your function from (a) in (b).</p>
+      <div id="written"></div>
+      <button class="go" id="end">Submit paper</button>
+    </section>
+  </div>
+</Course>
+<script>
+  import '../../islands/test2.js';
+</script>
+<style is:global>
+  #paper { min-width:0; overflow-wrap:anywhere; }
+  #paper .meta { color:var(--graphite); font-size:var(--step--1); margin-block:1rem .5rem; }
+  #paper .split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; border-block:1px solid var(--rule); padding-top:1rem; margin-bottom:1rem; }
+  #paper .split b, #paper .tools strong, #paper .points { color:var(--pop); }
+  #paper button, #paper select, #paper textarea { border:1px solid var(--graphite); border-radius:var(--r-input); color:var(--ink); background:var(--paper); font:inherit; padding:.6rem .8rem; max-width:100%; }
+  #paper select, #paper textarea { width:100%; display:block; margin:.5rem 0 1rem; }
+  #paper textarea { font: .92rem/1.55 var(--font-code); resize:vertical; tab-size:2; }
+  #paper button, #paper select { cursor:pointer; }
+  #paper .go, #paper button:hover { color:var(--paper); background:var(--ink); border-color:var(--ink); }
+  #paper .tools { background:var(--paper); position:sticky; top:var(--topbar-h); z-index:3; display:flex; gap:.45rem 1rem; align-items:center; padding:.55rem 0; border-bottom:1px solid var(--rule); flex-wrap:wrap; font-size:var(--step--1); }
+  #paper .tools strong { font:700 1.15rem var(--font-code); }
+  #paper .tools button { margin-left:auto; padding:.35rem .65rem; }
+  #paper :is(h2,h3,article) { scroll-margin-top:10rem; }
+  #paper article { border-top:1px solid var(--rule); padding:1.4rem 0; }
+  #paper article h3 { margin:0 0 .6rem; font-size:var(--step-1); }
+  #paper .options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.5rem; }
+  #paper label.choice { border:1px solid var(--rule); border-radius:var(--r-input); display:flex; align-items:center; gap:.5rem; padding:.65rem; cursor:pointer; }
+  #paper .choice:has(:checked) { border-color:var(--pop); background:var(--paper-2); }
+  #paper input { accent-color:var(--pop); flex-shrink:0; width:1rem; height:1rem; }
+  #paper .feedback { margin:1rem 0 0; border-left:3px solid var(--pop); padding:.5rem 1rem; }
+  #paper .right { color:var(--ok); }
+  #paper .wrong { color:var(--bad); }
+  #paper .rubric label { display:block; padding:.35rem 0; }
+  #paper #summary { padding-top:1rem; }
+  #paper #summary h2 { margin-top:0; }
+  #paper pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; }
+  @media(max-width:540px){ #paper .tools { gap:.35rem .6rem; } #paper #count { flex-basis:100%; order:5; } }
+</style>

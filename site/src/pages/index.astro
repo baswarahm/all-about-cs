@@ -31,6 +31,13 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
       <ul class="facts" data-next-facts>{next?.facts.map((f) => <li>{f}</li>)}</ul>
     </section>
 
+    <section class="mock-link" data-course="pop">
+      <div><strong>CCA101 · 30 December 2026</strong>
+        <h2><a href={u('pop/test-2/')}>Programming Test 2 mock →</a></h2>
+      </div>
+      <span>60 minutes · 50 marks<br/>20 MCQs + 2 written questions</span>
+    </section>
+
     <section class="first" data-first hidden aria-labelledby="first-h">
       <h2 id="first-h">New here? Three steps</h2>
       <ol>
@@ -166,6 +173,10 @@ const NAME = { co: 'Computer Organisation', ds: 'Discrete Structures', pop: 'Pro
 
 <style>
   .today { max-width: 60rem; }
+  .mock-link { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--s-3); padding:var(--s-5) 0; border-bottom:1px solid var(--rule); }
+  .mock-link h2 { margin:.25rem 0 0; font-size:var(--step-2); }
+  .mock-link h2 a { color:var(--pop); }
+  .mock-link strong, .mock-link span { font-size:var(--step--1); color:var(--graphite); }
 
   /* the strip */
   .strip { padding-bottom: var(--s-6); border-bottom: 1px solid var(--rule); }

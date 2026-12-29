@@ -15,7 +15,6 @@
     { c: 'pop', kind: 'Due', t: 'Report-based Programming Assessment due', d: 'Sun 13 Dec 2026 · worth 8% · late work not accepted without approval', start: at('2026-12-13T23:59:00'), end: at('2026-12-13T23:59:00'), exact: true },
     { c: 'ds', kind: 'Due', t: 'Discrete Tutorial CW#2 due', d: 'Mon 21 Dec 2026, 12 pm', start: at('2026-12-21T12:00:00'), end: at('2026-12-21T12:00:00'), exact: true },
     { c: 'pop', kind: 'Test', t: 'Programming Test 2', d: 'Wed 30 Dec 2026 · functions, arrays, pointers · 10%', start: at('2026-12-30T00:00:00'), end: at('2026-12-30T23:59:00'), exact: true },
-    { c: 'ds', kind: 'Test', t: 'Discrete Test 2', d: 'Week 14 · topics 9–13 (sets to counting) · 15%', start: W(14).start, end: W(14).end },
     { c: 'co', kind: 'Due', t: 'CO Assignment 2 due (mini poster)', d: 'Wed 30 Dec 2026, 5 pm · A3 poster on CPU and memory, groups of 4–5 · hardcopy + e-learning · 15%', start: at('2026-12-30T17:00:00'), end: at('2026-12-30T17:00:00'), exact: true },
     { c: 'pop', kind: 'Test', t: 'Timed Programming Assessment 2', d: 'Wed 6 Jan 2027 · functions and arrays · Lockdown Browser', start: at('2027-01-06T00:00:00'), end: at('2027-01-06T23:59:00'), exact: true },
     { c: 'co', kind: 'Test', t: 'CO Test 2', d: 'Week 15 · CPU, control unit, I/O, memory, cache, virtual memory · 10%', start: W(15).start, end: W(15).end },
