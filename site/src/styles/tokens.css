@@ -40,6 +40,15 @@
   /* shape: radius says what a thing is */
   --r-input: 4px;   /* inputs, code */
   --r-panel: 8px;   /* panels */
+  --r-board: 16px;
+  --board: #142e2a;
+  --tile: #24463f;
+  --board-line: #789d92;
+  --chalk: #f2fbf4;
+  --peach: #ffcb98;
+  --display: Georgia, 'Times New Roman', serif;
+  --desk: #f6f6f1;
+  --sheet: #fff;
   --r-pill: 999px; /* pills, tags */
 
   --topbar-h: 3.25rem;
@@ -48,6 +57,8 @@
 }
 
 :root[data-theme='dark'] {
+  --desk: #121918;
+  --sheet: #1b2422;
   --paper: #191b1d;
   --paper-2: #24272a;
   --chrome: #111315;

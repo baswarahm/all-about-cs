@@ -126,11 +126,20 @@ const notes = popNotes().map((n) => ({ id: n.id, title: n.title, keys: n.section
   if (weak.length) {
     document.querySelector<HTMLElement>('[data-weak-box]')!.hidden = false;
     const NAME: Record<string, string> = { pop: 'Programming', co: 'Computer Organisation', ds: 'Discrete Structures' };
-    document.querySelector('[data-weak]')!.innerHTML = weak.map(([k, r]) => {
+    weak.forEach(([k, r]) => {
       const [c, topic] = k.split(/:(.*)/);
       const link = document.querySelector<HTMLAnchorElement>(`[data-topic="${CSS.escape(k)}"] a`);
-      return `<li>${NAME[c]}: ${link ? `<a href="${link.href}">${topic}</a>` : topic}. ${r.filter(Boolean).length} of ${r.length} right</li>`;
-    }).join('');
+      const row=document.createElement('li');
+      row.append(NAME[c]+' · ');
+      if(link){
+        const a=document.createElement('a');
+        a.href=link.href;
+        a.textContent=topic;
+        row.append(a);
+      } else row.append(topic);
+      row.append(` · ${r.filter(Boolean).length} of ${r.length} right`);
+      document.querySelector('[data-weak]')!.append(row);
+    });
   }
   const q = queue();
   document.querySelector<HTMLElement>('[data-start]')!.hidden = any > 0 || q.length > 0 || Object.keys(t).length > 0;

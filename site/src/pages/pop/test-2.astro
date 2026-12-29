@@ -6,26 +6,30 @@ import Course from '../../layouts/Course.astro';
     <p class="meta">CCA101 / CPT111 · 30 December 2026</p>
     <h1>Programming Test 2</h1>
     <p id="storage-warning" hidden>Storage is unavailable. Keep this page open to retain your answers.</p>
+    <section id="retry" hidden></section>
     <section id="intro">
       <p>Six practice papers based on the Week 12–14 tutorials and lab. Each uses the same format with different inputs and coding tasks. Some methods repeat so you can check your progress.</p>
       <div class="split">
-        <div><b>Part A · 20 marks</b><p>10 pointers, 8 two-dimensional arrays and 2 functions with arrays. Allow 20 minutes.</p></div>
+        <div><b>Part A · 20 marks</b><p>10 pointers, 8 two-dimensional arrays and 2 functions with arrays. Each practice paper mixes 6 theory questions with 14 code and calculation questions. Allow 20 minutes.</p></div>
         <div><b>Part B · 30 marks</b><p>Two C++ questions with two parts each. Allow 40 minutes. Practise on paper or type your answers.</p></div>
       </div>
-      <p>The timer runs for 60 minutes, including time away from this page. Answers save in this browser. When time runs out, Part A is marked automatically. Compare your code with the solutions to mark Part B.</p>
+      <p>In timed mode, the clock keeps running when you leave. Answers save in this browser. Part A is marked automatically on submission. Check your code against the solutions and confirm Part B to see your total.</p>
       <label for="variant">Choose your paper</label>
       <select id="variant">
         {['Patterns and averages','Parallel arrays and borders','Sign counts and diagonals','Averages and rankings','Histograms and matrices','Even numbers and borders'].map((name,i)=><option value={i}>Paper {i+1} · {name}</option>)}
       </select>
       <button id="start" class="go">Start 60-minute mock</button>
-      <p class="meta">Student practice. Topics follow the announcement. The exact tasks, suggested timing and 7 + 8 mark split are for revision only.</p>
+      <button id="untimed">Practise without timer</button>
+      <p class="meta">Student practice. Topics follow the announcement. The theory mix, exact tasks, suggested timing and 7 + 8 mark split are for revision only.</p>
     </section>
     <section id="exam" hidden>
       <div class="tools">
         <strong id="clock" role="timer"></strong>
         <span id="count"></span>
         <a href="#part-a">Part A</a><a href="#part-b">Part B</a>
+        <button id="jump" aria-controls="map" aria-expanded="false">Jump</button>
         <button id="finish">Submit</button>
+        <div id="map" hidden></div>
       </div>
       <div id="summary" hidden></div>
       <h2 id="part-a">Part A · 20 marks</h2>
@@ -35,13 +39,39 @@ import Course from '../../layouts/Course.astro';
       <p>Write each question as a separate program. Assume the standard headers and namespace are supplied. Use your function from (a) in (b).</p>
       <div id="written"></div>
       <button class="go" id="end">Submit paper</button>
+      <button class="go" id="mark-done" hidden>Finish marking Part B</button>
+      <p role="status" id="marked-status"></p>
     </section>
+    <details id="history"><summary>Recent results on this device</summary><ol></ol>
+      <button id="clear-paper">Clear mock answers and scores</button>
+    </details>
   </div>
 </Course>
 <script>
   import '../../islands/test2.js';
 </script>
 <style is:global>
+  #paper h1 {font-family:var(--display);font-weight:500;letter-spacing:-.035em}
+  #paper #history {margin:2rem 0}
+  #paper summary {padding:.8rem 0;cursor:pointer}
+  #paper #map {flex-basis:100%;max-height:38vh;overflow:auto;padding:.4rem}
+  #paper #map a {display:inline-grid;place-items:center;min-width:44px;height:44px;margin:2px;border:1px solid var(--rule);border-radius:var(--r-panel);text-decoration:none}
+  #paper #map .answered {background:var(--ink);color:var(--paper)}
+  #paper #map .flagged {outline:2px solid var(--pop);outline-offset:-2px}
+  #paper #map a:focus-visible {outline:3px dashed var(--co);outline-offset:0}
+  #paper .flag {float:right;padding:.35rem .6rem;font-size:var(--step--1);margin-left:.5rem}
+  #paper .flag[aria-pressed=true] {color:var(--pop);border-color:var(--pop)}
+  #paper .hand {display:block;padding:.6rem 0}
+  #paper #summary {background:var(--paper-2);padding:1.2rem;border-radius:var(--r-board);margin-top:1rem}
+  #paper #summary button, #paper #intro button {margin:0 .4rem .5rem 0}
+  #paper #retry button {margin:.25rem}
+  #paper #retry {padding:1rem 0}
+  #paper .tools #jump {margin-left:0}
+  #paper :is(button,label.choice,select){min-height:44px}
+  #paper .tools {column-gap:.55rem}
+  #paper .tools :is(#finish,#jump){padding:.3rem .5rem}
+  #paper :is(input,textarea,button){scroll-margin-block:12rem 6rem}
+  #paper .tools #map a {scroll-margin-top:0}
   #paper { min-width:0; overflow-wrap:anywhere; }
   #paper .meta { color:var(--graphite); font-size:var(--step--1); margin-block:1rem .5rem; }
   #paper .split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; border-block:1px solid var(--rule); padding-top:1rem; margin-bottom:1rem; }
@@ -51,15 +81,18 @@ import Course from '../../layouts/Course.astro';
   #paper textarea { font: .92rem/1.55 var(--font-code); resize:vertical; tab-size:2; }
   #paper button, #paper select { cursor:pointer; }
   #paper .go, #paper button:hover { color:var(--paper); background:var(--ink); border-color:var(--ink); }
-  #paper .tools { background:var(--paper); position:sticky; top:var(--topbar-h); z-index:3; display:flex; gap:.45rem 1rem; align-items:center; padding:.55rem 0; border-bottom:1px solid var(--rule); flex-wrap:wrap; font-size:var(--step--1); }
+  #paper .tools { background:var(--paper); position:sticky; top:var(--topbar-h); z-index:3; display:flex; gap:.45rem .55rem; align-items:center; padding:.55rem 0; border-bottom:1px solid var(--rule); flex-wrap:wrap; font-size:var(--step--1); }
   #paper .tools strong { font:700 1.15rem var(--font-code); }
   #paper .tools button { margin-left:auto; padding:.35rem .65rem; }
-  #paper :is(h2,h3,article) { scroll-margin-top:10rem; }
+  #paper :is(h2,h3,article) { scroll-margin-top:12rem; }
   #paper article { border-top:1px solid var(--rule); padding:1.4rem 0; }
   #paper article h3 { margin:0 0 .6rem; font-size:var(--step-1); }
   #paper .options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.5rem; }
   #paper label.choice { border:1px solid var(--rule); border-radius:var(--r-input); display:flex; align-items:center; gap:.5rem; padding:.65rem; cursor:pointer; }
   #paper .choice:has(:checked) { border-color:var(--pop); background:var(--paper-2); }
+  #paper .theory .options { grid-template-columns:1fr; }
+  #paper .theory .choice { align-items:baseline; }
+  #paper .theory .choice:has(:checked) { font-weight:600; }
   #paper input { accent-color:var(--pop); flex-shrink:0; width:1rem; height:1rem; }
   #paper .feedback { margin:1rem 0 0; border-left:3px solid var(--pop); padding:.5rem 1rem; }
   #paper .right { color:var(--ok); }

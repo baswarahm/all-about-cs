@@ -52,7 +52,11 @@ import { u } from '../lib/site';
     const task = x.kind === 'section'
       ? 'Without looking, say or write the main points of this section. Then open it and check.'
       : x.kind === 'problem' ? 'Solve it again. When you get 100% on Check, it is marked for you.' : 'Answer it again, then say how sure you were.';
-    li.innerHTML = `<p class="meta">${NAME[x.course]}. ${x.topic}. Box ${x.box} of 5</p><p class="t"><a href="${x.url}">${x.title.replace(/</g, '&lt;')}</a></p><p class="dim">${task}</p><div data-c></div>`;
+    li.innerHTML = '<p class="meta"></p><p class="t"><a></a></p><p class="dim"></p><div data-c></div>';
+    li.querySelector('.meta')!.textContent = `${NAME[x.course]} · ${x.topic} · Box ${x.box} of 5`;
+    li.querySelector('a')!.href = x.url;
+    li.querySelector('a')!.textContent = x.title;
+    li.querySelector('.dim')!.textContent = task;
     list.append(li);
     if (x.kind === 'section') confidence(li.querySelector('[data-c]')!, (o) => rate(x, o), 'After checking:');
   }

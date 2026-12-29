@@ -1,0 +1,81 @@
+<section class="warm" aria-label="Quick practice" data-pagefind-ignore>
+  <div class="top"><h2>Quick practice</h2><select aria-label="Practice topic" id="warm-topic">
+    <option>Pointers</option><option>Sets</option><option>Cache</option>
+  </select></div>
+  <div id="warm-diagram"></div>
+  <p id="warm-ask"></p>
+  <div id="warm-options" role="group" aria-labelledby="warm-ask"></div>
+  <p role="status" id="warm-feedback"></p>
+  <button id="warm-next" hidden>Try a variation →</button>
+</section>
+<script>
+  const get = (id:string) => document.getElementById('warm-'+id)!;
+  const topic = get('topic') as HTMLSelectElement;
+  const data = [
+    [
+      ['*(p + 1)', 'What does this print?', ['7','8','9'], 2, ['7 is the current value. Move one cell right first.', '8 would be *p + 1. Here the parentheses move the pointer first.', 'Correct. p + 1 points to a[2]. The star reads 9 from that cell.']],
+      ['*p + 1','What changes without the parentheses?', ['7','8','9'], 1, ['You read the right cell. Now add 1.', 'Correct. Read 7 first, then add 1. The pointer stays at a[1].','9 would require moving to a[2] before reading.']]
+    ],[
+      [3,'12 students study C++, 9 study Java. How many study C++ only?', ['9','12','18'],0,['Correct. Remove the 3 who study both from the C++ total of 12.', '12 includes the shared region.','18 counts everyone in either group.']],
+      [5,'12 study C++, 9 study Java. How many study either or both?', ['21','16','7'],1,['You counted the shared group twice.', 'Correct. Add 12 + 9, then subtract the shared 5 once.', '7 counts C++ only. Remember the Java group.']]
+    ],[
+      [4,'A byte-addressed cache has 4 bytes per block. How many offset bits?', ['1','2','4'],1,['One bit selects only two bytes.', 'Correct. Two bits give four choices, 00 through 11.', 'Four bits would select 16 bytes.']],
+      [8,'Now each block holds 8 bytes. How many offset bits?', ['2','3','8'],1,['Two bits select only four bytes.', 'Correct. Three bits give 2³ = 8 byte positions.', '8 is the byte count. Find the exponent of 2.']]
+    ]
+  ] as const;
+  let variant=0;
+  function show(){
+    const i=topic.selectedIndex;
+    const [value,prompt,choices,key,feedback]=data[i][variant];
+    const diagram=get('diagram');
+    const next=get('next');
+    next.hidden=true;
+    get('feedback').textContent='';
+    get('ask').textContent=prompt;
+    // Only fixed lesson content is rendered as markup.
+    diagram.innerHTML=i===0?
+      `<pre>int a[] = {4, 7, 9, 2};
+int *p = a + 1;
+<strong>cout &lt;&lt; ${value};</strong></pre><div class="cells">${[4,7,9,2].map((n,j)=>`<span>a[${j}]<b class="${j===1?'on':''}">${n}</b></span>`).join('')}</div>`:
+      i===1?`<svg viewBox="0 0 300 122" role="img" aria-label="${value} students study both"><circle cx="116" cy="61" r="57"/><circle cx="184" cy="61" r="57"/><text x="96" y="65">C++</text><text x="150" y="65">${value}</text><text x="205" y="65">Java</text></svg>`:
+      `<p>One cache block · ${value} bytes</p><div class="cells">${Array.from({length:Number(value)},(_,j)=>`<span><b>${j}</b></span>`).join('')}</div>`;
+    const host=get('options');
+    host.replaceChildren();
+    choices.forEach((choice,j)=>{
+      const b=document.createElement('button');
+      b.textContent=choice;
+      b.onclick=()=>{
+        for(const item of host.children)item.setAttribute('aria-pressed',String(item===b));
+        get('feedback').textContent=feedback[j];
+        next.hidden=j!==key;
+        diagram.querySelectorAll('b').forEach((el,n)=>el.classList.toggle('on',i===0 && n===(j===key&&!variant?2:1)));
+      };
+      host.append(b);
+    });
+  }
+  topic.onchange=()=>{variant=0;show()};
+  get('next').onclick=()=>{variant=1-variant;show();get('options').querySelector('button')?.focus()};
+  show();
+</script>
+<style>
+  .warm{background:var(--board);color:var(--chalk);border-radius:var(--r-board);padding:clamp(1rem,2.5vw,1.6rem);min-width:0}
+  .top,#warm-options{display:flex;align-items:center;gap:.5rem;justify-content:space-between;flex-wrap:wrap}
+  h2{font-size:var(--step-0);margin:0}
+  .warm :is(select,button),#warm-options :global(button){cursor:pointer;border:1px solid var(--board-line);background:var(--tile);color:var(--chalk);font:600 1rem var(--font-body);border-radius:var(--r-panel);min-height:44px;padding:.45rem .7rem}
+  .warm :global(:focus-visible){outline-color:var(--peach)}
+  #warm-options :global(button){flex:1}
+  #warm-options :global(button:is(:hover,[aria-pressed=true])){background:var(--peach);color:var(--board)}
+  #warm-diagram :global(pre){font-size:clamp(.76rem,2vw,.98rem);background:none;border:none;padding:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  #warm-diagram :global(strong){color:var(--peach)}
+  #warm-diagram{margin:1rem 0}
+  #warm-diagram :global(.cells){display:flex;gap:4px;text-align:center;font: .8rem var(--font-code)}
+  #warm-diagram :global(span){flex:1}
+  #warm-diagram :global(b){display:block;background:var(--tile);padding:.5rem 0;font-size:1rem;margin-top:.25rem;border-radius:var(--r-input)}
+  #warm-diagram :global(.on){background:var(--peach);color:var(--board)}
+  #warm-diagram :global(svg){width:100%;height:140px}
+  #warm-diagram :global(circle){fill:var(--tile);fill-opacity:.5;stroke:var(--peach)}
+  #warm-diagram :global(text){fill:var(--chalk);text-anchor:middle}
+  #warm-feedback{margin:0}
+  #warm-feedback:not(:empty){margin-top:1rem}
+  #warm-next{margin-top:.75rem}
+</style>

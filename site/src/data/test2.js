@@ -1,5 +1,6 @@
 // Six reproducible papers. Variants reuse methods and change inputs.
-export function questions(v) {
+import { theory } from './test2-theory.js';
+export function questions(v, mixed=true) {
   const n=v+3, x=n+8, y=n*3+10, k=v+1;
   const a=Array.from({length:10},(_,i)=>x+3*i);
   const array=`int a[] = {${a.join(', ')}};\n`;
@@ -84,6 +85,14 @@ export function questions(v) {
     `double mean(const int a[], int n) {\n  int s = 0;\n  for (int i=0; i<n; ++i) s += a[i];\n  return /* replace */;\n}\n// Example input: {${x}, ${x+1}}`,
     ['double(s) / n','double(s / n)','s / n','s / (n + 1.0)'],
     `Convert before dividing. The example mean is ${x+0.5}. Converting an integer quotient afterwards loses the fraction.`);
+  // Shuffle after the original set so existing attempts keep their choice order.
+  if(mixed){
+    for(const [slot,[concept,variants]] of Object.entries(theory)){
+      const [prompt,key,b,c,d,why]=variants[v];
+      ask(prompt,'',[key,b,c,d],why);
+      q[slot]={...q.pop(),concept};
+    }
+  }
   return q;
 }
 

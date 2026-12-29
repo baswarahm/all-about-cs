@@ -9,10 +9,23 @@ const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.st
 const dayStart = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const inDays = (n: number) => dayStart() + n * 86400000;
 
-export const queue = (): RItem[] => read<RItem[]>(KEY, []);
+function courseLink(url: string, course: string) {
+  if (!['co','ds','pop'].includes(course) || typeof url !== 'string') return false;
+  try {
+    const target = new URL(url, location.href);
+    return target.origin === location.origin && target.pathname.startsWith(import.meta.env.BASE_URL.replace(/\/?$/, '/') + course + '/');
+  } catch { return false; }
+}
+export const queue = (): RItem[] => {
+  const data = read<RItem[]>(KEY, []);
+  return Array.isArray(data) ? data.filter(x => x && courseLink(x.url, x.course) &&
+    [x.topic,x.title,x.id].every(v=>typeof v==='string') && Number.isFinite(x.due) &&
+    Number.isInteger(x.box) && x.box>=1 && x.box<=5 && ['problem','section','quiz'].includes(x.kind)) : [];
+};
 export const dueNow = () => queue().filter((x) => x.due <= Date.now());
 export const mastered = () => read<number>(MASTERED, 0);
-export const tries = () => read<Record<string, number[]>>(TRIES, {});
+export const tries = () => Object.fromEntries(Object.entries(read<Record<string, number[]>>(TRIES, {}))
+  .filter(([k,v])=>/^(pop|ds|co):/.test(k) && Array.isArray(v) && v.every(n=>n===0||n===1)));
 
 /** Record an answer. Wrong, unsure or guessed puts the item in the queue; "knew it" moves it up a box. */
 export function rate(item: Omit<RItem, 'box' | 'due'>, outcome: Outcome) {
@@ -66,11 +79,12 @@ export function sectionButtons(root: ParentNode, course: RItem['course'], topic:
 
 /** Remember the last notes page per course, for "Continue" on the Today page. */
 export function remember(course: RItem['course'], title: string) {
-  const c = read<Record<string, { url: string; title: string; at: number }>>('continue:v1', {});
+  const c = lastRead();
   c[course] = { url: location.pathname, title, at: Date.now() };
   write('continue:v1', c);
 }
-export const lastRead = () => read<Record<string, { url: string; title: string; at: number }>>('continue:v1', {});
+export const lastRead = () => Object.fromEntries(Object.entries(read<Record<string, { url: string; title: string; at: number }>>('continue:v1', {}))
+  .filter(([c,x])=>x && courseLink(x.url,c) && typeof x.title==='string' && Number.isFinite(x.at)));
 
 /** "Got it" ticks for Programming and Discrete notes (CO keeps its own old key, co1:read). */
 const GOT = 'got:v1';

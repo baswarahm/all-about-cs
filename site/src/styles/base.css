@@ -69,3 +69,5 @@ a.skip-link { position: absolute; left: var(--s-4); top: -4rem; z-index: 100; ba
   font-size: 0.75rem; color: var(--graphite); pointer-events: none; user-select: none;
 }
 @media (min-width: 768px) { .watermark { bottom: var(--s-2); } }
+/* Small screens retain the author link in the footer. */
+@media (max-width: 767px) { .watermark { display:none; } }
